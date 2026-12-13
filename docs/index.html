@@ -74,6 +74,7 @@
         <a href="#books" class="hover:text-emerald-400 transition-colors">الكتب (PDF)</a>
         <a href="#modules" class="hover:text-emerald-400 transition-colors">المكتبات</a>
         <a href="#docs" class="hover:text-emerald-400 transition-colors">الملخص</a>
+        <a href="#dev" class="hover:text-emerald-400 transition-colors">التطوير</a>
         <a href="#install" class="hover:text-emerald-400 transition-colors">التثبيت</a>
       </nav>
 
@@ -177,7 +178,7 @@
               </button>
             </div>
           </div>
-          <pre id="code-display" class="flex-1 overflow-x-auto p-4 font-mono text-xs sm:text-sm leading-relaxed text-slate-200"></pre>
+          <textarea id="code-editor" spellcheck="false" class="w-full flex-1 min-h-[260px] resize-none bg-transparent p-4 font-mono text-xs sm:text-sm leading-relaxed text-slate-200 focus:outline-none"></textarea>
         </div>
 
         <!-- Terminal Output Card -->
@@ -319,6 +320,89 @@
               <span><span class="text-emerald-400">laipm doctor</span></span>
               <span class="text-slate-400 font-sans">فحص النظام</span>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Development & Laidroid Section -->
+    <section id="dev" class="mt-20 scroll-mt-20">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-white sm:text-3xl">بوابة <span class="text-cyan-400">التطوير</span> والمشاريع المفتوحة</h2>
+        <p class="mt-1 text-sm text-slate-400">تبع آخر التحديثات، حمل تطبيق الأندرويد <strong>Laidroid</strong>، أو ساهم معنا فـ تطوير اللغة.</p>
+      </div>
+      <div class="grid gap-4 lg:grid-cols-3">
+        <!-- Laidroid Card -->
+        <div class="glass rounded-2xl p-6 flex flex-col justify-between border-cyan-500/25">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 px-3 py-1 text-xs font-bold text-cyan-300">
+                <i data-lucide="smartphone" class="h-3.5 w-3.5"></i>
+                تطبيق الأندرويد (جديد)
+              </span>
+              <span dir="ltr" class="font-mono text-xs text-emerald-400">Laidroid 1.0</span>
+            </div>
+            <h3 class="mt-4 text-lg font-bold text-white">Laidroid IDE على الهاتف</h3>
+            <p class="mt-2 text-xs leading-relaxed text-slate-400">
+              بيئة تطوير متكاملة بحال Pydroid: محرر لـ Lailang + HTML/CSS/JS، Terminal تفاعلي مع <code dir="ltr" class="font-mono text-emerald-300">laipm</code>، ومتصفح محلي مدمج.
+            </p>
+          </div>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <a href="https://github.com/otmantiknolo-dot/Laidroid" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-400 transition-colors">
+              <i data-lucide="code-2" class="h-3.5 w-3.5"></i>
+              كود Laidroid
+            </a>
+            <a href="https://github.com/otmantiknolo-dot/Laidroid/actions" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-500/50 transition-colors">
+              <i data-lucide="download" class="h-3.5 w-3.5 text-cyan-400"></i>
+              تحميل APK
+            </a>
+          </div>
+        </div>
+
+        <!-- Roadmap Card -->
+        <div class="glass rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
+              <i data-lucide="git-branch" class="h-3.5 w-3.5"></i>
+              خريطة التطوير (Roadmap)
+            </span>
+            <h3 class="mt-4 text-lg font-bold text-white">شنو جاي فـ التحديثات؟</h3>
+            <ul class="mt-3 space-y-2 text-xs text-slate-300">
+              <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-emerald-400"></span> محرك Lailang 8.0 + WebAssembly (مكتمل)</li>
+              <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-emerald-400"></span> محرك الألعاب 2D <code dir="ltr" class="font-mono text-emerald-300">laigame</code> (مكتمل)</li>
+              <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-amber-400"></span> دعم سلاسل الدوال <code dir="ltr" class="font-mono text-amber-300">a.b().c()</code> (v8.1)</li>
+              <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-amber-400"></span> نسخة Windows الرسمية + CI Tests</li>
+            </ul>
+          </div>
+          <div class="mt-5">
+            <a href="https://github.com/otmantiknolo-dot/lailang-V1/commits/main" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:underline">
+              شوف سجل التحديثات على GitHub
+              <i data-lucide="arrow-up-left" class="h-3.5 w-3.5"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Contribute Card -->
+        <div class="glass rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-purple-500/15 px-3 py-1 text-xs font-bold text-purple-300">
+              <i data-lucide="users" class="h-3.5 w-3.5"></i>
+              المساهمة (Open Source)
+            </span>
+            <h3 class="mt-4 text-lg font-bold text-white">ساهم معنا فـ تطوير اللغة</h3>
+            <p class="mt-2 text-xs leading-relaxed text-slate-400">
+              عندك اقتراح، مكتبة جديدة لـ <code dir="ltr" class="font-mono text-cyan-300">lailang-hub</code>، أو باغي تصلح مشكل فـ C++؟ افتح Issue أو Pull Request فـ الريبو الرسمي.
+            </p>
+          </div>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <a href="https://github.com/otmantiknolo-dot/lailang-V1" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl bg-purple-500/20 border border-purple-500/40 px-3.5 py-2 text-xs font-semibold text-purple-200 hover:bg-purple-500/30 transition-colors">
+              <i data-lucide="github" class="h-3.5 w-3.5"></i>
+              مستودع Lailang-V1
+            </a>
+            <a href="https://github.com/otmantiknolo-dot/lailang-V1/issues" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-purple-500/50 transition-colors">
+              بلغ عن مشكل
+            </a>
           </div>
         </div>
       </div>
@@ -494,7 +578,7 @@ Users: [{"id": 1, "name": "Kenza", "score": 98}]
       currentExample = key;
       const ex = EXAMPLES[key];
       document.getElementById('editor-filename').textContent = ex.file;
-      document.getElementById('code-display').innerHTML = highlightCode(ex.raw);
+      document.getElementById('code-editor').value = ex.raw;
       document.getElementById('terminal-output').textContent = 'برك على "شغل المحاكاة" لتشغيل ' + ex.file + '...';
       document.getElementById('sim-status').textContent = 'جاهز';
       document.getElementById('sim-status').className = 'rounded-full bg-slate-800 px-2.5 py-0.5 font-mono text-[11px] text-slate-400';
@@ -552,14 +636,27 @@ Users: [{"id": 1, "name": "Kenza", "score": 98}]
       });
 
       document.getElementById('run-sim-btn').addEventListener('click', () => {
-        const ex = EXAMPLES[currentExample];
-        document.getElementById('terminal-output').textContent = ex.output;
-        document.getElementById('sim-status').textContent = 'Exited (0)';
-        document.getElementById('sim-status').className = 'rounded-full bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[11px] text-emerald-300';
+        const code = document.getElementById('code-editor').value;
+        const outEl = document.getElementById('terminal-output');
+        const stEl = document.getElementById('sim-status');
+        if (window.Module && typeof window.Module.ccall === 'function') {
+          try {
+            const res = window.Module.ccall('lailang_wasm_run', 'string', ['string'], [code]);
+            outEl.textContent = res || '(No output)';
+            stEl.textContent = 'WASM Live (0)';
+            stEl.className = 'rounded-full bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[11px] text-emerald-300';
+            return;
+          } catch (err) {
+            outEl.textContent = '[WASM Error] ' + err;
+          }
+        }
+        outEl.textContent = EXAMPLES[currentExample].output;
+        stEl.textContent = 'Simulated';
+        stEl.className = 'rounded-full bg-amber-500/20 px-2.5 py-0.5 font-mono text-[11px] text-amber-300';
       });
 
       document.getElementById('copy-code-btn').addEventListener('click', () => {
-        copyText(EXAMPLES[currentExample].raw);
+        copyText(document.getElementById('code-editor').value);
       });
 
       document.getElementById('module-search').addEventListener('input', renderModules);
@@ -583,5 +680,7 @@ Users: [{"id": 1, "name": "Kenza", "score": 98}]
       });
     });
   </script>
+<script>var Module = { locateFile: function(path){ return "https://otmantiknolo-dot.github.io/lailang-V1/wasm/" + path; } };</script>
+<script async src="https://otmantiknolo-dot.github.io/lailang-V1/wasm/lailang.js"></script>
 </body>
 </html>
