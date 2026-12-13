@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
+#include <atomic>
+#include <functional>
 #include <vector>
 
 namespace lailang {
@@ -81,6 +83,14 @@ class Interpreter {
 public:
     Interpreter();
     ~Interpreter();
+    using OutputCallback = std::function<void(const std::string&)>;
+    using InputCallback = std::function<std::string()>;
+
+    void set_output_callback(OutputCallback cb) { output_cb_ = std::move(cb); }
+    void set_input_callback(InputCallback cb) { input_cb_ = std::move(cb); }
+    void set_stop_flag(std::atomic<bool>* flag) { stop_flag_ = flag; }
+    void set_extra_libs_dir(const std::string& dir) { extra_libs_dir_ = dir; }
+
     void execute(const std::vector<StmtPtr>& statements, const std::string& base_dir = ".");
     Value invoke_callback(const Value& callee, const std::vector<Value>& args, int line);
 
@@ -93,6 +103,13 @@ private:
     std::string current_dir_ = ".";
     std::vector<std::vector<StmtPtr>> imported_asts_;
     std::unordered_map<std::string, Value> module_cache_;
+    OutputCallback output_cb_;
+    InputCallback input_cb_;
+    std::atomic<bool>* stop_flag_ = nullptr;
+    std::string extra_libs_dir_;
+
+    void emit_output(const std::string& text) const;
+    std::string read_input() const;
 
     struct ReturnSignal { Value val; };
     struct BreakSignal {};

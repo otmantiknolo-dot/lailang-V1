@@ -103,28 +103,45 @@ Interpreter::~Interpreter() {
     }
 }
 
+void Interpreter::emit_output(const std::string& text) const {
+    if (output_cb_) {
+        output_cb_(text);
+    } else {
+        std::cout << text << std::flush;
+    }
+}
+
+std::string Interpreter::read_input() const {
+    if (input_cb_) {
+        return input_cb_();
+    }
+    std::string input;
+    std::getline(std::cin, input);
+    return input;
+}
+
 void Interpreter::register_builtins() {
     globals_->set("tba3", std::make_shared<NativeFunc>(NativeFunc{"tba3", -1, [](Interpreter&, const std::vector<Value>& args, int) -> Value { for (size_t i = 0; i < args.size(); ++i) { if (i > 0) std::cout << " "; std::cout << args[i].to_string(); } std::cout << "\n"; return Value(); }}));
     globals_->set("ktb", std::make_shared<NativeFunc>(NativeFunc{
         "ktb", -1,
-        [](Interpreter&, const std::vector<Value>& args, int) -> Value {
+        [this](Interpreter&, const std::vector<Value>& args, int) -> Value {
+            std::string out;
             for (size_t i = 0; i < args.size(); ++i) {
-                if (i > 0) std::cout << " ";
-                std::cout << args[i].to_string();
+                if (i > 0) out += " ";
+                out += args[i].to_string();
             }
-            std::cout << "\n";
+            out += "\n";
+            emit_output(out);
             return Value();
         }
     }));
 
     globals_->set("qra", std::make_shared<NativeFunc>(NativeFunc{
         "qra", -1,
-        [](Interpreter&, const std::vector<Value>& args, int line) -> Value {
+        [this](Interpreter&, const std::vector<Value>& args, int line) -> Value {
             if (args.size() > 1) throw RuntimeError("qra() katakhod 0 aw 1 argument", line);
-            if (args.size() == 1) std::cout << args[0].to_string();
-            std::string input;
-            std::getline(std::cin, input);
-            return Value(input);
+            if (args.size() == 1) emit_output(args[0].to_string());
+            return Value(read_input());
         }
     }));
 
@@ -439,6 +456,7 @@ void Interpreter::exec_stmt(const Stmt* stmt) {
     }
     if (auto* s = dynamic_cast<const WhileStmt*>(stmt)) {
         while (eval_expr(s->condition.get()).is_truthy()) {
+            if (stop_flag_ && stop_flag_->load()) throw RuntimeError("Twaqqaf t-tanfid mn taraf l-mosta3mil", s->line);
             try {
                 for (const auto& b_stmt : s->body) exec_stmt(b_stmt.get());
             } catch (const BreakSignal&) { break; }
@@ -567,6 +585,10 @@ void Interpreter::exec_stmt(const Stmt* stmt) {
             fs::path(current_dir_) / "libs" / rel,
             fs::path("libs") / rel
         };
+        if (!extra_libs_dir_.empty()) {
+            candidates.push_back(extra_libs_dir_ + "/" + rel + ".laic");
+            candidates.push_back(extra_libs_dir_ + "/" + rel + ".lai");
+        }
         if (const char* home = std::getenv("HOME")) {
             candidates.push_back(fs::path(home) / ".lailang" / "libs" / rel_laic);
             candidates.push_back(fs::path(home) / ".lailang" / "libs" / rel);

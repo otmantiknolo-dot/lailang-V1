@@ -11,7 +11,7 @@
 #include <thread>
 #include <unordered_map>
 #include <vector>
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
 #include <iostream>
 #include <cstdio>
 #include <cstdlib>
@@ -20,7 +20,7 @@
 #include <sys/select.h>
 #endif
 
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
 static struct termios g_orig_termios;
 static bool g_term_raw = false;
 
@@ -259,7 +259,7 @@ void register_gfx_gpu_stdlib(Environment& globals) {
     globals.set("game_init", std::make_shared<NativeFunc>(NativeFunc{
         "game_init", 0,
         [](Interpreter&, const std::vector<Value>&, int) -> Value {
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
             if (!g_term_raw && isatty(STDIN_FILENO)) {
                 tcgetattr(STDIN_FILENO, &g_orig_termios);
                 struct termios raw = g_orig_termios;
@@ -279,7 +279,7 @@ void register_gfx_gpu_stdlib(Environment& globals) {
     globals.set("game_quit", std::make_shared<NativeFunc>(NativeFunc{
         "game_quit", 0,
         [](Interpreter&, const std::vector<Value>&, int) -> Value {
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
             restore_game_terminal();
 #endif
             std::cout << "\033[?25h\033[0m\n" << std::flush;
@@ -290,7 +290,7 @@ void register_gfx_gpu_stdlib(Environment& globals) {
     globals.set("game_key", std::make_shared<NativeFunc>(NativeFunc{
         "game_key", 0,
         [](Interpreter&, const std::vector<Value>&, int) -> Value {
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
             fd_set fds;
             FD_ZERO(&fds);
             FD_SET(STDIN_FILENO, &fds);
