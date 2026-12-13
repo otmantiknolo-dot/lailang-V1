@@ -8,7 +8,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -24,413 +24,577 @@
   </script>
   <style>
     body {
-      background-color: #090d16;
-      color: #e2e8f0;
+      background-color: #000000;
+      color: #ededed;
       font-family: 'Cairo', 'Inter', system-ui, sans-serif;
     }
-    .grid-bg {
+    .vercel-spotlight {
       background-image:
-        radial-gradient(circle at 20% 15%, rgba(16, 185, 129, 0.14), transparent 40%),
-        radial-gradient(circle at 80% 25%, rgba(6, 182, 212, 0.12), transparent 40%),
-        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(16, 185, 129, 0.22), transparent),
+        radial-gradient(ellipse 50% 40% at 85% 10%, rgba(6, 182, 212, 0.12), transparent),
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
     }
-    .glass {
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.14);
+    .v-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.01) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .v-card:hover {
+      border-color: rgba(255, 255, 255, 0.22);
     }
     .code-kw { color: #c084fc; font-weight: 600; }
     .code-fn { color: #38bdf8; }
     .code-str { color: #34d399; }
     .code-num { color: #fbbf24; }
     .code-cmt { color: #64748b; font-style: italic; }
+
+    /* VS Code Editor Layering */
+    .vsc-editor-wrap {
+      position: relative;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 22px;
+    }
+    .vsc-highlight, .vsc-textarea {
+      margin: 0;
+      padding: 14px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 22px;
+      tab-size: 4;
+      white-space: pre;
+      word-wrap: normal;
+      overflow: auto;
+    }
+    .vsc-highlight {
+      pointer-events: none;
+      color: #e2e8f0;
+      min-height: 300px;
+    }
+    .vsc-textarea {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      color: transparent;
+      caret-color: #10b981;
+      resize: none;
+      border: none;
+      outline: none;
+    }
   </style>
 </head>
-<body class="grid-bg min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="vercel-spotlight min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-5 z-50 hidden items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-emerald-950/50 transition-all">
+  <div id="toast" class="fixed bottom-5 left-5 z-50 hidden items-center gap-2 rounded-full border border-emerald-500/40 bg-zinc-900/95 px-4 py-2 text-xs font-semibold text-emerald-300 shadow-2xl backdrop-blur-md">
     <i data-lucide="check-circle-2" class="h-4 w-4"></i>
     <span id="toast-msg">تم النسخ!</span>
   </div>
 
-  <!-- Navbar -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#090d16]/85 backdrop-blur-md">
-    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
-      <a href="#top" class="flex items-center gap-2.5">
-        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 font-mono text-lg font-extrabold text-slate-950 shadow-md shadow-emerald-500/20">
-          L
-        </div>
-        <div dir="ltr" class="flex items-center">
-          <span class="text-base font-bold tracking-tight text-white">Lailang</span>
-          <span class="ml-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-400">v8.0</span>
-        </div>
-      </a>
+  <!-- Vercel-Style Sticky Navbar -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-black/80 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-6">
+        <a href="#top" class="flex items-center gap-2.5">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-white font-mono text-base font-black text-black">
+            L
+          </div>
+          <div dir="ltr" class="flex items-center gap-2">
+            <span class="text-sm font-bold tracking-tight text-white">Lailang</span>
+            <span class="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-400">v8.0 Apex</span>
+          </div>
+        </a>
 
-      <nav class="hidden items-center gap-6 text-sm font-semibold text-slate-300 md:flex">
-        <a href="#playground" class="hover:text-emerald-400 transition-colors">جرب الكود</a>
-        <a href="#books" class="hover:text-emerald-400 transition-colors">الكتب (PDF)</a>
-        <a href="#modules" class="hover:text-emerald-400 transition-colors">المكتبات</a>
-        <a href="#docs" class="hover:text-emerald-400 transition-colors">الملخص</a>
-        <a href="#dev" class="hover:text-emerald-400 transition-colors">التطوير</a>
-        <a href="#install" class="hover:text-emerald-400 transition-colors">التثبيت</a>
-      </nav>
+        <nav class="hidden items-center gap-5 text-xs font-medium text-zinc-400 lg:flex">
+          <a href="#benchmarks" class="hover:text-white transition-colors">السرعة والأداء</a>
+          <a href="#playground" class="hover:text-white transition-colors">محرر VS Code</a>
+          <a href="#features" class="hover:text-white transition-colors">المميزات</a>
+          <a href="#modules" class="hover:text-white transition-colors">المكتبات (18)</a>
+          <a href="#books" class="hover:text-white transition-colors">الكتب PDF</a>
+          <a href="#dev" class="hover:text-white transition-colors">Laidroid والتطوير</a>
+          <a href="#faq" class="hover:text-white transition-colors">الأسئلة</a>
+        </nav>
+      </div>
 
       <div class="flex items-center gap-2.5">
-        <a href="https://github.com/otmantiknolo-dot/lailang-hub" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-emerald-500/50 hover:text-white transition-colors">
-          <i data-lucide="package" class="h-3.5 w-3.5 text-emerald-400"></i>
-          <span dir="ltr">lailang-hub</span>
+        <a href="https://github.com/otmantiknolo-dot/lailang-V1" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-200 hover:bg-white/10 transition-colors">
+          <i data-lucide="github" class="h-3.5 w-3.5"></i>
+          <span dir="ltr">Open Source</span>
         </a>
-        <a href="#install" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition-colors">
-          <i data-lucide="terminal" class="h-3.5 w-3.5"></i>
-          ابدا دابا
+        <a href="#playground" class="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-black hover:bg-zinc-200 transition-colors">
+          <i data-lucide="code-2" class="h-3.5 w-3.5"></i>
+          افتح المحرر
         </a>
       </div>
     </div>
   </header>
 
-  <!-- Hero -->
-  <main id="top" class="mx-auto max-w-6xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16">
-    <section class="text-center">
-      <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-300 mb-6">
+  <main id="top" class="mx-auto max-w-7xl px-4 sm:px-6">
+
+    <!-- 1. MONUMENTAL HERO -->
+    <section class="pt-16 pb-20 text-center sm:pt-24 sm:pb-28">
+      <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium text-zinc-300 mb-8">
         <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        الإصدار 8.0 • محرك C++20 • مكتبات مشفرة .laic
+        مبنية بـ <span dir="ltr" class="font-mono text-white">C++20</span> • متوفرة على Linux و WebAssembly و Android (Laidroid)
       </div>
-      <h1 class="mx-auto max-w-3xl text-4xl font-extrabold tracking-tight text-white sm:text-6xl leading-tight">
-        برمج بـ <span class="bg-gradient-to-r from-emerald-400 via-cyan-400 to-teal-300 bg-clip-text text-transparent">الدارجة المغربية</span> وبسرعة <span dir="ltr" class="inline-block">C++</span>.
+
+      <h1 class="mx-auto max-w-4xl bg-gradient-to-b from-white via-white to-zinc-400 bg-clip-text text-4xl font-extrabold tracking-tight text-transparent sm:text-7xl leading-[1.15]">
+        لغة البرمجة المغربية.<br />
+        بسرعة <span dir="ltr" class="inline-block bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">C++20</span> الحقيقية.
       </h1>
-      <p class="mx-auto mt-5 max-w-2xl text-base text-slate-400 sm:text-lg leading-relaxed">
-        لغة <strong class="text-white">Lailang 8.0</strong> كتجمع بين سهولة Python وقوة C++20: الذكاء الاصطناعي، ألعاب 2D مباشرة (<code dir="ltr" class="font-mono text-emerald-300">laigame</code>)، قواعد بيانات <code dir="ltr" class="font-mono text-cyan-300">Sqlaing Pro</code>، ومدير الحزم <code dir="ltr" class="font-mono text-emerald-300">laipm</code>.
+
+      <p class="mx-auto mt-6 max-w-2xl text-base text-zinc-400 sm:text-xl leading-relaxed">
+        اكتب كود بالدارجة المغربية بنفس بساطة Python، وشغله بأداء خارق: ذكاء اصطناعي من الصفر، محرك ألعاب 2D، قاعدة بيانات <code dir="ltr" class="font-mono text-cyan-300">Sqlaing Pro</code>، وتشفير ثنائي <code dir="ltr" class="font-mono text-emerald-300">.laic</code>.
       </p>
 
-      <!-- Quick Install Pill -->
-      <div class="mx-auto mt-8 flex max-w-xl flex-col items-center gap-3 sm:flex-row sm:justify-center">
-        <div dir="ltr" class="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-700/80 bg-slate-900/90 px-4 py-2.5 font-mono text-xs sm:text-sm text-slate-200 shadow-inner">
-          <span class="truncate"><span class="text-emerald-400">$</span> laipm install laigame</span>
-          <button type="button" data-copy="laipm install laigame" class="copy-btn shrink-0 rounded-lg bg-slate-800 p-1.5 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors" title="نسخ الأمر">
-            <i data-lucide="copy" class="h-4 w-4"></i>
+      <div class="mx-auto mt-10 flex max-w-2xl flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="#playground" class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-black hover:bg-zinc-200 transition-colors">
+          <i data-lucide="terminal" class="h-4 w-4"></i>
+          جرب محرر VS Code دابا
+        </a>
+        <div dir="ltr" class="flex w-full sm:w-auto items-center justify-between gap-3 rounded-full border border-white/15 bg-zinc-950 px-5 py-3 font-mono text-xs text-zinc-300">
+          <span><span class="text-emerald-400">$</span> laipm install laigame</span>
+          <button type="button" data-copy="laipm install laigame" class="copy-btn rounded-full p-1 text-zinc-400 hover:bg-white/10 hover:text-white transition-colors" title="نسخ الأمر">
+            <i data-lucide="copy" class="h-3.5 w-3.5"></i>
           </button>
         </div>
-        <a href="#playground" class="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:opacity-95 transition-opacity">
-          <i data-lucide="play" class="h-4 w-4 fill-current"></i>
-          جرب الكود
-        </a>
       </div>
 
-      <!-- Highlights Strip -->
-      <div class="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div class="glass rounded-2xl p-4 text-right">
-          <div class="text-xs font-medium text-slate-400">سرعة تعدد المسارات</div>
-          <div dir="ltr" class="mt-1 text-2xl font-bold text-emerald-400">2.4x</div>
-          <div class="mt-0.5 text-xs text-slate-500">أسرع من Python 3</div>
-        </div>
-        <div class="glass rounded-2xl p-4 text-right">
-          <div class="text-xs font-medium text-slate-400">قاعدة بيانات Sqlaing</div>
-          <div dir="ltr" class="mt-1 text-2xl font-bold text-cyan-400">3.3x</div>
-          <div class="mt-0.5 text-xs text-slate-500">أسرع من SQLite</div>
-        </div>
-        <div class="glass rounded-2xl p-4 text-right">
-          <div class="text-xs font-medium text-slate-400">مكتبات Hub الرسمية</div>
-          <div dir="ltr" class="mt-1 text-2xl font-bold text-amber-400">18+</div>
-          <div class="mt-0.5 text-xs text-slate-500">مشفرة بصيغة .laic</div>
-        </div>
-        <div class="glass rounded-2xl p-4 text-right">
-          <div class="text-xs font-medium text-slate-400">محرك الألعاب 2D</div>
-          <div dir="ltr" class="mt-1 text-2xl font-bold text-purple-400">60 FPS</div>
-          <div class="mt-0.5 text-xs text-slate-500">رسومات وتحكم فوري</div>
+      <!-- Partner / Ecosystem Badges -->
+      <div class="mt-16 border-t border-white/10 pt-10">
+        <p class="text-xs font-semibold uppercase tracking-widest text-zinc-500 mb-6">النظام البيئي الكامل لـ Lailang 8.0</p>
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-5 text-xs font-mono text-zinc-400">
+          <div class="v-card rounded-xl py-3 px-4 flex items-center justify-center gap-2"><i data-lucide="cpu" class="h-4 w-4 text-emerald-400"></i> C++20 Core</div>
+          <div class="v-card rounded-xl py-3 px-4 flex items-center justify-center gap-2"><i data-lucide="database" class="h-4 w-4 text-cyan-400"></i> Sqlaing Pro</div>
+          <div class="v-card rounded-xl py-3 px-4 flex items-center justify-center gap-2"><i data-lucide="gamepad-2" class="h-4 w-4 text-purple-400"></i> Laigame 2D</div>
+          <div class="v-card rounded-xl py-3 px-4 flex items-center justify-center gap-2"><i data-lucide="lock" class="h-4 w-4 text-amber-400"></i> .laic Encrypted</div>
+          <div class="v-card rounded-xl py-3 px-4 flex items-center justify-center gap-2 col-span-2 sm:col-span-1"><i data-lucide="smartphone" class="h-4 w-4 text-rose-400"></i> Laidroid APK</div>
         </div>
       </div>
     </section>
 
-    <!-- Interactive Playground -->
-    <section id="playground" class="mt-20 scroll-mt-20">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-6">
+    <!-- 2. BENCHMARKS SECTION -->
+    <section id="benchmarks" class="py-16 border-t border-white/10 scroll-mt-16">
+      <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between mb-10">
         <div>
-          <h2 class="text-2xl font-bold text-white sm:text-3xl">ساحة التجارب التفاعلية</h2>
-          <p class="mt-1 text-sm text-slate-400">اختار أي مثال وبرك على «شغل المحاكاة» باش تشوف النتيجة ديال Lailang 8.0.</p>
+          <span class="font-mono text-xs font-semibold text-emerald-400">01 // BENCHMARKS</span>
+          <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">أرقام حقيقية كتنافس Python و SQLite</h2>
         </div>
-        <div class="flex flex-wrap gap-2" id="example-tabs">
-          <button type="button" data-example="basics" class="tab-btn rounded-lg bg-emerald-500/20 border border-emerald-500/40 px-3 py-1.5 text-xs font-semibold text-emerald-300">الأساسيات</button>
-          <button type="button" data-example="ai" class="tab-btn rounded-lg bg-slate-800/80 border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white">ذكاء اصطناعي من 0</button>
-          <button type="button" data-example="game" class="tab-btn rounded-lg bg-slate-800/80 border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white">محرك الألعاب Laigame</button>
-          <button type="button" data-example="db" class="tab-btn rounded-lg bg-slate-800/80 border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white">قاعدة بيانات Sqlaing</button>
-        </div>
+        <p class="max-w-md text-sm text-zinc-400">اختبارات أداء مباشرة على نفس الجهاز مقارنة مع Python 3 القياسي ومحرك SQLite.</p>
       </div>
 
-      <div dir="ltr" class="grid gap-4 lg:grid-cols-2 text-left">
-        <!-- Code Editor Card -->
-        <div class="glass overflow-hidden rounded-2xl flex flex-col">
-          <div class="flex items-center justify-between border-b border-slate-800 bg-slate-900/80 px-4 py-2.5">
-            <div class="flex items-center gap-2">
-              <span class="h-3 w-3 rounded-full bg-rose-500/80"></span>
-              <span class="h-3 w-3 rounded-full bg-amber-400/80"></span>
-              <span class="h-3 w-3 rounded-full bg-emerald-500/80"></span>
-              <span id="editor-filename" class="ml-2 font-mono text-xs text-slate-400">hello.lai</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" id="copy-code-btn" class="inline-flex items-center gap-1 rounded-md bg-slate-800 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
-                <i data-lucide="copy" class="h-3.5 w-3.5"></i> نسخ
-              </button>
-              <button type="button" id="run-sim-btn" class="inline-flex items-center gap-1 rounded-md bg-emerald-500 px-3 py-1 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition-colors">
-                <i data-lucide="play" class="h-3.5 w-3.5 fill-current"></i> شغل المحاكاة
-              </button>
-            </div>
+      <div class="grid gap-4 md:grid-cols-3">
+        <div class="v-card rounded-2xl p-6">
+          <div class="flex items-center justify-between text-xs text-zinc-400">
+            <span>تعدد المسارات (Threads)</span>
+            <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-emerald-400">2.4x أسرع</span>
           </div>
-          <textarea id="code-editor" spellcheck="false" class="w-full flex-1 min-h-[260px] resize-none bg-transparent p-4 font-mono text-xs sm:text-sm leading-relaxed text-slate-200 focus:outline-none"></textarea>
+          <div dir="ltr" class="mt-4 text-3xl font-extrabold text-white">0.08s <span class="text-sm font-normal text-zinc-500">vs 0.19s</span></div>
+          <div class="mt-4 space-y-2">
+            <div class="h-2 w-full rounded-full bg-zinc-900 overflow-hidden"><div class="h-full w-[95%] rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400"></div></div>
+            <div class="h-2 w-full rounded-full bg-zinc-900 overflow-hidden"><div class="h-full w-[40%] rounded-full bg-zinc-700"></div></div>
+          </div>
+          <p class="mt-3 text-xs text-zinc-500">مفسر Lailang كيخدم بـ Threads أصلية بلا GIL.</p>
         </div>
 
-        <!-- Terminal Output Card -->
-        <div class="glass overflow-hidden rounded-2xl flex flex-col">
-          <div class="flex items-center justify-between border-b border-slate-800 bg-slate-900/80 px-4 py-2.5">
-            <div class="flex items-center gap-2 font-mono text-xs text-slate-400">
-              <i data-lucide="terminal" class="h-3.5 w-3.5 text-emerald-400"></i>
-              <span>Terminal Output</span>
-            </div>
-            <span id="sim-status" class="rounded-full bg-slate-800 px-2.5 py-0.5 font-mono text-[11px] text-slate-400">جاهز</span>
+        <div class="v-card rounded-2xl p-6">
+          <div class="flex items-center justify-between text-xs text-zinc-400">
+            <span>قاعدة بيانات Sqlaing Pro</span>
+            <span class="rounded-full bg-cyan-500/15 px-2.5 py-0.5 font-mono text-cyan-400">3.3x أسرع</span>
           </div>
-          <pre id="terminal-output" class="flex-1 overflow-x-auto bg-[#05080f] p-4 font-mono text-xs sm:text-sm leading-relaxed text-emerald-300 min-h-[260px]">برك على "شغل المحاكاة" باش تشوف النتيجة...</pre>
-        </div>
-      </div>
-    </section>
-
-    <!-- PDF Books Section -->
-    <section id="books" class="mt-20 scroll-mt-20">
-      <div class="mb-6">
-        <h2 class="text-2xl font-bold text-white sm:text-3xl">الكتب والدروس بالدارجة (<span class="text-emerald-400">PDF</span>)</h2>
-        <p class="mt-1 text-sm text-slate-400">تعلم Lailang من الصفر حتى الاحتراف مع هاد الكتب المجانية القابلة للتحميل والقراءة مباشرة.</p>
-      </div>
-      <div class="grid gap-4 md:grid-cols-2">
-        <div class="glass rounded-2xl p-6 flex flex-col justify-between border-emerald-500/20 hover:border-emerald-500/50 transition-colors">
-          <div>
-            <div class="flex items-center justify-between">
-              <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
-                <i data-lucide="book-open-check" class="h-3.5 w-3.5"></i>
-                الكتاب الشامل (20 فصل)
-              </span>
-              <span dir="ltr" class="font-mono text-xs text-slate-400">19 Pages • PDF</span>
-            </div>
-            <h3 class="mt-4 text-xl font-bold text-white">المرجع الكامل للغة Lailang 8.0</h3>
-            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
-              كيغطي كلشي: المتغيرات، الدوال، الكلاسات، الذكاء الاصطناعي من الصفر، قواعد البيانات Sqlaing Pro، الشبكات، الـ 3D، مع 4 مشاريع تطبيقية وورقة الغش (Cheat Sheet).
-            </p>
+          <div dir="ltr" class="mt-4 text-3xl font-extrabold text-white">3.3x <span class="text-sm font-normal text-zinc-500">vs SQLite3</span></div>
+          <div class="mt-4 space-y-2">
+            <div class="h-2 w-full rounded-full bg-zinc-900 overflow-hidden"><div class="h-full w-[92%] rounded-full bg-gradient-to-r from-cyan-500 to-blue-400"></div></div>
+            <div class="h-2 w-full rounded-full bg-zinc-900 overflow-hidden"><div class="h-full w-[28%] rounded-full bg-zinc-700"></div></div>
           </div>
-          <div class="mt-5 flex flex-wrap gap-3">
-            <a href="https://otmantiknolo-dot.github.io/lailang-V1/books/lailang-darija-masterbook.pdf" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition-colors">
-              <i data-lucide="file-text" class="h-4 w-4"></i>
-              اقرأ / حمل الكتاب الشامل
-            </a>
-          </div>
+          <p class="mt-3 text-xs text-zinc-500">قراءة وكتابة وفهرسة مباشرة في الذاكرة والقرص.</p>
         </div>
 
-        <div class="glass rounded-2xl p-6 flex flex-col justify-between border-cyan-500/20 hover:border-cyan-500/50 transition-colors">
-          <div>
-            <div class="flex items-center justify-between">
-              <span class="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 px-3 py-1 text-xs font-bold text-cyan-300">
-                <i data-lucide="zap" class="h-3.5 w-3.5"></i>
-                دليل المبتدئين السريع
-              </span>
-              <span dir="ltr" class="font-mono text-xs text-slate-400">6 Pages • PDF</span>
-            </div>
-            <h3 class="mt-4 text-xl font-bold text-white">مدخل سريع للبرمجة بالدارجة</h3>
-            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
-              كتيّب خفيف وملون فيه الأساسيات، الجداول المقارنة، وأول الخطوات باش تفهم منطق Lailang وتكتب أول برنامج ليك فأقل من ساعة.
-            </p>
+        <div class="v-card rounded-2xl p-6">
+          <div class="flex items-center justify-between text-xs text-zinc-400">
+            <span>حساب المصفوفات والـ AI</span>
+            <span class="rounded-full bg-purple-500/15 px-2.5 py-0.5 font-mono text-purple-400">2.6x أسرع</span>
           </div>
-          <div class="mt-5 flex flex-wrap gap-3">
-            <a href="https://otmantiknolo-dot.github.io/lailang-V1/books/lailang-darija-book.pdf" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-400 transition-colors">
-              <i data-lucide="file-text" class="h-4 w-4"></i>
-              اقرأ / حمل دليل المبتدئين
-            </a>
+          <div dir="ltr" class="mt-4 text-3xl font-extrabold text-white">0.000188 <span class="text-sm font-normal text-zinc-500">Loss</span></div>
+          <div class="mt-4 space-y-2">
+            <div class="h-2 w-full rounded-full bg-zinc-900 overflow-hidden"><div class="h-full w-[88%] rounded-full bg-gradient-to-r from-purple-500 to-pink-400"></div></div>
+            <div class="h-2 w-full rounded-full bg-zinc-900 overflow-hidden"><div class="h-full w-[34%] rounded-full bg-zinc-700"></div></div>
           </div>
+          <p class="mt-3 text-xs text-zinc-500">تدريب شبكة عصبية كاملة بـ 2000 Epoch في 0.74 ثانية.</p>
         </div>
       </div>
     </section>
 
-    <!-- Lailang Hub Modules -->
-    <section id="modules" class="mt-20 scroll-mt-20">
+    <!-- 3. VS CODE STYLE BROWSER IDE -->
+    <section id="playground" class="py-16 border-t border-white/10 scroll-mt-16">
+      <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between mb-8">
+        <div>
+          <span class="font-mono text-xs font-semibold text-cyan-400">02 // VS CODE WEB IDE</span>
+          <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">محرر احترافي بأسلوب VS Code وإضافاته</h2>
+        </div>
+        <p class="max-w-md text-sm text-zinc-400">تلوين تلقائي للكود، إكمال ذكي (<code dir="ltr" class="font-mono text-emerald-300">Ctrl+Space</code>)، إزاحة تلقائية بعد <code dir="ltr" class="font-mono text-emerald-300">:</code>، ومكتبة إضافات مدمجة.</p>
+      </div>
+
+      <!-- VS Code Window Shell -->
+      <div dir="ltr" class="overflow-hidden rounded-2xl border border-white/15 bg-[#1e1e1e] shadow-2xl shadow-emerald-950/20 text-left">
+        <!-- Title Bar -->
+        <div class="flex items-center justify-between border-b border-white/10 bg-[#181818] px-4 py-2 text-xs text-zinc-400">
+          <div class="flex items-center gap-2">
+            <span class="h-3 w-3 rounded-full bg-[#ff5f56]"></span>
+            <span class="h-3 w-3 rounded-full bg-[#ffbd2e]"></span>
+            <span class="h-3 w-3 rounded-full bg-[#27c93f]"></span>
+            <span class="ml-3 font-mono text-[11px] text-zinc-400">lailang-workspace — Visual Studio Code Web</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="vsc-copy-btn" class="inline-flex items-center gap-1 rounded bg-white/5 px-2.5 py-1 text-[11px] text-zinc-300 hover:bg-white/10 transition-colors">
+              <i data-lucide="copy" class="h-3 w-3"></i> Copy
+            </button>
+            <button type="button" id="run-sim-btn" class="inline-flex items-center gap-1.5 rounded bg-emerald-500 px-3 py-1 text-[11px] font-bold text-black hover:bg-emerald-400 transition-colors">
+              <i data-lucide="play" class="h-3 w-3 fill-current"></i> Run Code
+            </button>
+          </div>
+        </div>
+
+        <!-- Main IDE Body -->
+        <div class="flex flex-col md:flex-row min-h-[460px]">
+          <!-- Activity Bar -->
+          <div class="flex md:flex-col items-center justify-between md:justify-start gap-2 border-b md:border-b-0 md:border-r border-white/10 bg-[#181818] p-2">
+            <div class="flex md:flex-col gap-2">
+              <button type="button" id="act-explorer" class="act-btn rounded-lg bg-white/10 p-2 text-white" title="Explorer">
+                <i data-lucide="files" class="h-4 w-4"></i>
+              </button>
+              <button type="button" id="act-extensions" class="act-btn rounded-lg p-2 text-zinc-500 hover:text-white" title="Extensions">
+                <i data-lucide="blocks" class="h-4 w-4"></i>
+              </button>
+            </div>
+            <div class="hidden md:flex flex-col gap-2 mt-auto">
+              <button type="button" id="act-autocomplete-tip" class="rounded-lg p-2 text-zinc-500 hover:text-emerald-400" title="Trigger Autocomplete (Ctrl+Space)">
+                <i data-lucide="sparkles" class="h-4 w-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sidebar (Explorer or Extensions) -->
+          <aside class="w-full md:w-60 border-b md:border-b-0 md:border-r border-white/10 bg-[#181818] p-3 text-xs">
+            <!-- Explorer Pane -->
+            <div id="pane-explorer">
+              <div class="mb-2 flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                <span>LAILANG-PROJECT</span>
+                <span class="text-emerald-400">v8.0</span>
+              </div>
+              <div class="space-y-1" id="vsc-file-list">
+                <button type="button" data-example="basics" class="vsc-file flex w-full items-center gap-2 rounded px-2 py-1.5 font-mono text-xs bg-white/10 text-white">
+                  <span class="text-emerald-400 font-bold">L</span> hello.lai
+                </button>
+                <button type="button" data-example="ai" class="vsc-file flex w-full items-center gap-2 rounded px-2 py-1.5 font-mono text-xs text-zinc-400 hover:bg-white/5 hover:text-white">
+                  <span class="text-purple-400 font-bold">L</span> ai_from_scratch.lai
+                </button>
+                <button type="button" data-example="game" class="vsc-file flex w-full items-center gap-2 rounded px-2 py-1.5 font-mono text-xs text-zinc-400 hover:bg-white/5 hover:text-white">
+                  <span class="text-cyan-400 font-bold">L</span> space_dodge.lai
+                </button>
+                <button type="button" data-example="db" class="vsc-file flex w-full items-center gap-2 rounded px-2 py-1.5 font-mono text-xs text-zinc-400 hover:bg-white/5 hover:text-white">
+                  <span class="text-amber-400 font-bold">L</span> sqlaing_demo.lai
+                </button>
+              </div>
+            </div>
+
+            <!-- Extensions Pane -->
+            <div id="pane-extensions" class="hidden space-y-2.5">
+              <div class="mb-2 font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                INSTALLED EXTENSIONS
+              </div>
+              <div class="rounded-lg border border-white/10 bg-black/40 p-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-white">Lailang 8.0</span>
+                  <span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-400">Active</span>
+                </div>
+                <p class="mt-1 text-[11px] text-zinc-400">Syntax highlighting, auto-indent (:), and Darija autocomplete.</p>
+              </div>
+              <div class="rounded-lg border border-white/10 bg-black/40 p-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-white">Laigame Snippets</span>
+                  <span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-400">Active</span>
+                </div>
+                <p class="mt-1 text-[11px] text-zinc-400">2D Game loop, Sprite, and Rect collision templates.</p>
+              </div>
+              <div class="rounded-lg border border-white/10 bg-black/40 p-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-white">Sqlaing Pro Tools</span>
+                  <span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-400">Active</span>
+                </div>
+                <p class="mt-1 text-[11px] text-zinc-400">Embedded DB helpers and schema hints.</p>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Editor + Bottom Terminal -->
+          <div class="flex flex-1 flex-col min-w-0">
+            <!-- Editor Tab -->
+            <div class="flex items-center justify-between border-b border-white/10 bg-[#1e1e1e] px-3 py-1.5 text-xs">
+              <div class="flex items-center gap-2 rounded-t border-b-2 border-emerald-400 px-2 py-1 font-mono text-white">
+                <span class="text-emerald-400 font-bold">L</span>
+                <span id="editor-filename">hello.lai</span>
+              </div>
+              <span class="font-mono text-[11px] text-zinc-500">Spaces: 4 • UTF-8 • Ctrl+Space Autocomplete</span>
+            </div>
+
+            <!-- Code Area with Gutter + Highlighting + Autocomplete -->
+            <div class="relative flex flex-1 bg-[#1e1e1e] overflow-hidden">
+              <div id="vsc-gutter" class="select-none border-r border-white/5 bg-[#1e1e1e] py-[14px] px-3 text-right font-mono text-[12px] leading-[22px] text-zinc-600">1</div>
+              <div class="vsc-editor-wrap flex-1 overflow-hidden">
+                <pre id="vsc-highlight" class="vsc-highlight" aria-hidden="true"></pre>
+                <textarea id="code-editor" spellcheck="false" class="vsc-textarea"></textarea>
+              </div>
+              <!-- Autocomplete Popup -->
+              <div id="vsc-autocomplete" class="hidden absolute left-14 top-12 z-30 w-64 rounded-lg border border-white/15 bg-[#252526] p-1 shadow-2xl font-mono text-xs"></div>
+            </div>
+
+            <!-- Bottom Terminal Panel -->
+            <div class="border-t border-white/10 bg-[#141414]">
+              <div class="flex items-center justify-between border-b border-white/10 px-3 py-1.5 text-[11px] font-mono">
+                <div class="flex items-center gap-4">
+                  <span class="border-b border-emerald-400 pb-0.5 font-semibold text-white">TERMINAL</span>
+                  <span class="text-zinc-500">OUTPUT</span>
+                  <span class="text-zinc-500">LAIPack (.laic)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span id="sim-status" class="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-zinc-300">Ready</span>
+                  <button type="button" id="vsc-clear-term" class="text-zinc-400 hover:text-white" title="Clear">Clear</button>
+                </div>
+              </div>
+              <pre id="terminal-output" class="h-40 overflow-auto p-3 font-mono text-xs leading-relaxed text-emerald-300">Click "Run Code" (or press Ctrl+Enter) to execute Lailang 8.0...</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ARCHITECTURE & FEATURES BENTO -->
+    <section id="features" class="py-16 border-t border-white/10 scroll-mt-16">
+      <div class="mb-10">
+        <span class="font-mono text-xs font-semibold text-purple-400">03 // ARCHITECTURE</span>
+        <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">كلشي اللي كتحتاجو مدمج في لغة وحدة</h2>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="v-card rounded-2xl p-6">
+          <div class="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
+            <i data-lucide="shield-check" class="h-5 w-5"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">تشفير المكتبات <span dir="ltr" class="font-mono text-emerald-400">.laic</span></h3>
+          <p class="mt-2 text-sm text-zinc-400 leading-relaxed">حول مكتباتك لملفات ثنائية مشفرة بأمر <code dir="ltr" class="font-mono text-zinc-200">lailang pack</code>. كتخدم مباشرة بـ <code dir="ltr" class="font-mono text-zinc-200">jib</code> بلا ما يشوف حد الكود المصدري ديالك.</p>
+        </div>
+
+        <div class="v-card rounded-2xl p-6">
+          <div class="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400">
+            <i data-lucide="gamepad-2" class="h-5 w-5"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">محرك الألعاب <span dir="ltr" class="font-mono text-cyan-400">laigame</span></h3>
+          <p class="mt-2 text-sm text-zinc-400 leading-relaxed">كلاسات <code dir="ltr" class="font-mono text-zinc-200">Game</code> و <code dir="ltr" class="font-mono text-zinc-200">Sprite</code> و <code dir="ltr" class="font-mono text-zinc-200">Rect</code> مع رسم TrueColor 60 FPS وقراءة الكلافيي بدون توقف.</p>
+        </div>
+
+        <div class="v-card rounded-2xl p-6">
+          <div class="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/10 text-purple-400">
+            <i data-lucide="brain-circuit" class="h-5 w-5"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">الذكاء الاصطناعي من الصفر</h3>
+          <p class="mt-2 text-sm text-zinc-400 leading-relaxed">دوال أصلية بـ C++ بحال <code dir="ltr" class="font-mono text-zinc-200">ai_matmul</code> و <code dir="ltr" class="font-mono text-zinc-200">ai_sigmoid</code> و <code dir="ltr" class="font-mono text-zinc-200">gpu_matmul</code> لتدريب النماذج بسرعة فائقة.</p>
+        </div>
+
+        <div class="v-card rounded-2xl p-6">
+          <div class="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400">
+            <i data-lucide="database" class="h-5 w-5"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">محرك <span dir="ltr" class="font-mono text-amber-400">Sqlaing Pro</span></h3>
+          <p class="mt-2 text-sm text-zinc-400 leading-relaxed">قاعدة بيانات مدمجة أسرع 3.3 مرة من SQLite مع المعاملات (<code dir="ltr" class="font-mono text-zinc-200">begin/commit/rollback</code>) والفهرسة.</p>
+        </div>
+
+        <div class="v-card rounded-2xl p-6">
+          <div class="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/10 text-rose-400">
+            <i data-lucide="globe" class="h-5 w-5"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">الشبكات وخوادم الويب</h3>
+          <p class="mt-2 text-sm text-zinc-400 leading-relaxed">بناء خوادم HTTP، طلبات <code dir="ltr" class="font-mono text-zinc-200">http_get / http_post</code>، ومقابس TCP والتشفير (<code dir="ltr" class="font-mono text-zinc-200">sha256</code>) مباشرة من اللغة.</p>
+        </div>
+
+        <div class="v-card rounded-2xl p-6">
+          <div class="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/10 text-teal-400">
+            <i data-lucide="box" class="h-5 w-5"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">مدير الحزم <span dir="ltr" class="font-mono text-teal-400">laipm 8.0</span></h3>
+          <p class="mt-2 text-sm text-zinc-400 leading-relaxed">إنشاء المشاريع بـ <code dir="ltr" class="font-mono text-zinc-200">laipm init</code> وتثبيت الحزم مباشرة من GitHub Hub بأمر واحد.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HUB MODULES -->
+    <section id="modules" class="py-16 border-t border-white/10 scroll-mt-16">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-6">
         <div>
-          <h2 class="text-2xl font-bold text-white sm:text-3xl">مكتبات <span dir="ltr" class="text-emerald-400">lailang-hub</span> الرسمية</h2>
-          <p class="mt-1 text-sm text-slate-400">ثبت أي مكتبة مشفرة <code dir="ltr" class="font-mono text-cyan-300">.laic</code> ديريكت بـ <code dir="ltr" class="font-mono text-emerald-300">laipm install &lt;name&gt;</code>.</p>
+          <span class="font-mono text-xs font-semibold text-emerald-400">04 // LAILANG HUB</span>
+          <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">18 مكتبة رسمية مشفرة (<span dir="ltr" class="font-mono text-cyan-400">.laic</span>)</h2>
         </div>
         <div class="relative w-full sm:w-72">
-          <i data-lucide="search" class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
-          <input id="module-search" type="text" placeholder="قلب على مكتبة (مثلا: ai, game, web)..." class="w-full rounded-xl border border-slate-700 bg-slate-900/90 py-2 pr-9 pl-3 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
+          <i data-lucide="search" class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"></i>
+          <input id="module-search" type="text" placeholder="قلب على مكتبة (ai, laigame, web)..." class="w-full rounded-full border border-white/15 bg-zinc-950 py-2 pr-9 pl-4 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none" />
         </div>
       </div>
 
-      <!-- Category Filters -->
-      <div class="flex flex-wrap gap-2 mb-5" id="category-filters">
-        <button type="button" data-cat="all" class="cat-btn rounded-full bg-emerald-500/20 border border-emerald-500/40 px-3 py-1 text-xs font-semibold text-emerald-300">الكل (18)</button>
-        <button type="button" data-cat="ai" class="cat-btn rounded-full bg-slate-800/80 border border-slate-700 px-3 py-1 text-xs font-medium text-slate-300 hover:text-white">الذكاء والرياضيات</button>
-        <button type="button" data-cat="game" class="cat-btn rounded-full bg-slate-800/80 border border-slate-700 px-3 py-1 text-xs font-medium text-slate-300 hover:text-white">الألعاب والهاردوير</button>
-        <button type="button" data-cat="web" class="cat-btn rounded-full bg-slate-800/80 border border-slate-700 px-3 py-1 text-xs font-medium text-slate-300 hover:text-white">الويب والأمن</button>
-        <button type="button" data-cat="data" class="cat-btn rounded-full bg-slate-800/80 border border-slate-700 px-3 py-1 text-xs font-medium text-slate-300 hover:text-white">البيانات والـ CLI</button>
+      <div class="flex flex-wrap gap-2 mb-6" id="category-filters">
+        <button type="button" data-cat="all" class="cat-btn rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-black">الكل (18)</button>
+        <button type="button" data-cat="ai" class="cat-btn rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-300 hover:text-white">الذكاء والرياضيات</button>
+        <button type="button" data-cat="game" class="cat-btn rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-300 hover:text-white">الألعاب والهاردوير</button>
+        <button type="button" data-cat="web" class="cat-btn rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-300 hover:text-white">الويب والأمن</button>
+        <button type="button" data-cat="data" class="cat-btn rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-300 hover:text-white">البيانات والـ CLI</button>
       </div>
 
       <div id="modules-grid" class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3"></div>
     </section>
 
-    <!-- Quick Docs & Cheat Sheet -->
-    <section id="docs" class="mt-20 scroll-mt-20">
-      <h2 class="text-2xl font-bold text-white sm:text-3xl mb-6">ملخص اللغة ومدير الحزم</h2>
-      <div class="grid gap-5 md:grid-cols-2">
-        <div class="glass rounded-2xl p-5">
-          <h3 class="flex items-center gap-2 text-base font-bold text-white mb-4">
-            <i data-lucide="book-open" class="h-4 w-4 text-emerald-400"></i>
-            كلمات Lailang الأساسية
-          </h3>
-          <div dir="ltr" class="grid grid-cols-2 gap-2.5 font-mono text-xs text-left">
-            <div class="rounded-lg bg-slate-900/80 p-2.5"><span class="text-purple-400 font-semibold">tba3 / ktb</span> <span class="text-slate-400 block mt-0.5">الطباعة (print)</span></div>
-            <div class="rounded-lg bg-slate-900/80 p-2.5"><span class="text-purple-400 font-semibold">ila / wila / wla</span> <span class="text-slate-400 block mt-0.5">الشروط (if/elif/else)</span></div>
-            <div class="rounded-lg bg-slate-900/80 p-2.5"><span class="text-purple-400 font-semibold">kol ... fi ...</span> <span class="text-slate-400 block mt-0.5">حلقة التكرار (for)</span></div>
-            <div class="rounded-lg bg-slate-900/80 p-2.5"><span class="text-purple-400 font-semibold">madam</span> <span class="text-slate-400 block mt-0.5">حلقة (while)</span></div>
-            <div class="rounded-lg bg-slate-900/80 p-2.5"><span class="text-purple-400 font-semibold">dalla / rja3</span> <span class="text-slate-400 block mt-0.5">دالة / إرجاع (def/return)</span></div>
-            <div class="rounded-lg bg-slate-900/80 p-2.5"><span class="text-purple-400 font-semibold">klas / ana</span> <span class="text-slate-400 block mt-0.5">كلاس (class / self)</span></div>
-            <div class="rounded-lg bg-slate-900/80 p-2.5"><span class="text-purple-400 font-semibold">jib</span> <span class="text-slate-400 block mt-0.5">استيراد (import)</span></div>
-            <div class="rounded-lg bg-slate-900/80 p-2.5"><span class="text-purple-400 font-semibold">sah / ghalat</span> <span class="text-slate-400 block mt-0.5">صحيح / خطأ</span></div>
+    <!-- 6. BOOKS PDF -->
+    <section id="books" class="py-16 border-t border-white/10 scroll-mt-16">
+      <div class="mb-8">
+        <span class="font-mono text-xs font-semibold text-amber-400">05 // DOCUMENTATION &amp; BOOKS</span>
+        <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">كتب ودروس مجانية بالدارجة (PDF)</h2>
+      </div>
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="v-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-300">الكتاب الشامل • 20 فصل</span>
+              <span dir="ltr" class="font-mono text-xs text-zinc-500">19 Pages</span>
+            </div>
+            <h3 class="mt-4 text-xl font-bold text-white">المرجع الكامل للغة Lailang 8.0</h3>
+            <p class="mt-2 text-sm text-zinc-400 leading-relaxed">من الصفر للاحتراف: الأساسيات، الكلاسات، الذكاء الاصطناعي من 0، Sqlaing Pro، مع 4 مشاريع تطبيقية.</p>
+          </div>
+          <div class="mt-6">
+            <a href="https://otmantiknolo-dot.github.io/lailang-V1/books/lailang-darija-masterbook.pdf" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold text-black hover:bg-zinc-200 transition-colors">
+              <i data-lucide="file-text" class="h-4 w-4"></i> اقرأ / حمل الكتاب الشامل
+            </a>
           </div>
         </div>
 
-        <div class="glass rounded-2xl p-5">
-          <h3 class="flex items-center gap-2 text-base font-bold text-white mb-4">
-            <i data-lucide="terminal-square" class="h-4 w-4 text-cyan-400"></i>
-            أوامر مدير الحزم <span dir="ltr" class="font-mono">laipm 8.0</span>
-          </h3>
-          <div dir="ltr" class="space-y-2.5 font-mono text-xs text-left">
-            <div class="flex items-center justify-between rounded-lg bg-slate-900/80 px-3 py-2">
-              <span><span class="text-emerald-400">laipm init</span> my_app --template cli</span>
-              <span class="text-slate-400 font-sans">مشروع جديد</span>
+        <div class="v-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-bold text-cyan-300">دليل المبتدئين السريع</span>
+              <span dir="ltr" class="font-mono text-xs text-zinc-500">6 Pages</span>
             </div>
-            <div class="flex items-center justify-between rounded-lg bg-slate-900/80 px-3 py-2">
-              <span><span class="text-emerald-400">laipm install</span> hisab</span>
-              <span class="text-slate-400 font-sans">تثبيت .laic</span>
-            </div>
-            <div class="flex items-center justify-between rounded-lg bg-slate-900/80 px-3 py-2">
-              <span><span class="text-emerald-400">lailang pack</span> mod.lai -o mod.laic</span>
-              <span class="text-slate-400 font-sans">تشفير موديل</span>
-            </div>
-            <div class="flex items-center justify-between rounded-lg bg-slate-900/80 px-3 py-2">
-              <span><span class="text-emerald-400">laipm search</span></span>
-              <span class="text-slate-400 font-sans">عرض المكتبات</span>
-            </div>
-            <div class="flex items-center justify-between rounded-lg bg-slate-900/80 px-3 py-2">
-              <span><span class="text-emerald-400">laipm doctor</span></span>
-              <span class="text-slate-400 font-sans">فحص النظام</span>
-            </div>
+            <h3 class="mt-4 text-xl font-bold text-white">مدخل سريع للبرمجة بالدارجة</h3>
+            <p class="mt-2 text-sm text-zinc-400 leading-relaxed">كتيب مركز وملون بالجداول والأمثلة باش تبدا تكتب أول برنامج ليك بـ Lailang فأقل من ساعة.</p>
+          </div>
+          <div class="mt-6">
+            <a href="https://otmantiknolo-dot.github.io/lailang-V1/books/lailang-darija-book.pdf" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-xs font-bold text-white hover:bg-white/10 transition-colors">
+              <i data-lucide="file-text" class="h-4 w-4"></i> اقرأ / حمل دليل المبتدئين
+            </a>
           </div>
         </div>
       </div>
     </section>
 
-
-    <!-- Development & Laidroid Section -->
-    <section id="dev" class="mt-20 scroll-mt-20">
-      <div class="mb-6">
-        <h2 class="text-2xl font-bold text-white sm:text-3xl">بوابة <span class="text-cyan-400">التطوير</span> والمشاريع المفتوحة</h2>
-        <p class="mt-1 text-sm text-slate-400">تبع آخر التحديثات، حمل تطبيق الأندرويد <strong>Laidroid</strong>، أو ساهم معنا فـ تطوير اللغة.</p>
+    <!-- 7. DEVELOPMENT, LAIDROID & ROADMAP -->
+    <section id="dev" class="py-16 border-t border-white/10 scroll-mt-16">
+      <div class="mb-8">
+        <span class="font-mono text-xs font-semibold text-cyan-400">06 // DEVELOPMENT &amp; MOBILE IDE</span>
+        <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">بوابة التطوير وتطبيق Laidroid</h2>
       </div>
       <div class="grid gap-4 lg:grid-cols-3">
-        <!-- Laidroid Card -->
-        <div class="glass rounded-2xl p-6 flex flex-col justify-between border-cyan-500/25">
+        <div class="v-card rounded-2xl p-6 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between">
-              <span class="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 px-3 py-1 text-xs font-bold text-cyan-300">
-                <i data-lucide="smartphone" class="h-3.5 w-3.5"></i>
-                تطبيق الأندرويد (جديد)
-              </span>
-              <span dir="ltr" class="font-mono text-xs text-emerald-400">Laidroid 1.0</span>
-            </div>
-            <h3 class="mt-4 text-lg font-bold text-white">Laidroid IDE على الهاتف</h3>
-            <p class="mt-2 text-xs leading-relaxed text-slate-400">
-              بيئة تطوير متكاملة بحال Pydroid: محرر لـ Lailang + HTML/CSS/JS، Terminal تفاعلي مع <code dir="ltr" class="font-mono text-emerald-300">laipm</code>، ومتصفح محلي مدمج.
-            </p>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-bold text-cyan-300">
+              <i data-lucide="smartphone" class="h-3.5 w-3.5"></i> Android IDE
+            </span>
+            <h3 class="mt-4 text-xl font-bold text-white">تطبيق Laidroid (بحال Pydroid)</h3>
+            <p class="mt-2 text-sm text-zinc-400 leading-relaxed">محرر لـ Lailang و HTML/CSS/JS، و Terminal مع <code dir="ltr" class="font-mono text-emerald-300">laipm</code>، ومتصفح محلي مدمج على الهاتف.</p>
           </div>
-          <div class="mt-5 flex flex-wrap gap-2">
-            <a href="https://github.com/otmantiknolo-dot/Laidroid" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-400 transition-colors">
-              <i data-lucide="code-2" class="h-3.5 w-3.5"></i>
-              كود Laidroid
-            </a>
-            <a href="https://github.com/otmantiknolo-dot/Laidroid/actions" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-500/50 transition-colors">
-              <i data-lucide="download" class="h-3.5 w-3.5 text-cyan-400"></i>
-              تحميل APK
-            </a>
+          <div class="mt-6 flex flex-wrap gap-2">
+            <a href="https://github.com/otmantiknolo-dot/Laidroid" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-black hover:bg-zinc-200">كود Laidroid</a>
+            <a href="https://github.com/otmantiknolo-dot/Laidroid/actions" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10">تحميل APK</a>
           </div>
         </div>
 
-        <!-- Roadmap Card -->
-        <div class="glass rounded-2xl p-6 flex flex-col justify-between">
+        <div class="v-card rounded-2xl p-6 flex flex-col justify-between">
           <div>
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
-              <i data-lucide="git-branch" class="h-3.5 w-3.5"></i>
-              خريطة التطوير (Roadmap)
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-300">
+              <i data-lucide="git-branch" class="h-3.5 w-3.5"></i> Roadmap
             </span>
-            <h3 class="mt-4 text-lg font-bold text-white">شنو جاي فـ التحديثات؟</h3>
-            <ul class="mt-3 space-y-2 text-xs text-slate-300">
-              <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-emerald-400"></span> محرك Lailang 8.0 + WebAssembly (مكتمل)</li>
-              <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-emerald-400"></span> محرك الألعاب 2D <code dir="ltr" class="font-mono text-emerald-300">laigame</code> (مكتمل)</li>
-              <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-amber-400"></span> دعم سلاسل الدوال <code dir="ltr" class="font-mono text-amber-300">a.b().c()</code> (v8.1)</li>
+            <h3 class="mt-4 text-xl font-bold text-white">مسار التطوير المستقبلي</h3>
+            <ul class="mt-3 space-y-2.5 text-xs text-zinc-300">
+              <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-emerald-400"></span> محرك Lailang 8.0 + C++20 (مكتمل)</li>
+              <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-emerald-400"></span> محرك الألعاب 2D و التشفير .laic (مكتمل)</li>
+              <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-amber-400"></span> دعم <code dir="ltr" class="font-mono text-amber-300">obj.a().b()</code> فـ v8.1</li>
               <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-amber-400"></span> نسخة Windows الرسمية + CI Tests</li>
             </ul>
           </div>
-          <div class="mt-5">
-            <a href="https://github.com/otmantiknolo-dot/lailang-V1/commits/main" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:underline">
-              شوف سجل التحديثات على GitHub
-              <i data-lucide="arrow-up-left" class="h-3.5 w-3.5"></i>
-            </a>
-          </div>
         </div>
 
-        <!-- Contribute Card -->
-        <div class="glass rounded-2xl p-6 flex flex-col justify-between">
+        <div class="v-card rounded-2xl p-6 flex flex-col justify-between">
           <div>
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-purple-500/15 px-3 py-1 text-xs font-bold text-purple-300">
-              <i data-lucide="users" class="h-3.5 w-3.5"></i>
-              المساهمة (Open Source)
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-bold text-purple-300">
+              <i data-lucide="users" class="h-3.5 w-3.5"></i> Open Source
             </span>
-            <h3 class="mt-4 text-lg font-bold text-white">ساهم معنا فـ تطوير اللغة</h3>
-            <p class="mt-2 text-xs leading-relaxed text-slate-400">
-              عندك اقتراح، مكتبة جديدة لـ <code dir="ltr" class="font-mono text-cyan-300">lailang-hub</code>، أو باغي تصلح مشكل فـ C++؟ افتح Issue أو Pull Request فـ الريبو الرسمي.
-            </p>
+            <h3 class="mt-4 text-xl font-bold text-white">ساهم معنا فـ الكود المصدري</h3>
+            <p class="mt-2 text-sm text-zinc-400 leading-relaxed">المشروع مفتوح المصدر بترخيص MIT. تقدر تزيد ميزات فـ C++ أو ترفع مكتبات جديدة لـ <code dir="ltr" class="font-mono text-cyan-300">lailang-hub</code>.</p>
           </div>
-          <div class="mt-5 flex flex-wrap gap-2">
-            <a href="https://github.com/otmantiknolo-dot/lailang-V1" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl bg-purple-500/20 border border-purple-500/40 px-3.5 py-2 text-xs font-semibold text-purple-200 hover:bg-purple-500/30 transition-colors">
-              <i data-lucide="github" class="h-3.5 w-3.5"></i>
-              مستودع Lailang-V1
-            </a>
-            <a href="https://github.com/otmantiknolo-dot/lailang-V1/issues" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-purple-500/50 transition-colors">
-              بلغ عن مشكل
-            </a>
+          <div class="mt-6 flex flex-wrap gap-2">
+            <a href="https://github.com/otmantiknolo-dot/lailang-V1" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10">مستودع GitHub</a>
+            <a href="https://github.com/otmantiknolo-dot/lailang-V1/issues" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-zinc-300 hover:text-white">Issues</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Install Section -->
-    <section id="install" class="mt-20 scroll-mt-20">
-      <div class="glass rounded-3xl p-6 sm:p-8 border-emerald-500/20">
-        <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div class="max-w-xl">
-            <h2 class="text-2xl font-bold text-white">تثبيت Lailang 8.0 على Linux</h2>
-            <p class="mt-2 text-sm text-slate-400 leading-relaxed">كومبيلي اللغة من الكود المصدري بـ <code dir="ltr" class="font-mono text-slate-200">g++</code> (C++20) فثواني، وابدا تخدم بملفات <code dir="ltr" class="font-mono text-emerald-300">.lai</code> أو المكتبات المشفرة <code dir="ltr" class="font-mono text-cyan-300">.laic</code> مباشرة.</p>
-          </div>
-          <div dir="ltr" class="w-full lg:w-auto">
-            <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-700 bg-[#05080f] px-4 py-3 font-mono text-xs text-emerald-300">
-              <span class="overflow-x-auto whitespace-nowrap">git clone https://github.com/otmantiknolo-dot/lailang-V1.git && cd lailang-V1 && make -j4 && sudo make install</span>
-              <button type="button" data-copy="git clone https://github.com/otmantiknolo-dot/lailang-V1.git && cd lailang-V1 && make -j4 && sudo make install" class="copy-btn shrink-0 rounded-lg bg-slate-800 p-1.5 text-slate-300 hover:bg-slate-700 hover:text-white" title="نسخ">
-                <i data-lucide="copy" class="h-4 w-4"></i>
-              </button>
-            </div>
-          </div>
+    <!-- 8. FAQ ACCORDION -->
+    <section id="faq" class="py-16 border-t border-white/10 scroll-mt-16">
+      <div class="mb-8">
+        <span class="font-mono text-xs font-semibold text-zinc-400">07 // FAQ</span>
+        <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">أسئلة شائعة</h2>
+      </div>
+      <div class="space-y-3" id="faq-list">
+        <div class="v-card rounded-2xl p-5">
+          <button type="button" class="faq-btn flex w-full items-center justify-between text-right text-sm font-bold text-white">
+            <span>واش خاصني نعرف الإنجليزية باش نتعلم Lailang؟</span>
+            <i data-lucide="chevron-down" class="h-4 w-4 text-zinc-400 transition-transform"></i>
+          </button>
+          <div class="faq-body hidden pt-3 text-xs leading-relaxed text-zinc-400">لا، جميع الكلمات المفتاحية الأساسية مكتوبة بالدارجة المغربية بحال <code dir="ltr" class="font-mono text-emerald-300">ila</code>، <code dir="ltr" class="font-mono text-emerald-300">madam</code>، <code dir="ltr" class="font-mono text-emerald-300">dalla</code>، و <code dir="ltr" class="font-mono text-emerald-300">tba3</code>، وهي قريبة لمنطق Python.</div>
+        </div>
+        <div class="v-card rounded-2xl p-5">
+          <button type="button" class="faq-btn flex w-full items-center justify-between text-right text-sm font-bold text-white">
+            <span>كيفاش كيتحفظ الكود فـ مكتبات .laic؟</span>
+            <i data-lucide="chevron-down" class="h-4 w-4 text-zinc-400 transition-transform"></i>
+          </button>
+          <div class="faq-body hidden pt-3 text-xs leading-relaxed text-zinc-400">أمر <code dir="ltr" class="font-mono text-cyan-300">lailang pack</code> كيشفر ملف <code dir="ltr" class="font-mono">.lai</code> لصيغة ثنائية <code dir="ltr" class="font-mono">.laic</code> بتحقق FNV-1a، والمفسر بوحدو اللي كيقدر يفكها وقت التشغيل.</div>
+        </div>
+        <div class="v-card rounded-2xl p-5">
+          <button type="button" class="faq-btn flex w-full items-center justify-between text-right text-sm font-bold text-white">
+            <span>واش نقدر نخدم بـ Lailang فـ التيليفون؟</span>
+            <i data-lucide="chevron-down" class="h-4 w-4 text-zinc-400 transition-transform"></i>
+          </button>
+          <div class="faq-body hidden pt-3 text-xs leading-relaxed text-zinc-400">نعم! عبر تطبيق <strong class="text-white">Laidroid</strong> على Android أو مباشرة من المتصفح عبر هاد الموقع.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. INSTALL CTA -->
+    <section id="install" class="py-16 border-t border-white/10 scroll-mt-16">
+      <div class="v-card rounded-3xl p-8 sm:p-12 text-center">
+        <h2 class="text-3xl font-extrabold text-white sm:text-4xl">ابدا تبرمج بـ Lailang 8.0 دابا</h2>
+        <p class="mx-auto mt-3 max-w-xl text-sm text-zinc-400">ثبتها على Linux في ثواني بأمر واحد، أو افتح GitHub لاستكشاف الكود المصدري.</p>
+        <div dir="ltr" class="mx-auto mt-8 flex max-w-2xl items-center justify-between gap-3 rounded-full border border-white/15 bg-black px-5 py-3 font-mono text-xs text-emerald-300">
+          <span class="overflow-x-auto whitespace-nowrap">git clone https://github.com/otmantiknolo-dot/lailang-V1.git && cd lailang-V1 && make -j4 && sudo make install</span>
+          <button type="button" data-copy="git clone https://github.com/otmantiknolo-dot/lailang-V1.git && cd lailang-V1 && make -j4 && sudo make install" class="copy-btn shrink-0 rounded-full bg-white/10 p-1.5 text-white hover:bg-white/20">
+            <i data-lucide="copy" class="h-4 w-4"></i>
+          </button>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="border-t border-slate-800/80 py-8 text-center text-xs text-slate-500">
-    <p>صُنعت بكل فخر للمبرمجين المغاربة • Lailang 8.0 Apex Edition</p>
+  <footer class="border-t border-white/10 py-10 text-center text-xs text-zinc-500">
+    <p>Lailang 8.0 Apex Edition • صُنعت للمبرمجين المغاربة بترخيص MIT Open Source</p>
   </footer>
 
   <script>
@@ -453,20 +617,19 @@ Natija: 30
       },
       ai: {
         file: 'ai_from_scratch.lai',
-        raw: `# شبكة عصبية من الصفر بلا أي مكتبة خارجية
+        raw: `# شبكة عصبية من الصفر
 tba3("Kan-derbo Neural Network mn 0...")
 kol epoch f hata(2001):
-    # Forward + Backprop with ai_exp & achwa2i
     ila epoch % 500 == 0:
         tba3("Epoch:", epoch)
-tba3("Final Loss: 0.000188 | Saved -> /tmp/model_mn_0.json")`,
+tba3("Final Loss: 0.000188")`,
         output: `Kan-derbo Neural Network mn 0...
 Epoch: 0     | Loss: 0.284910
 Epoch: 500   | Loss: 0.014320
 Epoch: 1000  | Loss: 0.001840
 Epoch: 1500  | Loss: 0.000412
 Epoch: 2000  | Loss: 0.000188
-Final Loss: 0.000188 | Saved -> /tmp/model_mn_0.json
+Final Loss: 0.000188
 [Finished in 0.747s]`
       },
       game: {
@@ -482,25 +645,23 @@ madam g.running:
         player.x = player.x + 3
     g.clear(laigame.DARK_BG)
     player.draw(g)
-    g.flip("Score: 120 | A/D or Arrows | Q=Quit")`,
-        output: `SPACE DODGER | Score: 120 | A/D or Arrows | Q=Quit
+    g.flip("Score: 120 | Q=Quit")`,
+        output: `SPACE DODGER | Score: 120 | Q=Quit
 ████████████████████████████████████████
 ██  [METEOR]        [METEOR]          ██
-██          [METEOR]                  ██
 ██              [PLAYER]              ██
 ████████████████████████████████████████
 [60 FPS TrueColor ANSI Engine Active]`
       },
       db: {
         file: 'sqlaing_demo.lai',
-        raw: `# قاعدة بيانات Sqlaing Pro (أسرع بـ 3.3 مرة)
-db = sqlaing_ftah("users.sqla")
+        raw: `# قاعدة بيانات Sqlaing Pro
+db = sqlaing_ftah(":memory:")
 sqlaing_table(db, "users", ["id", "name", "score"])
 sqlaing_zid(db, "users", {"id": 1, "name": "Kenza", "score": 98})
 rows = sqlaing_jib(db, "users")
 tba3("Users:", rows)`,
-        output: `[Sqlaing Pro] Opened users.sqla
-Users: [{"id": 1, "name": "Kenza", "score": 98}]
+        output: `Users: [{"id": 1, "name": "Kenza", "score": 98}]
 [Finished in 0.001s]`
       }
     };
@@ -526,24 +687,42 @@ Users: [{"id": 1, "name": "Kenza", "score": 98}]
       { name: 'valid', cat: 'web', desc: 'التحقق من البريد الإلكتروني، الروابط، الهواتف، و JSON.' }
     ];
 
+    const AUTOCOMPLETE_ITEMS = [
+      { label: 'tba3("...")', desc: 'print output', insert: 'tba3("")' },
+      { label: 'dalla name():', desc: 'function', insert: 'dalla fn():\n    ' },
+      { label: 'ila cond:', desc: 'if condition', insert: 'ila :\n    ' },
+      { label: 'madam cond:', desc: 'while loop', insert: 'madam :\n    ' },
+      { label: 'kol i f hata(10):', desc: 'for loop', insert: 'kol i f hata(10):\n    ' },
+      { label: 'klas Name:', desc: 'class', insert: 'klas MyClass:\n    dalla init(ana):\n        ' },
+      { label: 'jib laigame', desc: 'import 2D game engine', insert: 'jib laigame' },
+      { label: 'sqlaing_ftah("db.sqla")', desc: 'open Sqlaing DB', insert: 'sqlaing_ftah(":memory:")' },
+      { label: 'rja3 ', desc: 'return value', insert: 'rja3 ' }
+    ];
+
     let currentExample = 'basics';
     let currentCategory = 'all';
 
     function highlightCode(text) {
-      const escaped = text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+      const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       return escaped.split('\n').map(line => {
-        if (line.trim().startsWith('#')) {
-          return `<span class="code-cmt">${line}</span>`;
-        }
+        if (line.trim().startsWith('#')) return `<span class="code-cmt">${line}</span>`;
         return line
           .replace(/(".*?")/g, '<span class="code-str">$1</span>')
-          .replace(/\b(jib|dalla|rja3|ila|wila|wla|madam|kol|f|fi|wa|aw|klas|sah|ghalat)\b/g, '<span class="code-kw">$1</span>')
-          .replace(/\b(tba3|ktb|hata|sqlaing_ftah|sqlaing_table|sqlaing_zid|sqlaing_jib)\b/g, '<span class="code-fn">$1</span>')
+          .replace(/\b(jib|dalla|rja3|ila|wila|wla|madam|kol|f|fi|wa|aw|klas|sah|ghalat|hbas|kamal)\b/g, '<span class="code-kw">$1</span>')
+          .replace(/\b(tba3|ktb|hata|waqt|sqlaing_ftah|sqlaing_table|sqlaing_zid|sqlaing_jib)\b/g, '<span class="code-fn">$1</span>')
           .replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="code-num">$1</span>');
-      }).join('\n');
+      }).join('\n') + '\n';
+    }
+
+    function syncEditorVisuals() {
+      const ed = document.getElementById('code-editor');
+      const hl = document.getElementById('vsc-highlight');
+      const gutter = document.getElementById('vsc-gutter');
+      hl.innerHTML = highlightCode(ed.value);
+      const lines = ed.value.split('\n').length;
+      gutter.innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join('<br>');
+      hl.scrollTop = ed.scrollTop;
+      hl.scrollLeft = ed.scrollLeft;
     }
 
     function showToast(msg) {
@@ -551,15 +730,12 @@ Users: [{"id": 1, "name": "Kenza", "score": 98}]
       document.getElementById('toast-msg').textContent = msg;
       toast.classList.remove('hidden');
       toast.classList.add('flex');
-      setTimeout(() => {
-        toast.classList.add('hidden');
-        toast.classList.remove('flex');
-      }, 2200);
+      setTimeout(() => { toast.classList.add('hidden'); toast.classList.remove('flex'); }, 2000);
     }
 
     function copyText(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('تم النسخ بنجاح!')).catch(() => fallbackCopy(text));
+        navigator.clipboard.writeText(text).then(() => showToast('تم النسخ!')).catch(() => fallbackCopy(text));
       } else {
         fallbackCopy(text);
       }
@@ -570,25 +746,55 @@ Users: [{"id": 1, "name": "Kenza", "score": 98}]
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand('copy'); showToast('تم النسخ بنجاح!'); } catch (e) {}
+      try { document.execCommand('copy'); showToast('تم النسخ!'); } catch (e) {}
       document.body.removeChild(ta);
     }
 
-    function renderExample(key) {
+    function loadExample(key) {
       currentExample = key;
       const ex = EXAMPLES[key];
       document.getElementById('editor-filename').textContent = ex.file;
       document.getElementById('code-editor').value = ex.raw;
-      document.getElementById('terminal-output').textContent = 'برك على "شغل المحاكاة" لتشغيل ' + ex.file + '...';
-      document.getElementById('sim-status').textContent = 'جاهز';
-      document.getElementById('sim-status').className = 'rounded-full bg-slate-800 px-2.5 py-0.5 font-mono text-[11px] text-slate-400';
-
-      document.querySelectorAll('.tab-btn').forEach(btn => {
+      syncEditorVisuals();
+      document.getElementById('terminal-output').textContent = 'Click "Run Code" to execute ' + ex.file + '...';
+      document.getElementById('sim-status').textContent = 'Ready';
+      document.querySelectorAll('.vsc-file').forEach(btn => {
         const active = btn.dataset.example === key;
         btn.className = active
-          ? 'tab-btn rounded-lg bg-emerald-500/20 border border-emerald-500/40 px-3 py-1.5 text-xs font-semibold text-emerald-300'
-          : 'tab-btn rounded-lg bg-slate-800/80 border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white';
+          ? 'vsc-file flex w-full items-center gap-2 rounded px-2 py-1.5 font-mono text-xs bg-white/10 text-white'
+          : 'vsc-file flex w-full items-center gap-2 rounded px-2 py-1.5 font-mono text-xs text-zinc-400 hover:bg-white/5 hover:text-white';
       });
+    }
+
+    function runCodeNow() {
+      const code = document.getElementById('code-editor').value;
+      const outEl = document.getElementById('terminal-output');
+      const stEl = document.getElementById('sim-status');
+      if (window.Module && typeof window.Module.ccall === 'function') {
+        try {
+          const res = window.Module.ccall('lailang_wasm_run', 'string', ['string'], [code]);
+          outEl.textContent = res || '(No output)';
+          stEl.textContent = 'WASM Live (0)';
+          stEl.className = 'rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-300';
+          return;
+        } catch (err) {
+          outEl.textContent = '[WASM Error] ' + err;
+        }
+      }
+      outEl.textContent = EXAMPLES[currentExample].output;
+      stEl.textContent = 'Simulated';
+      stEl.className = 'rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] text-amber-300';
+    }
+
+    function openAutocomplete() {
+      const box = document.getElementById('vsc-autocomplete');
+      box.innerHTML = AUTOCOMPLETE_ITEMS.map((item, idx) => `
+        <button type="button" data-idx="${idx}" class="ac-item flex w-full items-center justify-between rounded px-2 py-1.5 text-left hover:bg-emerald-500/20">
+          <span class="text-white font-semibold">${item.label}</span>
+          <span class="text-[10px] text-zinc-400">${item.desc}</span>
+        </button>
+      `).join('');
+      box.classList.remove('hidden');
     }
 
     function renderModules() {
@@ -599,24 +805,22 @@ Users: [{"id": 1, "name": "Kenza", "score": 98}]
         const matchText = !query || m.name.includes(query) || m.desc.toLowerCase().includes(query);
         return matchCat && matchText;
       });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = '<div class="col-span-full rounded-2xl border border-slate-800 p-8 text-center text-sm text-slate-400">ما لقيناش مكتبة بهاد الاسم.</div>';
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full v-card rounded-2xl p-8 text-center text-sm text-zinc-500">ما لقيناش مكتبة بهاد الاسم.</div>';
         return;
       }
-
       grid.innerHTML = filtered.map(m => `
-        <div class="glass rounded-2xl p-4 flex flex-col justify-between hover:border-emerald-500/40 transition-colors">
+        <div class="v-card rounded-2xl p-5 flex flex-col justify-between">
           <div>
             <div dir="ltr" class="flex items-center justify-between">
               <span class="font-mono text-sm font-bold text-white">${m.name}</span>
-              <span class="rounded-full bg-cyan-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-cyan-300">.laic</span>
+              <span class="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] text-cyan-300">.laic</span>
             </div>
-            <p class="mt-2 text-xs leading-relaxed text-slate-400">${m.desc}</p>
+            <p class="mt-2.5 text-xs leading-relaxed text-zinc-400">${m.desc}</p>
           </div>
-          <div dir="ltr" class="mt-4 flex items-center justify-between rounded-lg bg-slate-900/90 px-3 py-1.5 font-mono text-[11px] text-slate-300">
+          <div dir="ltr" class="mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-black px-3 py-2 font-mono text-[11px] text-zinc-300">
             <span>laipm install ${m.name}</span>
-            <button type="button" data-copy="laipm install ${m.name}" class="copy-btn text-slate-400 hover:text-emerald-400" title="نسخ أمر التثبيت">
+            <button type="button" data-copy="laipm install ${m.name}" class="copy-btn text-zinc-400 hover:text-emerald-400">
               <i data-lucide="copy" class="h-3.5 w-3.5"></i>
             </button>
           </div>
@@ -626,37 +830,92 @@ Users: [{"id": 1, "name": "Kenza", "score": 98}]
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      renderExample('basics');
+      loadExample('basics');
       renderModules();
       if (window.lucide) lucide.createIcons();
 
-      document.getElementById('example-tabs').addEventListener('click', e => {
-        const btn = e.target.closest('.tab-btn');
-        if (btn) renderExample(btn.dataset.example);
+      const ed = document.getElementById('code-editor');
+      ed.addEventListener('input', syncEditorVisuals);
+      ed.addEventListener('scroll', () => {
+        document.getElementById('vsc-highlight').scrollTop = ed.scrollTop;
+        document.getElementById('vsc-highlight').scrollLeft = ed.scrollLeft;
       });
 
-      document.getElementById('run-sim-btn').addEventListener('click', () => {
-        const code = document.getElementById('code-editor').value;
-        const outEl = document.getElementById('terminal-output');
-        const stEl = document.getElementById('sim-status');
-        if (window.Module && typeof window.Module.ccall === 'function') {
-          try {
-            const res = window.Module.ccall('lailang_wasm_run', 'string', ['string'], [code]);
-            outEl.textContent = res || '(No output)';
-            stEl.textContent = 'WASM Live (0)';
-            stEl.className = 'rounded-full bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[11px] text-emerald-300';
-            return;
-          } catch (err) {
-            outEl.textContent = '[WASM Error] ' + err;
-          }
+      // Python/VSCode Auto-Indent on ':' + Tab + Ctrl+Space Autocomplete
+      ed.addEventListener('keydown', e => {
+        if (e.ctrlKey && e.code === 'Space') {
+          e.preventDefault();
+          openAutocomplete();
+          return;
         }
-        outEl.textContent = EXAMPLES[currentExample].output;
-        stEl.textContent = 'Simulated';
-        stEl.className = 'rounded-full bg-amber-500/20 px-2.5 py-0.5 font-mono text-[11px] text-amber-300';
+        if (e.ctrlKey && e.key === 'Enter') {
+          e.preventDefault();
+          runCodeNow();
+          return;
+        }
+        if (e.key === 'Escape') {
+          document.getElementById('vsc-autocomplete').classList.add('hidden');
+          return;
+        }
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const s = ed.selectionStart;
+          ed.value = ed.value.substring(0, s) + '    ' + ed.value.substring(ed.selectionEnd);
+          ed.selectionStart = ed.selectionEnd = s + 4;
+          syncEditorVisuals();
+          return;
+        }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const s = ed.selectionStart;
+          const before = ed.value.substring(0, s);
+          const curLine = before.split('\n').pop() || '';
+          const indentMatch = curLine.match(/^(\s*)/);
+          let indent = indentMatch ? indentMatch[1] : '';
+          if (curLine.trim().endsWith(':')) indent += '    ';
+          ed.value = before + '\n' + indent + ed.value.substring(ed.selectionEnd);
+          ed.selectionStart = ed.selectionEnd = s + 1 + indent.length;
+          syncEditorVisuals();
+        }
       });
 
-      document.getElementById('copy-code-btn').addEventListener('click', () => {
-        copyText(document.getElementById('code-editor').value);
+      document.getElementById('vsc-autocomplete').addEventListener('click', e => {
+        const btn = e.target.closest('.ac-item');
+        if (!btn) return;
+        const item = AUTOCOMPLETE_ITEMS[Number(btn.dataset.idx)];
+        const s = ed.selectionStart;
+        ed.value = ed.value.substring(0, s) + item.insert + ed.value.substring(ed.selectionEnd);
+        ed.selectionStart = ed.selectionEnd = s + item.insert.length;
+        document.getElementById('vsc-autocomplete').classList.add('hidden');
+        syncEditorVisuals();
+        ed.focus();
+      });
+
+      document.getElementById('act-autocomplete-tip').addEventListener('click', openAutocomplete);
+
+      document.getElementById('act-explorer').addEventListener('click', () => {
+        document.getElementById('pane-explorer').classList.remove('hidden');
+        document.getElementById('pane-extensions').classList.add('hidden');
+        document.getElementById('act-explorer').className = 'act-btn rounded-lg bg-white/10 p-2 text-white';
+        document.getElementById('act-extensions').className = 'act-btn rounded-lg p-2 text-zinc-500 hover:text-white';
+      });
+
+      document.getElementById('act-extensions').addEventListener('click', () => {
+        document.getElementById('pane-extensions').classList.remove('hidden');
+        document.getElementById('pane-explorer').classList.add('hidden');
+        document.getElementById('act-extensions').className = 'act-btn rounded-lg bg-white/10 p-2 text-white';
+        document.getElementById('act-explorer').className = 'act-btn rounded-lg p-2 text-zinc-500 hover:text-white';
+      });
+
+      document.getElementById('vsc-file-list').addEventListener('click', e => {
+        const btn = e.target.closest('.vsc-file');
+        if (btn) loadExample(btn.dataset.example);
+      });
+
+      document.getElementById('run-sim-btn').addEventListener('click', runCodeNow);
+      document.getElementById('vsc-copy-btn').addEventListener('click', () => copyText(ed.value));
+      document.getElementById('vsc-clear-term').addEventListener('click', () => {
+        document.getElementById('terminal-output').textContent = '';
       });
 
       document.getElementById('module-search').addEventListener('input', renderModules);
@@ -668,10 +927,17 @@ Users: [{"id": 1, "name": "Kenza", "score": 98}]
         document.querySelectorAll('.cat-btn').forEach(b => {
           const active = b.dataset.cat === currentCategory;
           b.className = active
-            ? 'cat-btn rounded-full bg-emerald-500/20 border border-emerald-500/40 px-3 py-1 text-xs font-semibold text-emerald-300'
-            : 'cat-btn rounded-full bg-slate-800/80 border border-slate-700 px-3 py-1 text-xs font-medium text-slate-300 hover:text-white';
+            ? 'cat-btn rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-black'
+            : 'cat-btn rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-300 hover:text-white';
         });
         renderModules();
+      });
+
+      document.getElementById('faq-list').addEventListener('click', e => {
+        const btn = e.target.closest('.faq-btn');
+        if (!btn) return;
+        const body = btn.parentElement.querySelector('.faq-body');
+        body.classList.toggle('hidden');
       });
 
       document.body.addEventListener('click', e => {
@@ -680,7 +946,7 @@ Users: [{"id": 1, "name": "Kenza", "score": 98}]
       });
     });
   </script>
-<script>var Module = { locateFile: function(path){ return "https://otmantiknolo-dot.github.io/lailang-V1/wasm/" + path; } };</script>
-<script async src="https://otmantiknolo-dot.github.io/lailang-V1/wasm/lailang.js"></script>
+  <script>var Module = { locateFile: function(path){ return "https://otmantiknolo-dot.github.io/lailang-V1/wasm/" + path; } };</script>
+  <script async src="https://otmantiknolo-dot.github.io/lailang-V1/wasm/lailang.js"></script>
 </body>
 </html>
