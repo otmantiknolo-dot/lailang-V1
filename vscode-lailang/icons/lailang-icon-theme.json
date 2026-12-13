@@ -1,0 +1,10 @@
+{
+  "iconDefinitions": {
+    "lai-file": {
+      "iconPath": "./lai.svg"
+    }
+  },
+  "fileExtensions": {
+    "lai": "lai-file"
+  }
+}

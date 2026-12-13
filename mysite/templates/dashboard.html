@@ -1,0 +1,14 @@
+<div class="card" style="padding: 32px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+    <div>
+      <h1 style="font-size:1.8rem;">Marhba, <span style="color:#34d399;">{{ user_name }}</span>!</h1>
+      <p>Email: {{ user_email }} | Status: Mosajjel f Sqlaing</p>
+    </div>
+    <a href="/logout" class="btn-outline">Khroj (Logout)</a>
+  </div>
+  <h3 style="margin-top:28px; color:#38bdf8;">L-Mostakhdimin l-Mosajilin f Sqlaing:</h3>
+  <table>
+    <thead><tr><th>ID</th><th>Smiya</th><th>Email</th></tr></thead>
+    <tbody>{{ rows_html }}</tbody>
+  </table>
+</div>

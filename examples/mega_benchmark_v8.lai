@@ -1,0 +1,109 @@
+jib ai
+
+tba3("====================================================")
+tba3("  LAILANG 8.0.0 — MEGA ALL-IN-ONE SPEED BENCHMARK")
+tba3("====================================================")
+t_start = waqt()
+
+# 1. Bytecode VM Speed: Primes <= 50,000 + Fib(60)
+dalla count_primes(limit):
+    cnt = 0
+    n = 2
+    madam n <= limit:
+        is_p = sah
+        d = 2
+        madam d * d <= n:
+            ila n % d == 0:
+                is_p = ghalat
+                hbas
+            d += 1
+        ila is_p:
+            cnt += 1
+        n += 1
+    rja3 cnt
+
+dalla fib_iter(n):
+    ila n <= 1:
+        rja3 n
+    a = 0
+    b = 1
+    kol i f hata(n - 1):
+        c = a + b
+        a = b
+        b = c
+    rja3 b
+
+t0 = waqt()
+p_cnt = count_primes(50000)
+f_val = fib_iter(60)
+t1 = waqt()
+tba3("[1] Bytecode VM (Primes<=50k + Fib60): " + nas(p_cnt) + " | fib=" + nas(f_val) + " => " + nas(t1 - t0) + "s")
+
+# 2. Concurrency: Tawazi + Channels
+dalla heavy_sum(limit):
+    s = 0
+    kol i f hata(limit):
+        s += i
+    rja3 s
+
+t0 = waqt()
+job1 = tawazi(heavy_sum, [100000])
+job2 = tawazi(heavy_sum, [100000])
+r1 = intidar(job1)
+r2 = intidar(job2)
+ch = qanat_jadid()
+qanat_rsel(ch, r1 + r2)
+ch_res = qanat_jib(ch)
+t1 = waqt()
+tba3("[2] Tawazi 2 Threads + Channel: total=" + nas(ch_res) + " => " + nas(t1 - t0) + "s")
+
+# 3. Sqlaing Pro v2 (ACID Transaction + Index + Mini-SQL)
+t0 = waqt()
+db = sqlaing_ftah("/tmp/mega_v8.sqla")
+sqlaing_table(db, "sales")
+sqlaing_index(db, "sales", "city")
+sqlaing_begin(db)
+kol i f hata(300):
+    sqlaing_zid(db, "sales", {"city": "Marrakesh", "amount": 100 + i})
+sqlaing_commit(db)
+top3 = sqlaing_sql(db, "SELECT city, amount FROM sales WHERE amount >= 390 ORDER BY amount DESC LIMIT 3")
+avg_s = sqlaing_sql(db, "SELECT AVG(amount) FROM sales")
+t1 = waqt()
+tba3("[3] Sqlaing Pro (300 ACID Inserts + SQL): top=" + nas(tol(top3)) + " avg=" + nas(avg_s) + " => " + nas(t1 - t0) + "s")
+
+# 4. Deep Learning NeuralNet (XOR)
+t0 = waqt()
+nn = ai.NeuralNet([2, 6, 1], 0.8)
+loss = nn.ta3allom([[0,0],[0,1],[1,0],[1,1]], [[0],[1],[1],[0]], 1500)
+t1 = waqt()
+tba3("[4] AI NeuralNet XOR (1500 epochs): loss=" + nas(loss) + " pred[0,1]=" + nas(nn.tawaqoa([0,1])) + " => " + nas(t1 - t0) + "s")
+
+# 5. C++20 SHA-256 + Base64 + Regex (1000x)
+t0 = waqt()
+last_h = ""
+kol i f hata(1000):
+    last_h = sha256("lailang-" + nas(i))
+matches = regex_find("[0-9]+", "v8.0-2026-speed")
+t1 = waqt()
+tba3("[5] C++20 Crypto (1000x SHA256 + Regex): matches=" + nas(tol(matches)) + " => " + nas(t1 - t0) + "s")
+
+# 6. C++20 2D + 3D + WindowsGPU
+t0 = waqt()
+c = rasem_jadid(320, 240)
+rasem_khalfiya(c, 15, 23, 42)
+rasem_dayra(c, 160, 120, 60, 20, 184, 166)
+rasem_hfed_png(c, "/tmp/mega_2d.png")
+
+sc = d3_scene(320, 240)
+d3_cube(sc, -0.6, 0.0, 3.0, 1.0, 0.5, 0.7, 0.2, 16, 185, 129)
+d3_sphere(sc, 0.7, 0.0, 3.2, 0.6, 59, 130, 246)
+d3_render(sc, "/tmp/mega_3d.png")
+
+gm = gpu_matmul([[1,2],[3,4]], [[5,6],[7,8]])
+t1 = waqt()
+tba3("[6] C++20 2D + 3D + GPU Matmul: " + nas(gm) + " => " + nas(t1 - t0) + "s")
+
+t_end = waqt()
+tba3("====================================================")
+tba3("  TOTAL TIME: " + nas(t_end - t_start) + "s")
+tba3("====================================================")

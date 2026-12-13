@@ -1,0 +1,40 @@
+jib cli
+jib ai
+jib csv
+mn arduino jib Arduino
+mn atlas jib Atlas
+
+cli.onwan("LAILANG 5.0 - AI, HARDWARE & ATLAS TEST")
+
+res_cmd = amri("echo Salam_Lailang_5")
+ktb("1. OS amri(): code=" + nas(res_cmd["code"]) + " | out=" + baddel_nas(res_cmd["out"], "\n", ""))
+khlaq_dossier("tmp_v5_dir")
+ktb("   kayn_milaf(tmp_v5_dir): " + nas(kayn_milaf("tmp_v5_dir")))
+
+lr = ai.LinearRegression()
+lr.ta3allom([1, 2, 3, 4], [3, 5, 7, 9], 0.05, 300)
+ktb("2. AI LinearRegression f(5) ~ 11: " + nas(lr.tawaqoa(5)))
+
+knn = ai.KNN()
+knn.tadrib([[1, 1], [1, 2], [8, 8], [9, 9]], ["Sghir", "Sghir", "Kbir", "Kbir"])
+ktb("   AI KNN([8.5, 8.5]): " + knn.tasnif([8.5, 8.5], 3))
+ktb("   AI Cosine([1,0], [1,1]): " + nas(ai.cosine_similarity([1, 0], [1, 1])))
+sent = ai.tahlil_macha3ir("Had l-khedma wa3ra w mzyana bzaf!")
+ktb("   AI Sentiment: " + sent["sentiment"] + " (" + nas(sent["score"]) + ")")
+
+ard = Arduino("/dev/ttyUSB0", 9600)
+ktb("3. Arduino module ready | detected ports: " + nas(tol(ard.list_ports())))
+
+csv.ktb_csv("tmp_v5_dir/data.csv", ["smiya", "noqta"], [{"smiya": "Ali", "noqta": 18}, {"smiya": "Sara", "noqta": 19}])
+rows = csv.qra_csv("tmp_v5_dir/data.csv")
+ktb("4. CSV read back: " + rows[0]["smiya"] + " -> " + rows[0]["noqta"])
+
+app = Atlas("V5 Pro")
+app.connect_db("tmp_v5_dir/v5.sqla")
+app.crud("products")
+c1 = app.handle({"method": "POST", "path": "/api/products", "body": "{\"nom\": \"Arduino Uno\", \"prix\": 120}", "query": {}, "cookies": {}, "form": {}})
+c2 = app.handle({"method": "GET", "path": "/api/products", "body": "", "query": {}, "cookies": {}, "form": {}})
+ktb("5. Atlas CRUD POST=" + nas(c1["status"]) + " | GET=" + nas(c2["status"]))
+
+amri("rm -rf tmp_v5_dir")
+ktb(cli.khdar("Lailang 5.0.0 Kolchi Khdam 100%!"))

@@ -1,0 +1,20 @@
+jib hisab bhal h
+mn web jib WebApp
+
+ktb("2^8 =", h.os_raqm(2, 8))
+
+db = sqlaing_ftah("matjar.sqla")
+sqlaing_table(db, "users")
+
+app = WebApp()
+
+dir home(req):
+    rd app.html_res("<h1>Marhba f Lailang + Sqlaing!</h1><a href='/users'>Chof Users</a>")
+
+dir get_users(req):
+    users = sqlaing_jib(db, "users")
+    rd app.json_res(users)
+
+app.route("/", home)
+app.route("/users", get_users)
+app.chaghgal(8080)

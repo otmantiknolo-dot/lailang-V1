@@ -1,0 +1,70 @@
+{
+  "name": "lailang",
+  "displayName": "Lailang (.lai)",
+  "description": "Syntax highlighting, file icon, and editor support for Lailang, the Moroccan Darija programming language.",
+  "version": "2.2.0",
+  "publisher": "lailang",
+  "icon": "icons/lai.svg",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Themes"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "lailang",
+        "aliases": [
+          "Lailang",
+          "lailang"
+        ],
+        "extensions": [
+          ".lai"
+        ],
+        "icon": {
+          "light": "./icons/lai.svg",
+          "dark": "./icons/lai.svg"
+        },
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "sqlaing",
+        "aliases": [
+          "Sqlaing Database",
+          "sqlaing"
+        ],
+        "extensions": [
+          ".sqla"
+        ],
+        "icon": {
+          "light": "./icons/sqla.svg",
+          "dark": "./icons/sqla.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "lailang",
+        "scopeName": "source.lailang",
+        "path": "./syntaxes/lailang.tmLanguage.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "lailang-icons",
+        "label": "Lailang File Icons",
+        "path": "./lailang-icons.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[lailang]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 4,
+        "editor.autoIndent": "full",
+        "editor.detectIndentation": false
+      }
+    }
+  }
+}

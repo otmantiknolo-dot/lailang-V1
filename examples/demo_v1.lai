@@ -1,0 +1,30 @@
+# demo_v1.lai — Tajriba kamla dyal Lailang v1.0
+
+klas User:
+    dir init(ana, smiya, mdena):
+        ana.smiya = smiya
+        ana.mdena = mdena
+
+    dir salam(ana):
+        ktb("Marhba", ana.smiya, "mn", ana.mdena + "!")
+
+u = User("Youssef", "Marrakech")
+u.salam()
+
+# Daftar (Dictionary)
+info = {"lang": "Lailang", "version": 1}
+ktb("Logha:", info["lang"], "v" + nas(info["version"]))
+
+# Halaqa b hata() w dawalat
+arqam = []
+kol i f hata(1, 6):
+    zid(arqam, i * 10)
+
+ktb("Arqam:", arqam)
+ktb("Majmou3:", jma(arqam), "| Sghir:", sghir(arqam), "| Kbir:", kbir(arqam))
+
+# Mo3alajat l-akhta2 (jareb / khata)
+jareb:
+    x = 10 / 0
+khata err:
+    ktb("Tamsak khata:", err)

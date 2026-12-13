@@ -1,0 +1,4 @@
+{
+  "sessions": {"next_id": 2, "rows": [{"id":1,"email":"ali@lailang.ma","user_id":"1","token":"0VQVJs0A2b3VAgc4Lg7p3Db7"}]},
+  "users": {"next_id": 2, "rows": [{"id":1,"pass":"lai$c9d4b47052ac60c2","smiya":"Ali","role":"Member","email":"ali@lailang.ma"}]}
+}

@@ -1,0 +1,8 @@
+# test_web.lai
+data = {"logha": "Lailang", "version": 1.5, "features": ["files", "json", "http"]}
+j = json_l_nas(data)
+ktb("JSON:", j)
+ktb_milaf("/tmp/lailang_test.json", j)
+qra_str = qra_milaf("/tmp/lailang_test.json")
+parsed = nas_l_json(qra_str)
+ktb("Mn l-milaf:", parsed["logha"], parsed["version"])

@@ -1,0 +1,53 @@
+#!/usr/bin/env lailang
+# panel_cli.lai — Wajiha Terminal Ihtirafia b Lailang + CLI + Sqlaing
+
+jib cli
+mn orm jib Model
+
+db = sqlaing_ftah("tasks_cli.sqla")
+tasks = Model(db, "tasks")
+
+dir aficher_panel():
+    ktb("")
+    cli.onwan("LAILANG PRO - IDARAT L-MAHAM")
+    all_t = tasks.kolchi()
+    total = tol(all_t)
+    done = 0
+    rows = []
+    kol t f all_t:
+        st_txt = cli.sfar("Mazal")
+        ila t["hala"] == "done":
+            done += 1
+            st_txt = cli.khdar("Kamla")
+        zid(rows, [nas(t["id"]), t["smiya"], t["awlawiya"], st_txt])
+
+    ila total == 0:
+        ktb(cli.sfar("  Baqi ma kayn hta mahamma. Zid wahda!"))
+    wla:
+        cli.jadwel(["ID", "L-Mahamma", "Awlawiya", "L-Hala"], rows)
+        ktb("  Taqadom: " + cli.khdar(cli.bar_taqadom(done, total)) + " (" + nas(done) + "/" + nas(total) + ")")
+    ktb("")
+
+madam sah:
+    aficher_panel()
+    ktb(cli.zraq("[1]") + " Zid mahamma   " + cli.zraq("[2]") + " Kammel mahamma   " + cli.zraq("[3]") + " Msah mahamma   " + cli.hmar("[0]") + " Khroj")
+    choix = qra(cli.ghalid("Khtar raqm: "))
+
+    ila choix == "1":
+        smiya = qra("Smiyat l-mahamma: ")
+        prio = qra("Awlawiya (Aalya / Motawasita / Aadiya): ")
+        tasks.zid({"smiya": smiya, "awlawiya": prio, "hala": "pending"})
+        ktb(cli.khdar("Tzadet l-mahamma b najah!"))
+    awla choix == "2":
+        tid = raqm(qra("ID dyal l-mahamma: "))
+        tasks.baddel(tid, {"hala": "done"})
+        ktb(cli.khdar("Mabrouk! Tkamlat l-mahamma."))
+    awla choix == "3":
+        tid = raqm(qra("ID dyal l-mahamma li bghiti tmsah: "))
+        tasks.msah(tid)
+        ktb(cli.hmar("Tmsahat l-mahamma."))
+    awla choix == "0":
+        ktb(cli.zraq("Bslama!"))
+        hbas
+    wla:
+        ktb(cli.hmar("Ikhtiyar ghalat, 3awed jareb."))

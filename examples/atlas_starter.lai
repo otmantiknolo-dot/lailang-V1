@@ -1,0 +1,45 @@
+#!/usr/bin/env lailang
+# examples/atlas_starter.lai — Tatbiq Web Kamel b Itar Atlas
+mn atlas jib Atlas
+
+app = Atlas("Atlas Starter Pro")
+app.connect_db("atlas_app.sqla")
+tasks = app.model("tasks")
+
+ila tol(tasks.kolchi()) == 0:
+    tasks.zid({"title": "Bni Atlas Framework", "done": "sah"})
+    tasks.zid({"title": "Rbet m3a Sqlaing", "done": "sah"})
+
+dir logger_mw(req):
+    ktb("[LOG] " + req["method"] + " " + req["path"])
+    rd walo
+
+app.use(logger_mw)
+
+dir home(req):
+    all_t = tasks.kolchi()
+    rd app.view("examples/templates/atlas_home.html", {"framework": "Atlas v1.0", "title": "Marhba f Atlas Framework", "subtitle": "Itar 3amal kamel mabni b Lailang!", "count": nas(tol(all_t))})
+
+dir api_tasks(req):
+    rd app.json({"ok": sah, "tasks": tasks.kolchi()}, 200)
+
+dir get_task_by_id(req):
+    tid = raqm(req["params"]["id"])
+    res = tasks.qalab({"id": tid})
+    ila tol(res) == 0:
+        rd app.json({"ok": ghalat, "error": "Task ma kaynch"}, 404)
+    rd app.json({"ok": sah, "task": res[0]}, 200)
+
+dir add_task(req):
+    q = req["query"]
+    ila kayn(q, "title"):
+        t = tasks.zid({"title": q["title"], "done": "ghalat"})
+        rd app.json({"ok": sah, "created": t}, 201)
+    rd app.json({"ok": ghalat, "error": "Khass parameter title"}, 400)
+
+app.get("/", home)
+app.get("/api/tasks", api_tasks)
+app.get("/api/tasks/:id", get_task_by_id)
+app.get("/api/tasks/add", add_task)
+
+app.start(8080)

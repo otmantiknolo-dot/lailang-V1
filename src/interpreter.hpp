@@ -1,0 +1,112 @@
+#pragma once
+#include "ast.hpp"
+#include "value.hpp"
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+namespace lailang {
+
+class RuntimeError : public std::runtime_error {
+public:
+    int line;
+    RuntimeError(const std::string& msg, int line)
+        : std::runtime_error(msg), line(line) {}
+};
+
+class Environment : public std::enable_shared_from_this<Environment> {
+public:
+    explicit Environment(std::shared_ptr<Environment> parent = nullptr)
+        : parent_(std::move(parent)) {
+        if (parent_) locals_.reserve(8);
+    }
+
+    void set(const std::string& name, const Value& val) {
+        if (!parent_ || use_map_) {
+            values_[name] = val;
+            return;
+        }
+        for (auto& kv : locals_) {
+            if (kv.first == name) {
+                kv.second = val;
+                return;
+            }
+        }
+        if (locals_.size() >= 24) {
+            for (auto& kv : locals_) values_[std::move(kv.first)] = std::move(kv.second);
+            locals_.clear();
+            use_map_ = true;
+            values_[name] = val;
+            return;
+        }
+        locals_.emplace_back(name, val);
+    }
+
+    Value get(const std::string& name, int line) const {
+        if (!parent_ || use_map_) {
+            auto it = values_.find(name);
+            if (it != values_.end()) return it->second;
+        } else {
+            for (const auto& kv : locals_) {
+                if (kv.first == name) return kv.second;
+            }
+        }
+        if (parent_) return parent_->get(name, line);
+        throw RuntimeError("Motaghayir '" + name + "' ma m3rrafch", line);
+    }
+
+    std::unordered_map<std::string, Value> entries() const {
+        if (!parent_ || use_map_) return values_;
+        std::unordered_map<std::string, Value> out;
+        for (const auto& kv : locals_) out[kv.first] = kv.second;
+        return out;
+    }
+
+    void clear() {
+        values_.clear();
+        locals_.clear();
+        parent_.reset();
+    }
+
+private:
+    std::shared_ptr<Environment> parent_;
+    std::unordered_map<std::string, Value> values_;
+    std::vector<std::pair<std::string, Value>> locals_;
+    bool use_map_ = false;
+};
+
+class Interpreter {
+public:
+    Interpreter();
+    ~Interpreter();
+    void execute(const std::vector<StmtPtr>& statements, const std::string& base_dir = ".");
+    Value invoke_callback(const Value& callee, const std::vector<Value>& args, int line);
+
+private:
+    static constexpr int kMaxRecursionDepth = 500;
+    int recursion_depth_ = 0;
+    std::shared_ptr<Environment> globals_;
+    std::shared_ptr<Environment> env_;
+    std::vector<std::weak_ptr<Environment>> tracked_envs_;
+    std::string current_dir_ = ".";
+    std::vector<std::vector<StmtPtr>> imported_asts_;
+    std::unordered_map<std::string, Value> module_cache_;
+
+    struct ReturnSignal { Value val; };
+    struct BreakSignal {};
+    struct ContinueSignal {};
+
+    void register_builtins();
+    void exec_block(const std::vector<StmtPtr>& stmts, std::shared_ptr<Environment> env);
+    void exec_stmt(const Stmt* stmt);
+    Value eval_expr(const Expr* expr);
+public:
+    void set_global(const std::string& name, const Value& val) { globals_->set(name, val); }
+    const std::shared_ptr<Environment>& globals() const { return globals_; }
+    Value call_value(const Value& callee, const std::vector<Value>& args, int line);
+private:
+};
+
+}  // namespace lailang

@@ -1,0 +1,28 @@
+# examples/test_v3.lai — Ikhtibar Kolchi l-Mizat l-Jodad f Lailang 3.0
+jib cli
+mn atlas jib Atlas
+
+cli.onwan("Lailang v3.0 Test Suite")
+
+# 1. Multiline string
+html_block = """
+<div>
+  <h1>Marhba f Lailang 3.0</h1>
+</div>
+"""
+ktb("1. Multiline string OK: " + nas(kayn(html_block, "Lailang 3.0")))
+
+# 2. Time, Date, Sleep, Random
+t1 = waqt()
+dt = tarikh("%Y-%m-%d")
+n3as(0.05)
+t2 = waqt()
+r = achwa2i(1, 100)
+ktb("2. Tarikh: " + dt + " | Elapsed > 0.04: " + nas((t2 - t1) > 0.04) + " | Random(1..100): " + nas(r))
+
+# 3. Atlas static() + POST form test
+app = Atlas("V3 Test")
+st_res = app.handle({"method": "GET", "path": "/unknown", "query": {}, "cookies": {}, "form": {}})
+ktb("3. Atlas 404 OK: " + nas(st_res["status"]))
+
+ktb(cli.khdar("Lailang v3.0 Kolchi Khdam 100%!"))

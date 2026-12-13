@@ -1,0 +1,18 @@
+{
+  "iconDefinitions": {
+    "lai-file": {
+      "iconPath": "./icons/lai.svg"
+    },
+    "sqla-file": {
+      "iconPath": "./icons/sqla.svg"
+    }
+  },
+  "fileExtensions": {
+    "lai": "lai-file",
+    "sqla": "sqla-file"
+  },
+  "languageIds": {
+    "lailang": "lai-file",
+    "sqlaing": "sqla-file"
+  }
+}

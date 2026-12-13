@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Lailang",
+  "scopeName": "source.lailang",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
+    { "include": "#constants" },
+    { "include": "#builtins" },
+    { "include": "#functions" }
+  ],
+  "repository": {
+    "comments": {
+      "name": "comment.line.number-sign.lailang",
+      "match": "#.*$"
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.lailang",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [{ "name": "constant.character.escape.lailang", "match": "\\\\." }]
+        },
+        {
+          "name": "string.quoted.single.lailang",
+          "begin": "'",
+          "end": "'",
+          "patterns": [{ "name": "constant.character.escape.lailang", "match": "\\\\." }]
+        }
+      ]
+    },
+    "numbers": {
+      "name": "constant.numeric.lailang",
+      "match": "\\b\\d+(\\.\\d+)?\\b"
+    },
+    "keywords": {
+      "name": "keyword.control.lailang",
+      "match": "\\b(ila|wila|awla|wla|madam|kol|f|fi|dalla|dir|rja3|rd|klas|jib|mn|bhal|w|wa|aw|machi|hbas|kamal|kml|jarrab|jareb|ila_khata|khata|akhiran|doz|rmi|armi|ta2akkod)\\b"
+    },
+    "constants": {
+      "name": "constant.language.lailang",
+      "match": "\\b(sah|ghalat|walo|ana)\\b"
+    },
+    "builtins": {
+      "name": "support.function.builtin.lailang",
+      "match": "\\b(tba3|ktb|qra|hata|tol|naw|raqm|nas|jma|sghir|kbir|zid|msah|achwa2i|n3as|waqt|tarikh|amri|jib_env|qalab|sha256|b64_encode|b64_decode|nas_l_json|json_l_nas|regex_find|regex_match|regex_replace|qra_milaf|ktb_milaf|kayn_milaf|khlaq_dossier|list_milafat|tawazi|intidar|qanat_jadid|qanat_jib|qanat_rsel|http_get|http_post|http_server|tcp_connect|tcp_send|tcp_recv|tcp_close|ai_exp|ai_log|ai_matmul|ai_sigmoid|ai_softmax|ai_tanh|gpu_info|gpu_matmul|rasem_jadid|rasem_khalfiya|rasem_nqa|rasem_khat|rasem_moraba3|rasem_dayra|rasem_hfed_png|win_show|d3_scene|d3_cube|d3_sphere|d3_render|game_init|game_quit|game_key|game_render_ansi|sqlaing_ftah|sqlaing_table|sqlaing_zid|sqlaing_jib|sqlaing_baddel|sqlaing_msah|sqlaing_index|sqlaing_begin|sqlaing_commit|sqlaing_rollback|sqlaing_sql)\\b"
+    },
+    "functions": {
+      "name": "entity.name.function.lailang",
+      "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*(?=\\s*\\()"
+    }
+  }
+}

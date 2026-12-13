@@ -1,0 +1,50 @@
+jib laigame
+
+# Space Dodger Game — A/D or Left/Right Arrows, Q/ESC to quit
+W = 64
+H = 36
+g = laigame.Game("SPACE DODGER", W, H, 18)
+player = laigame.Sprite(28, 30, 6, 4, laigame.CYAN)
+
+meteors = []
+kol i f hata(5):
+    m = laigame.Sprite(achwa2i(2, W - 6), achwa2i(-25, 0), 4, 4, laigame.RED)
+    m.vy = 1
+    zid(meteors, m)
+
+score = 0
+frames = 0
+max_frames = 0
+
+madam g.running:
+    k = g.key()
+    ila (k == "LEFT" aw k == "a") wa player.x > 1:
+        player.x = player.x - 3
+    ila (k == "RIGHT" aw k == "d") wa player.x < W - player.width - 1:
+        player.x = player.x + 3
+
+    g.clear(laigame.DARK_BG)
+    player.draw(g)
+
+    kol m f meteors:
+        m.move()
+        ila m.y > H:
+            m.y = -4
+            m.x = achwa2i(2, W - 6)
+            score += 10
+        ila player.collides(m):
+            g.quit()
+            tba3("GAME OVER! Score dyalek:", score)
+            hbas
+        m.draw(g)
+
+    ila g.running == ghalat:
+        hbas
+
+    g.flip("Score: " + nas(score) + " | Controls: A/D or Arrows | Q=Quit")
+    frames += 1
+    ila max_frames > 0 wa frames >= max_frames:
+        hbas
+
+g.quit()
+tba3("Chokran 3la l-la3ib! Final Score:", score)

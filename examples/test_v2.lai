@@ -1,0 +1,30 @@
+mn orm jib Model
+
+# 1. Wirata (Inheritance) + Compound Assignment (+=)
+klas Person:
+    dir init(ana, smiya):
+        ana.smiya = smiya
+        ana.score = 10
+
+    dir ziad_score(ana, n):
+        ana.score += n
+
+klas Admin(Person):
+    dir salam(ana):
+        rd "Marhba Admin " + ana.smiya + " (Score: " + nas(ana.score) + ")"
+
+a = Admin("Youssef")
+a.ziad_score(15)
+ktb(a.salam())
+
+# 2. String built-ins & qalab() Template
+kalimat = qsam("lailang,python,cpp", ",")
+ktb("Lasaq:", lasaq(kalimat, " | "))
+ktb("Kbir:", kbir_harf("marhba"), "| Kayn 'lailang'?", kayn(kalimat, "lailang"))
+ktb(qalab("<h1>Salam {{ smiya }}!</h1>", {"smiya": a.smiya}))
+
+# 3. ORM foq Sqlaing
+db = sqlaing_ftah("/tmp/v2_test.sqla")
+users = Model(db, "users")
+users.zid({"smiya": "Salma", "role": "dev"})
+ktb("Users mn ORM:", users.kolchi())

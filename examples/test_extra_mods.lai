@@ -1,0 +1,27 @@
+jib cli
+jib crypto_net
+mn valid jib Validator
+mn logger jib Logger
+mn bot jib TelegramBot
+
+cli.onwan("LAILANG - EXTRA MODULES TEST")
+
+b64 = crypto_net.base64_enc("Salam Lailang!")
+dec = crypto_net.base64_dec(b64)
+ktb("1. Base64 enc/dec: " + b64 + " -> " + dec)
+ktb("   SHA256(Makefile): " + crypto_net.sha256_milaf("Makefile"))
+
+v = Validator()
+r1 = v.check({"email": "ali@lailang.ma", "pass": "123456"}, {"email": "required|email", "pass": "required|min:6"})
+r2 = v.check({"email": "bad", "pass": "12"}, {"email": "required|email", "pass": "required|min:6"})
+ktb("2. Validator valid: " + nas(r1["ok"]) + " | invalid errors: " + nas(tol(r2["errors"])))
+
+log = Logger("tmp_app.log")
+log.info("Lailang extra modules started")
+log.warn("Test warning")
+ktb("3. Log file exists: " + nas(kayn_milaf("tmp_app.log")))
+amri("rm -f tmp_app.log")
+
+tg = TelegramBot("DEMO_TOKEN")
+ktb("4. TelegramBot ready: " + tg.base)
+ktb(cli.khdar("Kolchi Khdam 100%!"))

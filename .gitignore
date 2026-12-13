@@ -1,0 +1,7 @@
+lailang
+*.o
+*.laic
+build/
+__pycache__/
+.vscode/
+*.log

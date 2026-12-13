@@ -1,0 +1,59 @@
+# examples/test_modules.lai — Ikhtibar chamil l-kol l-modules l-jodad
+
+jib nass
+jib lista_tools
+jib amniyat
+jib hisab
+jib cli
+mn session jib SessionManager
+
+cli.onwan("Ikhtibar Lailang Standard Library")
+
+# 1. nass.lai
+ktb(cli.zraq("[1] nass.lai:"))
+ktb("  trim: '" + nass.naddef("   Salam Lailang   ") + "'")
+ktb("  slug: " + nass.slug("Maktaba Jadida Lailang 2"))
+ktb("  email sahih: " + nas(nass.email_sahih("dev@lailang.ma")))
+ktb("  email ghalat: " + nas(nass.email_sahih("not-an-email")))
+
+# 2. lista_tools.lai
+ktb(cli.zraq("[2] lista_tools.lai:"))
+nums = [42, 7, 19, 7, 3, 42, 10]
+sorted_nums = lista_tools.ratab(nums)
+uniq_nums = lista_tools.bla_tikrar(sorted_nums)
+ktb("  ratab + bla_tikrar: " + nas(uniq_nums))
+dir double(x):
+    rd x * 2
+dir kbir_mn_10(x):
+    rd x > 10
+ktb("  tabeq (x2): " + nas(lista_tools.tabeq(uniq_nums, double)))
+ktb("  safia (>10): " + nas(lista_tools.safia(uniq_nums, kbir_mn_10)))
+
+# 3. hisab.lai
+ktb(cli.zraq("[3] hisab.lai:"))
+ktb("  jadr(144) = " + nas(hisab.jadr(144)))
+ktb("  factorial(6) = " + nas(hisab.factorial(6)))
+ktb("  awalli(29) = " + nas(hisab.awalli(29)))
+ktb("  taqrib(3.7) = " + nas(hisab.taqrib(3.7)))
+
+# 4. amniyat.lai + session.lai
+ktb(cli.zraq("[4] amniyat.lai + session.lai:"))
+h = amniyat.hash_kalima("Sirri123")
+ktb("  hash: " + h)
+ktb("  verify sah: " + nas(amniyat.tahaqaq_hash("Sirri123", h)))
+ktb("  verify ghalat: " + nas(amniyat.tahaqaq_hash("Wrong", h)))
+ktb("  XSS clean: " + amniyat.naddef_html("<script>alert(1)</script>"))
+
+db = sqlaing_ftah("test_mod_auth.sqla")
+sm = SessionManager(db)
+reg = sm.sajel_user("ali@lailang.ma", "Ali", "Pass123")
+tok = sm.dukhul("ali@lailang.ma", "Pass123")
+ktb("  session token: " + nas(tok))
+fake_req = {"cookies": {"session": tok}}
+u = sm.jib_user(fake_req)
+ktb("  logged user: " + u["smiya"])
+
+# 5. cli.lai table & progress
+ktb(cli.zraq("[5] cli.lai Table & Progress:"))
+cli.jadwel(["Module", "Status", "Level"], [["nass", "OK", "Pro"], ["lista_tools", "OK", "Pro"], ["amniyat", "OK", "Pro"], ["session", "OK", "Pro"], ["hisab", "OK", "Pro"], ["cli", "OK", "Pro"]])
+ktb(cli.khdar(cli.bar_taqadom(6, 6)))

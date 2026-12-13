@@ -1,0 +1,29 @@
+jib cli
+mn atlas_pro jib AtlasPro
+
+cli.onwan("ATLASPRO FRAMEWORK TEST")
+khlaq_dossier("tmp_pages")
+ktb_milaf("tmp_pages/index.html", "<h1>Marhba f {{ app_name }} - User: {{ user }}</h1>")
+ktb_milaf("tmp_pages/about.html", "<h1>About {{ app_name }}</h1>")
+
+app = AtlasPro("Matjar Pro")
+app.setup("tmp_pages/pro.sqla", "secret123")
+app.crud("products")
+n_pages = app.auto_pages("tmp_pages")
+ktb("1. Auto-pages loaded: " + nas(n_pages))
+
+r_home = app.handle({"method": "GET", "path": "/", "query": {}, "cookies": {}, "form": {}})
+r_about = app.handle({"method": "GET", "path": "/about", "query": {}, "cookies": {}, "form": {}})
+ktb("2. Home status=" + nas(r_home["status"]) + " | About status=" + nas(r_about["status"]))
+
+r_admin_unauth = app.handle({"method": "GET", "path": "/admin", "query": {}, "cookies": {}, "form": {}})
+r_login = app.handle({"method": "POST", "path": "/admin/login", "query": {}, "cookies": {}, "form": {"password": "secret123"}})
+ktb("3. Admin redirect=" + nas(r_admin_unauth["status"]) + " | Login status=" + nas(r_login["status"]))
+
+r_admin_ok = app.handle({"method": "GET", "path": "/admin", "query": {}, "cookies": {"atlas_admin": app.csrf_secret}, "form": {}})
+r_add = app.handle({"method": "POST", "path": "/admin/add/products", "query": {}, "cookies": {"atlas_admin": app.csrf_secret}, "form": {"title": "<script>Laptop</script>", "value": "5000 DH"}})
+r_tbl = app.handle({"method": "GET", "path": "/admin/table/products", "query": {}, "cookies": {"atlas_admin": app.csrf_secret}, "form": {}})
+ktb("4. Admin OK=" + nas(r_admin_ok["status"]) + " | XSS escaped=" + nas(kayn(r_tbl["body"], "&lt;script&gt;")))
+
+amri("rm -rf tmp_pages atlas_security.log")
+ktb(cli.khdar("AtlasPro 100% Khdam w Amin!"))

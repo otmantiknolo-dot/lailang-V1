@@ -1,0 +1,61 @@
+jib ai
+
+ktb("=== 1. C++20 Tensor & Softmax ===")
+A = [[1, 2], [3, 4]]
+B = [[5, 6], [7, 8]]
+C = ai.matmul(A, B)
+ktb("matmul: " + nas(C))
+sm = ai.softmax([1.0, 2.0, 3.0])
+ktb("softmax: " + nas(sm) + " | argmax: " + nas(ai.argmax(sm)))
+
+ktb("\n=== 2. LinearRegression ===")
+lr = ai.LinearRegression()
+lr.ta3allom([1, 2, 3, 4], [3, 5, 7, 9], 0.05, 500)
+ktb("tawaqoa(10) ~ 21 => " + nas(lr.tawaqoa(10)))
+
+ktb("\n=== 3. KNN ===")
+knn = ai.KNN()
+knn.tadrib([[1, 1], [1.2, 0.8], [8, 8], [8.5, 7.9]], ["sghir", "sghir", "kbir", "kbir"])
+ktb("KNN([8.1, 8.2]) => " + knn.tasnif([8.1, 8.2], 3))
+
+ktb("\n=== 4. KMeans Clustering ===")
+km = ai.KMeans(2)
+km.tadrib([[1, 1], [1.5, 1.2], [9, 9], [8.8, 9.2]], 10)
+ktb("KMeans([1.1, 1.1]) => cluster " + nas(km.tasnif([1.1, 1.1])))
+ktb("KMeans([9.0, 8.9]) => cluster " + nas(km.tasnif([9.0, 8.9])))
+
+ktb("\n=== 5. Deep Learning NeuralNet (XOR) ===")
+nn = ai.NeuralNet([2, 6, 1], 0.8)
+X_xor = [[0, 0], [0, 1], [1, 0], [1, 1]]
+y_xor = [[0], [1], [1], [0]]
+loss = nn.ta3allom(X_xor, y_xor, 2000)
+ktb("Final XOR Loss: " + nas(loss))
+ktb("XOR [0,0] => " + nas(nn.tawaqoa([0, 0])))
+ktb("XOR [0,1] => " + nas(nn.tawaqoa([0, 1])))
+ktb("XOR [1,0] => " + nas(nn.tawaqoa([1, 0])))
+ktb("XOR [1,1] => " + nas(nn.tawaqoa([1, 1])))
+
+nn.save("/tmp/lailang_xor_model.json")
+nn2 = ai.NeuralNet([2, 6, 1], 0.8)
+nn2.load("/tmp/lailang_xor_model.json")
+ktb("Loaded model XOR [0,1] => " + nas(nn2.tawaqoa([0, 1])))
+
+ktb("\n=== 6. NLP NaiveBayes ===")
+nb = ai.NaiveBayes()
+nb.tadrib(
+    ["salam bghit nchri pc jdid", "kifach nkhales bl card", "pc wa3er o taman mzyan", "l-khadma f lailang nadiya", "mochkila f l-livraison t3atlat", "khata f l-application o error"],
+    ["sales", "support", "sales", "praise", "support", "support"]
+)
+ktb("NaiveBayes('bghit nchri pc') => " + nb.tasnif("bghit nchri pc"))
+ktb("NaiveBayes('3andi error o mochkila') => " + nb.tasnif("3andi error o mochkila"))
+
+ktb("\n=== 7. MiniRAG Vector Search ===")
+rag = ai.MiniRAG()
+rag.zid_doc("Lailang hiya loghat barmaja maghribiya b C++20 w fiha Atlas Pro.")
+rag.zid_doc("Sqlaing hiya base de donnees sri3a bzzaf f Lailang.")
+rag.zid_doc("NeuralNet f Lailang kat3ellem b backpropagation w ai_sigmoid.")
+hits = rag.bahth("kifach kat3ellem NeuralNet f Lailang", 2)
+ktb("MiniRAG Top Hit: " + hits[0]["text"] + " (score=" + nas(hits[0]["score"]) + ")")
+
+ktb("\n=== 8. Darija Sentiment ===")
+ktb("Sentiment: " + nas(ai.tahlil_macha3ir("Lailang wa3er o nadi bzzaf!")))

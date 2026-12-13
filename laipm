@@ -1,0 +1,542 @@
+#!/usr/bin/env python3
+"""laipm 8.0.0 — Lailang Package & Project Manager (Apex Production Edition)"""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+VERSION = "8.0.0"
+GLOBAL_LIBS = Path.home() / ".lailang" / "libs"
+SYSTEM_LIBS = Path("/usr/local/share/lailang/libs")
+ROOT_LIBS = Path("/root/.lailang/libs")
+CONFIG_FILE = Path.home() / ".lailang" / "config.json"
+DEFAULT_HUB = "https://github.com/otmantiknolo-dot/lailang-hub.git"
+
+C_RESET = "\033[0m"
+C_BOLD = "\033[1m"
+C_CYAN = "\033[36m"
+C_GREEN = "\033[32m"
+C_YELLOW = "\033[33m"
+C_RED = "\033[31m"
+C_DIM = "\033[2m"
+
+
+def ok(msg):
+    print(f"{C_GREEN}[OK]{C_RESET} {msg}")
+
+
+def info(msg):
+    print(f"{C_CYAN}[laipm]{C_RESET} {msg}")
+
+
+def warn(msg):
+    print(f"{C_YELLOW}[WARN]{C_RESET} {msg}")
+
+
+def err(msg, code=1):
+    print(f"{C_RED}[Khata]{C_RESET} {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def get_registry_dirs():
+    dirs = []
+    candidates = [GLOBAL_LIBS, SYSTEM_LIBS, ROOT_LIBS, Path(__file__).resolve().parent / "libs", Path.cwd() / "libs"]
+    for d in candidates:
+        try:
+            if d.exists() and d.is_dir() and d not in dirs:
+                dirs.append(d)
+        except PermissionError:
+            continue
+    return dirs
+
+
+def load_manifest(cwd=None):
+    p = (cwd or Path.cwd()) / "lailang.json"
+    if not p.exists():
+        return None, p
+    try:
+        return json.loads(p.read_text(encoding="utf-8")), p
+    except Exception as e:
+        err(f"Mochkila f qira2at lailang.json: {e}")
+
+
+def save_manifest(data, path):
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def cmd_version():
+    print(f"{C_BOLD}{C_CYAN}laipm {VERSION}{C_RESET} — Lailang Package & Project Manager")
+    lbin = shutil.which("lailang") or (str(Path(__file__).resolve().parent / "lailang") if (Path(__file__).resolve().parent / "lailang").exists() else None)
+    if lbin:
+        res = subprocess.run([lbin, "--version"], capture_output=True, text=True)
+        if res.returncode == 0 and res.stdout.strip():
+            print(f"{C_DIM}{res.stdout.strip()}{C_RESET}")
+
+
+def cmd_init(args):
+    proj_name = "mon-projet-lai"
+    template = "cli"
+    i = 0
+    while i < len(args):
+        if args[i] in ("--template", "-t") and i + 1 < len(args):
+            template = args[i + 1]
+            i += 2
+        elif not args[i].startswith("-"):
+            proj_name = args[i]
+            i += 1
+        else:
+            i += 1
+
+    proj = Path(proj_name)
+    if proj.exists() and (proj / "lailang.json").exists():
+        err(f"L-machro3 '{proj_name}' deja kayn!")
+
+    (proj / "src").mkdir(parents=True, exist_ok=True)
+    (proj / "tests").mkdir(parents=True, exist_ok=True)
+    (proj / "libs").mkdir(parents=True, exist_ok=True)
+    (proj / "bin").mkdir(parents=True, exist_ok=True)
+
+    deps = {}
+    if template == "ai":
+        deps = {"ai": "8.0.0"}
+        main_code = """jib ai
+
+tba3("=== Lailang 8.0 AI Project ===")
+nn = ai.NeuralNet([2, 6, 1], 0.8)
+loss = nn.ta3allom([[0,0],[0,1],[1,0],[1,1]], [[0],[1],[1],[0]], 1500)
+tba3("XOR Loss:", loss)
+tba3("Pred [0,1]:", nn.tawaqoa([0, 1]))
+"""
+    elif template == "web":
+        deps = {"atlas_pro": "8.0.0"}
+        main_code = """jib atlas_pro
+
+dalla handle_home(req):
+    rja3 {"status": 200, "type": "text/html", "body": "<h1>Marhba f Lailang 8.0 Web!</h1>"}
+
+tba3("Server ghaybda 3la http://localhost:8080")
+http_server(8080, handle_home)
+"""
+    elif template == "3d":
+        main_code = """tba3("=== Lailang 8.0 3D Engine ===")
+sc = d3_scene(400, 300)
+d3_cube(sc, -0.5, 0.0, 3.0, 1.0, 0.4, 0.7, 0.2, 16, 185, 129)
+d3_sphere(sc, 0.7, 0.0, 3.2, 0.6, 59, 130, 246)
+d3_render(sc, "scene_3d.png")
+tba3("3D Render t-hfed f: scene_3d.png")
+"""
+    else:
+        main_code = f"""# {proj.name} — Lailang 8.0.0
+dalla salam(smya):
+    rja3 "Salam " + smya + "! Marhba bik f Lailang 8.0."
+
+tba3(salam("Maghrib"))
+"""
+
+    test_code = """dalla test_basic_math():
+    ta2akkod(2 + 2 == 4, "2 + 2 khasha tsaoui 4")
+
+dalla test_string():
+    ta2akkod(tol("Lailang") == 7, "tol dyal Lailang = 7")
+"""
+
+    manifest = {
+        "name": proj.name,
+        "version": "1.0.0",
+        "description": f"Machro3 Lailang 8.0 ({template})",
+        "entry": "src/main.lai",
+        "test": "tests/test_main.lai",
+        "dependencies": deps,
+        "scripts": {
+            "start": "lailang src/main.lai",
+            "test": "lailang test tests/test_main.lai",
+            "build": f"lailang build src/main.lai -o bin/{proj.name}"
+        }
+    }
+
+    (proj / "src" / "main.lai").write_text(main_code, encoding="utf-8")
+    (proj / "tests" / "test_main.lai").write_text(test_code, encoding="utf-8")
+    (proj / ".gitignore").write_text("bin/\n*.sqla\n*.png\n", encoding="utf-8")
+    (proj / "README.md").write_text(
+        f"# {proj.name}\n\nMachro3 Lailang 8.0 (`{template}`).\n\n```bash\nlaipm start\nlaipm test\nlaipm build\n```\n",
+        encoding="utf-8",
+    )
+    save_manifest(manifest, proj / "lailang.json")
+
+    for pkg in deps:
+        _copy_pkg_to_project(pkg, proj / "libs", quiet=True)
+
+    ok(f"Tkhlaq l-machro3 '{proj_name}' (template: {template})")
+    print(f"  cd {proj_name} && laipm start")
+
+
+def _find_pkg_file(pkg_name):
+    candidates = [pkg_name] if pkg_name.endswith((".lai", ".laic")) else [f"{pkg_name}.laic", f"{pkg_name}.lai"]
+    for d in get_registry_dirs():
+        for fname in candidates:
+            cand = d / fname
+            if cand.exists():
+                return cand
+        cand_dir = d / pkg_name
+        if cand_dir.is_dir():
+            return cand_dir
+    return None
+
+
+def _copy_pkg_to_project(pkg_name, target_libs, quiet=False):
+    src = _find_pkg_file(pkg_name)
+    if not src:
+        return False
+    target_libs.mkdir(parents=True, exist_ok=True)
+    dst = target_libs / src.name
+    try:
+        if dst.exists() and src.resolve() == dst.resolve():
+            if not quiet:
+                ok(f"'{pkg_name}' deja mosabbat f {dst}")
+            return True
+    except OSError:
+        pass
+    if src.is_dir():
+        if dst.exists():
+            shutil.rmtree(dst)
+        shutil.copytree(src, dst)
+    else:
+        shutil.copy2(src, dst)
+    if not quiet:
+        ok(f"Tsabbat '{pkg_name}' -> {dst}")
+    return True
+
+
+
+
+def get_hub_url():
+    if os.environ.get("LAIPM_HUB"):
+        return os.environ["LAIPM_HUB"]
+    try:
+        if CONFIG_FILE.exists():
+            cfg = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+            if cfg.get("hub_url"):
+                return cfg["hub_url"]
+    except Exception:
+        pass
+    return DEFAULT_HUB
+
+
+def cmd_hub(args):
+    if not args or args[0] == "info":
+        print(f"{C_BOLD}{C_CYAN}Lailang Hub URL:{C_RESET} {get_hub_url()}")
+        print(f"{C_DIM}Bach t-badel l-hub: laipm hub set https://github.com/USERNAME/lailang-hub.git{C_RESET}")
+        return
+    if args[0] == "set" and len(args) >= 2:
+        CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
+        cfg = {}
+        if CONFIG_FILE.exists():
+            try:
+                cfg = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+            except Exception:
+                cfg = {}
+        cfg["hub_url"] = args[1]
+        CONFIG_FILE.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+        ok(f"Hub URL t-hfed: {args[1]}")
+        return
+    err("Isti3mal: laipm hub [info | set <github_url>]")
+
+
+def _install_from_hub(pkg_clean, local_libs, manifest, mpath):
+    hub_url = get_hub_url()
+    tmp_hub = Path("/tmp/laipm_hub_cache")
+    if tmp_hub.exists():
+        shutil.rmtree(tmp_hub)
+    info(f"Kan-qallbo 3la '{pkg_clean}' f GitHub Hub ({hub_url})...")
+    r = subprocess.run(["git", "clone", "--depth", "1", hub_url, str(tmp_hub)], capture_output=True, text=True)
+    if r.returncode != 0:
+        return False
+    candidates = [
+        tmp_hub / "modules" / pkg_clean / f"{pkg_clean}.laic",
+        tmp_hub / "modules" / f"{pkg_clean}.laic",
+        tmp_hub / "libs" / f"{pkg_clean}.laic",
+        tmp_hub / f"{pkg_clean}.laic",
+        tmp_hub / "modules" / pkg_clean / f"{pkg_clean}.lai",
+        tmp_hub / "modules" / f"{pkg_clean}.lai",
+        tmp_hub / "libs" / f"{pkg_clean}.lai",
+        tmp_hub / f"{pkg_clean}.lai",
+    ]
+    found_file = None
+    for c in candidates:
+        if c.exists() and c.is_file():
+            found_file = c
+            break
+    if not found_file:
+        shutil.rmtree(tmp_hub)
+        return False
+    GLOBAL_LIBS.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(found_file, GLOBAL_LIBS / found_file.name)
+    if manifest is not None:
+        local_libs.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(found_file, local_libs / found_file.name)
+        manifest.setdefault("dependencies", {})[pkg_clean] = f"hub:{VERSION}"
+        save_manifest(manifest, mpath)
+    shutil.rmtree(tmp_hub)
+    ok(f"Tsabbat '{pkg_clean}' mn Lailang Hub!")
+    return True
+
+def cmd_install(args):
+    manifest, mpath = load_manifest()
+    local_libs = Path.cwd() / "libs"
+
+    if not args:
+        if not manifest:
+            err("Ma l9inach lailang.json hna. 3ti smiyat l-maktaba: laipm install <pkg>")
+        deps = manifest.get("dependencies", {})
+        if not deps:
+            info("Ma kayn hta dependency f lailang.json.")
+            return
+        for pkg in deps:
+            if not _copy_pkg_to_project(pkg, local_libs):
+                warn(f"Ma l9inach '{pkg}' f registry.")
+        ok("T-thaddtou jami3 l-dependencies!")
+        return
+
+    for target in args:
+        if (target.startswith(("https://", "http://", "git@")) and target.endswith(".git")) or "github.com/" in target:
+            pkg_name = target.rstrip("/").split("/")[-1].replace(".git", "")
+            GLOBAL_LIBS.mkdir(parents=True, exist_ok=True)
+            tmp_dir = Path(f"/tmp/laipm_clone_{pkg_name}")
+            if tmp_dir.exists():
+                shutil.rmtree(tmp_dir)
+            info(f"Kan-telechargiw '{pkg_name}' mn Git...")
+            r = subprocess.run(["git", "clone", "--depth", "1", target, str(tmp_dir)], capture_output=True, text=True)
+            if r.returncode != 0:
+                err(f"Fchel git clone: {r.stderr.strip()}")
+            lai_files = list(tmp_dir.glob("*.lai")) + list((tmp_dir / "libs").glob("*.lai") if (tmp_dir / "libs").exists() else [])
+            if not lai_files:
+                shutil.rmtree(tmp_dir)
+                err(f"Ma l9inach milafat .lai f '{target}'")
+            for f in lai_files:
+                shutil.copy2(f, GLOBAL_LIBS / f.name)
+                if manifest is not None:
+                    local_libs.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(f, local_libs / f.name)
+            shutil.rmtree(tmp_dir)
+            if manifest is not None:
+                manifest.setdefault("dependencies", {})[pkg_name] = target
+                save_manifest(manifest, mpath)
+            ok(f"Tsabbat '{pkg_name}' mn Git!")
+            continue
+
+        tp = Path(target)
+        if tp.exists():
+            GLOBAL_LIBS.mkdir(parents=True, exist_ok=True)
+            if tp.is_file():
+                shutil.copy2(tp, GLOBAL_LIBS / tp.name)
+                if manifest is not None:
+                    local_libs.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(tp, local_libs / tp.name)
+                    manifest.setdefault("dependencies", {})[tp.stem] = "local"
+                    save_manifest(manifest, mpath)
+                ok(f"Tsabbat '{tp.name}' mn milaf mahalli!")
+            continue
+
+        pkg_clean = target.replace(".lai", "")
+        if _copy_pkg_to_project(pkg_clean, local_libs if manifest is not None else GLOBAL_LIBS):
+            if manifest is not None:
+                manifest.setdefault("dependencies", {})[pkg_clean] = VERSION
+                save_manifest(manifest, mpath)
+        else:
+            if not _install_from_hub(pkg_clean, local_libs, manifest, mpath):
+                err(f"Maktaba '{target}' ma kaynach la mahalliyan la f Lailang Hub ({get_hub_url()})")
+
+
+def cmd_remove(args):
+    if not args:
+        err("3ti smiyat l-maktaba: laipm remove <pkg>")
+    manifest, mpath = load_manifest()
+    local_libs = Path.cwd() / "libs"
+    for pkg in args:
+        clean = pkg.replace(".lai", "")
+        removed = False
+        for target_dir in [local_libs, GLOBAL_LIBS]:
+            f = target_dir / f"{clean}.lai"
+            if f.exists():
+                f.unlink()
+                removed = True
+        if manifest and clean in manifest.get("dependencies", {}):
+            del manifest["dependencies"][clean]
+            save_manifest(manifest, mpath)
+            removed = True
+        if removed:
+            ok(f"T-msahat '{clean}'")
+        else:
+            warn(f"Ma l9inach '{clean}' bach n-msahouha.")
+
+
+def cmd_list():
+    manifest, _ = load_manifest()
+    if manifest:
+        print(f"{C_BOLD}{C_CYAN}=== Machro3: {manifest.get('name')} ({manifest.get('version')}) ==={C_RESET}")
+        deps = manifest.get("dependencies", {})
+        if deps:
+            for k, v in deps.items():
+                print(f"  {C_GREEN}•{C_RESET} {k} {C_DIM}({v}){C_RESET}")
+        else:
+            print(f"  {C_DIM}(Hta maktaba ma m-sajla f lailang.json){C_RESET}")
+        print()
+
+    print(f"{C_BOLD}{C_CYAN}=== Maktabat Lailang l-Motafora ==={C_RESET}")
+    seen = set()
+    for d in get_registry_dirs():
+        for item in sorted(d.glob("*.lai")):
+            if item.stem not in seen:
+                seen.add(item.stem)
+                size_kb = max(1, item.stat().st_size // 1024)
+                print(f"  {C_GREEN}✓{C_RESET} {item.stem:<16} {C_DIM}({size_kb} KB) — {d}{C_RESET}")
+    if not seen:
+        print(f"  {C_DIM}(Ma kayn hta maktaba f ~/.lailang/libs){C_RESET}")
+
+
+def cmd_search(args):
+    query = args[0].lower() if args else ""
+    print(f"{C_BOLD}{C_CYAN}=== Nata2ij l-Bahth '{query}' ==={C_RESET}")
+    found = 0
+    seen = set()
+    for d in get_registry_dirs():
+        for item in sorted(d.glob("*.lai")):
+            if item.stem in seen:
+                continue
+            text = item.read_text(encoding="utf-8", errors="ignore")
+            if query in item.stem.lower() or query in text.lower():
+                seen.add(item.stem)
+                classes = re.findall(r"^(?:sinf|naw3)\s+([A-Za-z0-9_]+)", text, re.M)
+                funcs = re.findall(r"^(?:dalla|dir)\s+([A-Za-z0-9_]+)", text, re.M)
+                summary = ", ".join((classes + funcs)[:4]) or "Lailang module"
+                print(f"  {C_GREEN}•{C_RESET} {C_BOLD}{item.stem}{C_RESET}: {C_DIM}{summary}{C_RESET}")
+                found += 1
+    if found == 0:
+        warn("Ma l9ina walo b had l-kalma.")
+
+
+def cmd_info(args):
+    if not args:
+        err("3ti smiyat l-maktaba: laipm info <pkg>")
+    src = _find_pkg_file(args[0])
+    if not src or src.is_dir():
+        err(f"Ma l9inach '{args[0]}'")
+    text = src.read_text(encoding="utf-8", errors="ignore")
+    lines = len(text.splitlines())
+    classes = re.findall(r"^(?:sinf|naw3)\s+([A-Za-z0-9_]+)", text, re.M)
+    funcs = re.findall(r"^(?:dalla|dir)\s+([A-Za-z0-9_]+)", text, re.M)
+    print(f"{C_BOLD}{C_CYAN}Maktaba:{C_RESET} {src.stem} ({lines} stour)")
+    print(f"{C_CYAN}Masar:{C_RESET}   {src}")
+    print(f"{C_CYAN}Klasat:{C_RESET}  {', '.join(classes) if classes else '—'}")
+    print(f"{C_CYAN}Dawal:{C_RESET}   {', '.join(funcs[:12]) if funcs else '—'}")
+
+
+def cmd_run(args, default_script=None):
+    script_name = default_script or (args[0] if args else "start")
+    manifest, _ = load_manifest()
+    cmd_str = None
+    if manifest and script_name in manifest.get("scripts", {}):
+        cmd_str = manifest["scripts"][script_name]
+    elif script_name == "start" and Path("src/main.lai").exists():
+        cmd_str = "lailang src/main.lai"
+    elif script_name == "test" and Path("tests/test_main.lai").exists():
+        cmd_str = "lailang test tests/test_main.lai"
+    elif script_name == "build" and Path("src/main.lai").exists():
+        Path("bin").mkdir(exist_ok=True)
+        name = (manifest or {}).get("name", "app")
+        cmd_str = f"lailang build src/main.lai -o bin/{name}"
+
+    if not cmd_str:
+        err(f"Script '{script_name}' ma kaynch f lailang.json.")
+
+    info(f"Tachghil '{script_name}': {cmd_str}")
+    if script_name == "build":
+        Path("bin").mkdir(exist_ok=True)
+    res = subprocess.run(cmd_str, shell=True)
+    sys.exit(res.returncode)
+
+
+def cmd_pack(args):
+    if not args:
+        err("Isti3mal: laipm pack <file.lai> [-o out.laic]")
+    lbin = shutil.which("lailang") or (str(Path(__file__).resolve().parent / "lailang") if (Path(__file__).resolve().parent / "lailang").exists() else "lailang")
+    res = subprocess.run([lbin, "pack"] + args)
+    sys.exit(res.returncode)
+
+def cmd_doctor():
+    print(f"{C_BOLD}{C_CYAN}=== laipm Doctor — Fahs Bi2at Lailang {VERSION} ==={C_RESET}")
+    checks = [
+        ("lailang CLI", shutil.which("lailang")),
+        ("g++ Compiler (C++20)", shutil.which("g++")),
+        ("git (GitHub packages)", shutil.which("git")),
+        ("Lailang Runtime Src", "/usr/local/share/lailang/src" if Path("/usr/local/share/lailang/src").exists() else None),
+        ("Global Libs (~/.lailang/libs)", str(GLOBAL_LIBS) if GLOBAL_LIBS.exists() else None),
+    ]
+    for label, val in checks:
+        if val:
+            ok(f"{label:<30} -> {val}")
+        else:
+            warn(f"{label:<30} -> Ma mawjoudch")
+
+
+def cmd_help():
+    print(f"""{C_BOLD}{C_CYAN}laipm {VERSION} — Lailang Package & Project Manager{C_RESET}
+
+{C_BOLD}Isti3mal:{C_RESET}
+  laipm init <nom> [--template cli|ai|web|3d]   Incha2 machro3 jdid b lailang.json
+  laipm install [pkg | git_url | file.lai]       Tathbit maktaba (ola kolchi mn lailang.json)
+  laipm remove <pkg>                             Izzalat maktaba mn l-machro3
+  laipm list                                     3ard maktabat l-machro3 w l-maktabat l-3ama
+  laipm search <kalma>                           Bahth 3la maktaba
+  laipm info <pkg>                               Ma3loumat w dawal maktaba
+  laipm start | test | build | run <script>      Tachghil, ikhtibar, ola bina2 barnamaj mostaqil
+  laipm pack <file.lai> [-o out.laic]            Tachfir module l .laic (bila source code)
+  laipm hub [info | set <github_url>]            Rabt maktabat Lailang Hub 3la GitHub
+  laipm doctor                                   Fahs bi2at Lailang 8.0 w l-compiler
+  laipm version                                  3ard noskhat laipm w lailang""")
+
+
+def main():
+    args = sys.argv[1:]
+    if not args or args[0] in ("help", "-h", "--help"):
+        cmd_help()
+        return
+
+    cmd = args[0]
+    rest = args[1:]
+    if cmd in ("version", "-v", "--version"):
+        cmd_version()
+    elif cmd == "init":
+        cmd_init(rest)
+    elif cmd in ("install", "i", "add"):
+        cmd_install(rest)
+    elif cmd in ("remove", "rm", "uninstall"):
+        cmd_remove(rest)
+    elif cmd in ("list", "ls"):
+        cmd_list()
+    elif cmd == "search":
+        cmd_search(rest)
+    elif cmd == "info":
+        cmd_info(rest)
+    elif cmd in ("start", "test", "build"):
+        cmd_run([], default_script=cmd)
+    elif cmd == "run":
+        cmd_run(rest)
+    elif cmd == "pack":
+        cmd_pack(rest)
+    elif cmd == "hub":
+        cmd_hub(rest)
+    elif cmd == "doctor":
+        cmd_doctor()
+    else:
+        warn(f"Amr ma m3rrafch: {cmd}")
+        cmd_help()
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

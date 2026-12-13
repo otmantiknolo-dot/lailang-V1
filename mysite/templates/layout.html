@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ title }} — Lailang Portal</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+  body { background: radial-gradient(circle at top right, #0f2942, #090d16 65%); color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 8%; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(56, 189, 248, 0.15); position: sticky; top: 0; }
+  .brand { font-size: 1.3rem; font-weight: 800; background: linear-gradient(90deg, #34d399, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+  .links { display: flex; gap: 22px; align-items: center; }
+  .links a { color: #cbd5e1; text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: 0.2s; }
+  .links a:hover { color: #38bdf8; }
+  .btn { padding: 9px 18px; border-radius: 8px; background: linear-gradient(135deg, #10b981, #06b6d4); color: #020617 !important; font-weight: 700 !important; text-decoration: none; border: none; cursor: pointer; display: inline-block; transition: transform 0.15s; }
+  .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+  .btn-outline { padding: 9px 18px; border-radius: 8px; border: 1px solid #334155; color: #e2e8f0; text-decoration: none; font-weight: 600; }
+  main { flex: 1; width: 100%; max-width: 1050px; margin: 0 auto; padding: 48px 20px; }
+  .hero { text-align: center; padding: 40px 20px; }
+  .hero h1 { font-size: 2.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 16px; }
+  .hero p { color: #94a3b8; font-size: 1.1rem; max-width: 620px; margin: 0 auto 28px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 36px; }
+  .card { background: rgba(30, 41, 59, 0.55); border: 1px solid rgba(148, 163, 184, 0.15); border-radius: 14px; padding: 24px; backdrop-filter: blur(8px); }
+  .card h3 { color: #38bdf8; margin-bottom: 10px; font-size: 1.15rem; }
+  .card p { color: #94a3b8; font-size: 0.95rem; line-height: 1.6; }
+  .form-box { max-width: 420px; margin: 20px auto; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 16px; padding: 32px; }
+  .form-box h2 { margin-bottom: 8px; font-size: 1.6rem; }
+  .form-box p.sub { color: #94a3b8; font-size: 0.9rem; margin-bottom: 22px; }
+  label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px; margin-top: 14px; }
+  input { width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 0.95rem; outline: none; }
+  input:focus { border-color: #38bdf8; }
+  .alert { padding: 10px 14px; border-radius: 8px; background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.4); color: #fda4af; font-size: 0.9rem; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  th, td { text-align: left; padding: 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.15); }
+  th { color: #38bdf8; font-size: 0.85rem; text-transform: uppercase; }
+  footer { text-align: center; padding: 20px; color: #64748b; font-size: 0.85rem; border-top: 1px solid rgba(148, 163, 184, 0.1); }
+</style>
+</head>
+<body>
+  <nav>
+    <a href="/" class="brand">Lailang.dev</a>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+      {{ auth_links }}
+    </div>
+  </nav>
+  <main>{{ content }}</main>
+  <footer>Mabni 100% b Lailang v2.0 + Sqlaing Database</footer>
+</body>
+</html>

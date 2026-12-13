@@ -1,0 +1,85 @@
+# mysite/app.lai — Site Kamel b Lailang v2.0 + Sqlaing
+mn web jib WebApp
+mn orm jib Model
+
+db = sqlaing_ftah("mysite/portal.sqla")
+users_db = Model(db, "users")
+app = WebApp()
+
+dir current_user(req):
+    cookies = req["cookies"]
+    ila kayn(cookies, "lai_user"):
+        email = cookies["lai_user"]
+        ila email != "":
+            found = users_db.qalab({"email": email})
+            ila tol(found) > 0:
+                rd found[0]
+    rd walo
+
+dir render_page(req, title, body_html):
+    layout = qra_milaf("mysite/templates/layout.html")
+    u = current_user(req)
+    ila u != walo:
+        auth_links = "<a href='/dashboard'>Dashboard (" + u["smiya"] + ")</a><a href='/logout' class='btn-outline'>Khroj</a>"
+    wla:
+        auth_links = "<a href='/login'>Login</a><a href='/register' class='btn'>Register</a>"
+    rd app.html_res(qalab(layout, {"title": title, "auth_links": auth_links, "content": body_html}))
+
+dir home(req):
+    tpl = qra_milaf("mysite/templates/home.html")
+    count = tol(users_db.kolchi())
+    body = qalab(tpl, {"users_count": nas(count)})
+    rd render_page(req, "Home", body)
+
+dir about(req):
+    tpl = qra_milaf("mysite/templates/about.html")
+    rd render_page(req, "About", tpl)
+
+dir register(req):
+    q = req["query"]
+    err = ""
+    ila kayn(q, "email") w kayn(q, "smiya") w kayn(q, "pass"):
+        existing = users_db.qalab({"email": q["email"]})
+        ila tol(existing) > 0:
+            err = "<div class='alert'>Had l-email msajjel mn qbel!</div>"
+        wla:
+            users_db.zid({"smiya": q["smiya"], "email": q["email"], "pass": q["pass"]})
+            rd {"status": 302, "redirect": "/dashboard", "cookie": "lai_user=" + q["email"], "body": ""}
+    tpl = qra_milaf("mysite/templates/register.html")
+    rd render_page(req, "Register", qalab(tpl, {"error_box": err}))
+
+dir login(req):
+    q = req["query"]
+    err = ""
+    ila kayn(q, "email") w kayn(q, "pass"):
+        found = users_db.qalab({"email": q["email"], "pass": q["pass"]})
+        ila tol(found) > 0:
+            rd {"status": 302, "redirect": "/dashboard", "cookie": "lai_user=" + q["email"], "body": ""}
+        wla:
+            err = "<div class='alert'>Email aw Kalimat Sir ghalta!</div>"
+    tpl = qra_milaf("mysite/templates/login.html")
+    rd render_page(req, "Login", qalab(tpl, {"error_box": err}))
+
+dir dashboard(req):
+    u = current_user(req)
+    ila u == walo:
+        rd {"status": 302, "redirect": "/login", "body": ""}
+    rows = ""
+    kol item f users_db.kolchi():
+        rows += "<tr><td>" + nas(item["id"]) + "</td><td>" + item["smiya"] + "</td><td>" + item["email"] + "</td></tr>"
+    tpl = qra_milaf("mysite/templates/dashboard.html")
+    body = qalab(tpl, {"user_name": u["smiya"], "user_email": u["email"], "rows_html": rows})
+    rd render_page(req, "Dashboard", body)
+
+dir logout(req):
+    rd {"status": 302, "redirect": "/", "cookie": "lai_user=", "body": ""}
+
+app.route("/", home)
+app.route("/about", about)
+app.route("/register", register)
+app.route("/login", login)
+app.route("/dashboard", dashboard)
+app.route("/logout", logout)
+
+ktb("Site wajed 3la http://localhost:8080")
+app.chaghgal(8080)

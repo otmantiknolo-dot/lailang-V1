@@ -1,0 +1,14 @@
+# server.lai — Awel Backend API b Lailang!
+dir handler(req):
+    path = req["path"]
+    ktb("Talab jdid:", req["method"], path)
+
+    ila path == "/":
+        rd {"status": 200, "type": "text/html; charset=utf-8", "body": "<h1>otman love laila</h1><p>Jareb <a href='/api/users'>/api/users</a></p>"}
+    awla path == "/api/users":
+        users = [{"id": 1, "smiya": "Youssef"}, {"id": 2, "smiya": "Salma"}]
+        rd {"status": 200, "type": "application/json", "body": json_l_nas(users)}
+    wla:
+        rd {"status": 404, "type": "text/plain", "body": "404 - Ma lqinach had l-masar"}
+
+http_server(8080, handler)

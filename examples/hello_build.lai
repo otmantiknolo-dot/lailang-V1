@@ -1,0 +1,2 @@
+tba3("Salam mn Standalone Binary dyal Lailang 8.0!")
+tba3("SHA256('atlas'): " + sha256("atlas"))

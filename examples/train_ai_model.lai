@@ -1,0 +1,112 @@
+jib ai
+
+tba3("====================================================")
+tba3("  LAILANG 8.0 — AI MODEL TRAINER (CYBER GUARD AI)")
+tba3("====================================================")
+
+# Dataset: [req_per_sec_norm, payload_size_norm, failed_auth_norm, odd_hour]
+# Classes: [1,0,0] = Normal | [0,1,0] = Suspicious | [0,0,1] = Attack
+X_train = [
+    [0.10, 0.15, 0.00, 0.0],
+    [0.15, 0.20, 0.05, 0.0],
+    [0.12, 0.10, 0.00, 0.0],
+    [0.20, 0.25, 0.02, 0.0],
+    [0.45, 0.50, 0.30, 0.0],
+    [0.50, 0.45, 0.35, 1.0],
+    [0.55, 0.60, 0.25, 0.0],
+    [0.48, 0.55, 0.40, 1.0],
+    [0.90, 0.85, 0.90, 1.0],
+    [0.95, 0.90, 0.85, 1.0],
+    [0.85, 0.95, 0.80, 1.0],
+    [0.92, 0.88, 0.95, 0.0]
+]
+
+y_train = [
+    [1, 0, 0], [1, 0, 0], [1, 0, 0], [1, 0, 0],
+    [0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 1, 0],
+    [0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]
+]
+
+labels = ["Normal (Amin)", "Suspicious (Mochtabah)", "Attack (Hojoum!)"]
+
+# 1. Train NeuralNet step-by-step and record loss history
+tba3("\n[1] Kan-derbo NeuralNet [4 -> 8 -> 3]...")
+nn = ai.NeuralNet([4, 8, 3], 0.6)
+loss_history = []
+t0 = waqt()
+kol ep f hata(10):
+    l = nn.ta3allom(X_train, y_train, 150)
+    zid(loss_history, l)
+    tba3("  Epoch " + nas((ep + 1) * 150) + " | Loss = " + nas(l))
+t1 = waqt()
+tba3("Tadrib kmel f: " + nas(t1 - t0) + "s")
+
+# 2. Evaluate on unseen test cases
+X_test = [
+    [0.14, 0.18, 0.01, 0.0],
+    [0.52, 0.50, 0.32, 1.0],
+    [0.89, 0.92, 0.88, 1.0]
+]
+y_true = [0, 1, 2]
+
+tba3("\n[2] Evaluation 3la Test Set:")
+correct = 0
+kol i f hata(tol(X_test)):
+    probs = nn.tawaqoa(X_test[i])
+    pred_idx = ai.argmax(probs)
+    ila pred_idx == y_true[i]:
+        correct += 1
+    tba3("  Test #" + nas(i + 1) + " => " + labels[pred_idx] + " (conf=" + nas(probs[pred_idx]) + ")")
+
+acc = (correct / tol(X_test)) * 100
+tba3("Accuracy: " + nas(acc) + "%")
+
+# 3. Save model + Reload verification
+model_path = "/tmp/cyber_guard_model.json"
+nn.save(model_path)
+nn_loaded = ai.NeuralNet([4, 8, 3], 0.6)
+nn_loaded.load(model_path)
+check = nn_loaded.tawaqoa([0.93, 0.91, 0.90, 1.0])
+tba3("\n[3] Model saved & reloaded: " + labels[ai.argmax(check)] + " (" + nas(check[ai.argmax(check)]) + ")")
+
+# 4. Plot Training Loss Curve to PNG with C++20 rasem
+W = 600
+H = 320
+c = rasem_jadid(W, H)
+rasem_khalfiya(c, 15, 23, 42)
+rasem_khat(c, 50, 270, 560, 270, 148, 163, 184)
+rasem_khat(c, 50, 30, 50, 270, 148, 163, 184)
+
+max_l = loss_history[0]
+ila max_l < 0.01:
+    max_l = 0.01
+
+prev_x = 60
+prev_y = 270 - (loss_history[0] / max_l) * 220
+rasem_dayra(c, prev_x, prev_y, 5, 16, 185, 129)
+
+kol i f hata(tol(loss_history)):
+    ila i > 0:
+        cx = 60 + (i / (tol(loss_history) - 1)) * 480
+        cy = 270 - (loss_history[i] / max_l) * 220
+        rasem_khat(c, prev_x, prev_y, cx, cy, 56, 189, 248)
+        rasem_dayra(c, cx, cy, 5, 16, 185, 129)
+        prev_x = cx
+        prev_y = cy
+
+rasem_hfed_png(c, "/tmp/ai_training_loss.png")
+tba3("[4] Loss Curve PNG t-hfed f: /tmp/ai_training_loss.png")
+
+# 5. Save experiment metrics to Sqlaing Pro
+rm_old = sqlaing_ftah("/tmp/ai_experiments.sqla")
+sqlaing_table(rm_old, "runs")
+sqlaing_begin(rm_old)
+sqlaing_zid(rm_old, "runs", {
+    "model": "CyberGuard-MLP",
+    "epochs": 1500,
+    "final_loss": loss_history[tol(loss_history) - 1],
+    "accuracy": acc
+})
+sqlaing_commit(rm_old)
+rows = sqlaing_sql(rm_old, "SELECT model, epochs, final_loss, accuracy FROM runs")
+tba3("[5] Sqlaing Experiment Log: " + nas(rows))

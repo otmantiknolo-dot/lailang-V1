@@ -1,0 +1,8 @@
+jib hisab bhal h
+mn web jib WebApp
+
+ktb("Os 2^8 =", h.os_raqm(2, 8))
+ktb("Mo3adal:", h.mo3adal([14, 16, 18]))
+
+app = WebApp()
+ktb("WebApp wajda:", naw(app))

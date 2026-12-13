@@ -1,0 +1,150 @@
+# ============================================================
+#  Bina2 Model AI mn Sifr (0) b Lailang — bla makatib AI!
+#  Architecture: 3 Inputs -> 5 Hidden Neurons -> 1 Output
+#  Task: Tawaqoa Naja7 Tilmid (Sa3at l-9raya, L-7odor, Noqta)
+# ============================================================
+
+tba3("====================================================")
+tba3("  AI FROM SCRATCH (MN 0) — LAILANG 8.0")
+tba3("====================================================")
+
+# 1. Activation Function (Sigmoid) + Derivative
+dalla sigmoid(x):
+    ila x < -20:
+        rja3 0.00000001
+    ila x > 20:
+        rja3 0.99999999
+    rja3 1.0 / (1.0 + ai_exp(-x))
+
+dalla sigmoid_deriv(y):
+    rja3 y * (1.0 - y)
+
+# 2. Random Weight Initialization [-1.0, 1.0]
+dalla rand_weight():
+    rja3 achwa2i(-1000, 1000) / 1000.0
+
+dalla init_matrix(rows, cols):
+    mat = []
+    kol r f hata(rows):
+        row = []
+        kol c f hata(cols):
+            zid(row, rand_weight())
+        zid(mat, row)
+    rja3 mat
+
+dalla init_zeros(n):
+    arr = []
+    kol i f hata(n):
+        zid(arr, 0.0)
+    rja3 arr
+
+# 3. Create Model Weights (3 -> 5 -> 1)
+n_in = 3
+n_hid = 5
+n_out = 1
+
+W1 = init_matrix(n_hid, n_in)
+b1 = init_zeros(n_hid)
+W2 = init_matrix(n_out, n_hid)
+b2 = init_zeros(n_out)
+
+# 4. Forward Propagation
+dalla forward(x):
+    h = []
+    kol j f hata(n_hid):
+        som = b1[j]
+        kol i f hata(n_in):
+            som = som + x[i] * W1[j][i]
+        zid(h, sigmoid(som))
+
+    out = []
+    kol k f hata(n_out):
+        som2 = b2[k]
+        kol j f hata(n_hid):
+            som2 = som2 + h[j] * W2[k][j]
+        zid(out, sigmoid(som2))
+
+    rja3 {"h": h, "out": out}
+
+# 5. Training Data: [hours_norm, attendance_norm, prev_score_norm] -> [1=Najeh, 0=Saqet]
+X_data = [
+    [0.10, 0.20, 0.25],
+    [0.20, 0.30, 0.20],
+    [0.15, 0.40, 0.30],
+    [0.35, 0.35, 0.40],
+    [0.75, 0.80, 0.70],
+    [0.85, 0.90, 0.80],
+    [0.90, 0.85, 0.90],
+    [0.65, 0.75, 0.65]
+]
+Y_data = [[0.0], [0.0], [0.0], [0.0], [1.0], [1.0], [1.0], [1.0]]
+
+# 6. Training Loop (Backpropagation mn 0)
+lr = 0.7
+epochs = 2000
+t0 = waqt()
+
+kol ep f hata(epochs):
+    total_loss = 0.0
+    kol idx f hata(tol(X_data)):
+        x = X_data[idx]
+        y_true = Y_data[idx]
+
+        # A) Forward
+        res = forward(x)
+        h = res["h"]
+        out = res["out"]
+
+        # B) Output Error & Delta
+        d_out = []
+        kol k f hata(n_out):
+            err = out[k] - y_true[k]
+            total_loss = total_loss + err * err
+            zid(d_out, err * sigmoid_deriv(out[k]))
+
+        # C) Hidden Layer Delta
+        d_hid = []
+        kol j f hata(n_hid):
+            err_h = 0.0
+            kol k f hata(n_out):
+                err_h = err_h + d_out[k] * W2[k][j]
+            zid(d_hid, err_h * sigmoid_deriv(h[j]))
+
+        # D) Update W2 & b2 (Gradient Descent)
+        kol k f hata(n_out):
+            kol j f hata(n_hid):
+                W2[k][j] = W2[k][j] - lr * d_out[k] * h[j]
+            b2[k] = b2[k] - lr * d_out[k]
+
+        # E) Update W1 & b1
+        kol j f hata(n_hid):
+            kol i f hata(n_in):
+                W1[j][i] = W1[j][i] - lr * d_hid[j] * x[i]
+            b1[j] = b1[j] - lr * d_hid[j]
+
+    avg_loss = total_loss / tol(X_data)
+    ila (ep + 1) % 400 == 0:
+        tba3("Epoch " + nas(ep + 1) + " | Loss = " + nas(avg_loss))
+
+t1 = waqt()
+tba3("Tadrib kmel f: " + nas(t1 - t0) + "s")
+
+# 7. Test Predictions 3la Data Jdida
+tba3("\n--- Test 3la Talamid Jdad ---")
+tests = [
+    {"name": "Tilmid 1 (9raya=0.15, 7odor=0.25, noqta=0.20)", "x": [0.15, 0.25, 0.20]},
+    {"name": "Tilmid 2 (9raya=0.80, 7odor=0.85, noqta=0.75)", "x": [0.80, 0.85, 0.75]},
+    {"name": "Tilmid 3 (9raya=0.55, 7odor=0.60, noqta=0.55)", "x": [0.55, 0.60, 0.55]}
+]
+
+kol t f tests:
+    p = forward(t["x"])["out"][0]
+    natija = "NAJEH"
+    ila p < 0.5:
+        natija = "SAQET"
+    tba3(t["name"] + " => " + natija + " (prob=" + nas(p) + ")")
+
+# 8. Save Trained Weights to JSON
+model_data = {"W1": W1, "b1": b1, "W2": W2, "b2": b2}
+ktb_milaf("/tmp/model_mn_0.json", json_l_nas(model_data))
+tba3("\nModel t-hfed f: /tmp/model_mn_0.json")

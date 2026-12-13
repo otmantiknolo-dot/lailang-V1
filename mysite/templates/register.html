@@ -1,0 +1,15 @@
+<div class="form-box">
+  <h2>Hisab Jdid (Register)</h2>
+  <p class="sub">Tsajjel w t-khzen f Sqlaing Database</p>
+  {{ error_box }}
+  <form action="/register" method="GET">
+    <label>Smiya l-Kamla</label>
+    <input type="text" name="smiya" placeholder="Youssef" required />
+    <label>Email</label>
+    <input type="email" name="email" placeholder="youssef@lailang.ma" required />
+    <label>Kalimat Sir (Password)</label>
+    <input type="password" name="pass" placeholder="••••••••" required />
+    <button type="submit" class="btn" style="width:100%; margin-top:20px;">Incha2 Hisab</button>
+  </form>
+  <p style="margin-top:16px; font-size:0.85rem; color:#94a3b8; text-align:center;">3andk hisab? <a href="/login" style="color:#38bdf8;">Dkhol hna</a></p>
+</div>

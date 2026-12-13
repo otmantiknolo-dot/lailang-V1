@@ -1,0 +1,41 @@
+{
+  "Wadifa (dir)": {
+    "prefix": "dir",
+    "body": ["dir ${1:smiya}(${2:arg}):", "    ${3:doz}"],
+    "description": "Incha2 wadifa jdida"
+  },
+  "Klas (klas)": {
+    "prefix": "klas",
+    "body": ["klas ${1:Smiya}:", "    dir init(ana, ${2:arg}):", "        ana.${2:arg} = ${2:arg}"],
+    "description": "Incha2 klas jdid"
+  },
+  "Ila / Wla": {
+    "prefix": "ila",
+    "body": ["ila ${1:shart}:", "    ${2:doz}", "wla:", "    ${3:doz}"],
+    "description": "Shart ila / wla"
+  },
+  "Kol f hata": {
+    "prefix": "kol",
+    "body": ["kol ${1:i} f hata(${2:5}):", "    ${3:ktb(i)}"],
+    "description": "Halaqa b hata()"
+  },
+  "Jareb / Khata": {
+    "prefix": "jareb",
+    "body": ["jareb:", "    ${1:doz}", "khata err:", "    ktb(\"Khata:\", err)"],
+    "description": "Mo3alajat l-akhta2"
+  },
+  "Web App": {
+    "prefix": "webapp",
+    "body": [
+      "mn web jib WebApp",
+      "app = WebApp()",
+      "",
+      "dir home(req):",
+      "    rd app.html_res(\"<h1>Marhba f Lailang!</h1>\")",
+      "",
+      "app.route(\"/\", home)",
+      "app.chaghgal(${1:8080})"
+    ],
+    "description": "Web Server sghir b Lailang"
+  }
+}

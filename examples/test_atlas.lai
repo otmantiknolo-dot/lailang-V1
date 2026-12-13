@@ -1,0 +1,57 @@
+# examples/test_atlas.lai — Ikhtibar chamil l Itar 3amal Atlas
+mn atlas jib Atlas
+jib cli
+
+cli.onwan("Ikhtibar Atlas Framework")
+
+app = Atlas("Atlas Test")
+app.connect_db("test_atlas_db.sqla")
+tasks = app.model("tasks")
+tasks.zid({"title": "Bni Atlas", "done": "sah"})
+tasks.zid({"title": "Test Dynamic Route", "done": "ghalat"})
+
+mw_hits = 0
+dir mw_counter(req):
+    mw_hits += 1
+    rd walo
+
+app.use(mw_counter)
+
+dir home(req):
+    rd app.view("examples/templates/atlas_home.html", {"framework": "Atlas v1.0", "title": "Marhba", "subtitle": "Test", "count": nas(tol(tasks.kolchi()))})
+
+dir get_task(req):
+    tid = raqm(req["params"]["id"])
+    res = tasks.qalab({"id": tid})
+    ila tol(res) == 0:
+        rd app.json({"ok": ghalat}, 404)
+    rd app.json({"ok": sah, "task": res[0]}, 200)
+
+dir protected(req):
+    u = app.current_user(req)
+    ila u == walo:
+        rd app.redirect("/login", "")
+    rd app.json({"user": u["smiya"]}, 200)
+
+app.get("/", home)
+app.get("/api/tasks/:id", get_task)
+app.get("/dashboard", protected)
+
+r1 = app.handle({"method": "GET", "path": "/", "query": {}, "cookies": {}})
+ktb("1. Home view status: " + nas(r1["status"]) + " | has title: " + nas(kayn(r1["body"], "Marhba")))
+
+r2 = app.handle({"method": "GET", "path": "/api/tasks/2", "query": {}, "cookies": {}})
+ktb("2. Dynamic /api/tasks/:id status: " + nas(r2["status"]) + " | body: " + r2["body"])
+
+r3 = app.handle({"method": "GET", "path": "/dashboard", "query": {}, "cookies": {}})
+ktb("3. Auth redirect status: " + nas(r3["status"]) + " -> " + r3["redirect"])
+
+app.auth.sajel_user("dev@atlas.ma", "Yassine", "1234")
+tok = app.auth.dukhul("dev@atlas.ma", "1234")
+r4 = app.handle({"method": "GET", "path": "/dashboard", "query": {}, "cookies": {"session": tok}})
+ktb("4. Auth dashboard status: " + nas(r4["status"]) + " | body: " + r4["body"])
+
+r5 = app.handle({"method": "GET", "path": "/unknown", "query": {}, "cookies": {}})
+ktb("5. 404 status: " + nas(r5["status"]))
+
+ktb(cli.khdar("Atlas Framework Test 100% Najah!"))

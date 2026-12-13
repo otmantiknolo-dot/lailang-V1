@@ -1,0 +1,16 @@
+# test_sqlaing.lai — Tajribat Sqlaing DB
+db = sqlaing_ftah("/tmp/matjar.sqla")
+sqlaing_table(db, "users")
+
+u1 = sqlaing_zid(db, "users", {"smiya": "Youssef", "mdena": "Marrakech"})
+u2 = sqlaing_zid(db, "users", {"smiya": "Salma", "mdena": "Rabat"})
+ktb("Tzado:", u1, u2)
+
+kol_users = sqlaing_jib(db, "users")
+ktb("Kolchi:", kol_users)
+
+sqlaing_baddel(db, "users", 1, {"mdena": "Casablanca"})
+ktb("B3d ta3dil:", sqlaing_jib(db, "users", {"id": 1}))
+
+sqlaing_msah(db, "users", 2)
+ktb("B3d l-msah:", sqlaing_jib(db, "users"))

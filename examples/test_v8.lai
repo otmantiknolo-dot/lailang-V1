@@ -1,0 +1,22 @@
+dalla test_crypto_base64():
+    h = sha256("lailang")
+    ta2akkod(tol(h) == 64, "SHA256 khasoha tkon 64 harf")
+    enc = b64_encode("Salam Lailang 8.0!")
+    ta2akkod(b64_decode(enc) == "Salam Lailang 8.0!", "Base64 fchel")
+
+dalla test_regex():
+    ta2akkod(regex_match("[a-z]+-[0-9]+", "lai-800"), "regex_match fchel")
+    ta2akkod(tol(regex_find("[0-9]+", "v7.0 w v8.0 f 2026")) == 5, "regex_find fchel")
+    ta2akkod(regex_replace("[0-9]+", "taman 100 DH", "250") == "taman 250 DH", "regex_replace fchel")
+
+dalla worker_sum(a, b):
+    rja3 a + b
+
+dalla test_tawazi_channels():
+    t1 = tawazi(worker_sum, [100, 250])
+    t2 = tawazi(worker_sum, [500, 700])
+    ta2akkod(intidar(t1) == 350, "tawazi t1 fchel")
+    ta2akkod(intidar(t2) == 1200, "tawazi t2 fchel")
+    ch = qanat_jadid()
+    qanat_rsel(ch, "salam_min_thread")
+    ta2akkod(qanat_jib(ch) == "salam_min_thread", "channel fchel")
