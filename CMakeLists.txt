@@ -12,6 +12,7 @@ set(LAILANG_CORE_SRCS
     src/sqlaing.cpp
     src/stdlib_gfx_gpu.cpp
     src/stdlib_core_pro.cpp
+    src/stdlib_ai.cpp
     src/vm.cpp
     src/lailang_api.cpp
 )
