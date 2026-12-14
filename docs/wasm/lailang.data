@@ -1,0 +1,1575 @@
+# libs/ai.lai ‚Äî Maktabat Daka2 l-Istina3i Pro v6.0 (Deep Learning + ML + NLP + MiniRAG + LLM)
+mn hisab jib jadr
+
+# 1. Vector & Tensor Operations (C++20 Accelerated)
+dir dot_product(v1, v2):
+    n = tol(v1)
+    ila tol(v2) < n:
+        n = tol(v2)
+    s = 0
+    kol i f hata(n):
+        s += v1[i] * v2[i]
+    rd s
+
+dir cosine_similarity(v1, v2):
+    dp = dot_product(v1, v2)
+    n1 = jadr(dot_product(v1, v1))
+    n2 = jadr(dot_product(v2, v2))
+    ila n1 == 0 aw n2 == 0:
+        rd 0
+    rd dp / (n1 * n2)
+
+dir softmax(vec):
+    rd ai_softmax(vec)
+
+dir matmul(matA, matB):
+    rd ai_matmul(matA, matB)
+
+dir argmax(vec):
+    ila tol(vec) == 0:
+        rd -1
+    best_i = 0
+    best_v = vec[0]
+    kol i f hata(tol(vec)):
+        ila vec[i] > best_v:
+            best_v = vec[i]
+            best_i = i
+    rd best_i
+
+# 2. Linear Regression
+klas LinearRegression:
+    dir init(ana):
+        ana.slope = 0
+        ana.bias = 0
+
+    dir ta3allom(ana, X, y, lr, epochs):
+        n = tol(X)
+        ila n == 0:
+            rd walo
+        kol ep f hata(epochs):
+            dw = 0
+            db = 0
+            kol i f hata(n):
+                pred = ana.slope * X[i] + ana.bias
+                err = pred - y[i]
+                dw += err * X[i]
+                db += err
+            ana.slope -= lr * (2 * dw / n)
+            ana.bias -= lr * (2 * db / n)
+        rd {"slope": ana.slope, "bias": ana.bias}
+
+    dir tawaqoa(ana, x):
+        rd ana.slope * x + ana.bias
+
+# 3. K-Nearest Neighbors (KNN)
+klas KNN:
+    dir init(ana):
+        ana.X = []
+        ana.y = []
+
+    dir tadrib(ana, X, y):
+        ana.X = X
+        ana.y = y
+
+    dir _dist(ana, a, b):
+        s = 0
+        kol i f hata(tol(a)):
+            d = a[i] - b[i]
+            s += d * d
+        rd jadr(s)
+
+    dir tasnif(ana, point, k):
+        dists = []
+        kol i f hata(tol(ana.X)):
+            zid(dists, {"d": ana._dist(ana.X[i], point), "label": ana.y[i]})
+        n = tol(dists)
+        kol i f hata(k):
+            min_idx = i
+            j = i + 1
+            madam j < n:
+                ila dists[j]["d"] < dists[min_idx]["d"]:
+                    min_idx = j
+                j += 1
+            tmp = dists[i]
+            dists[i] = dists[min_idx]
+            dists[min_idx] = tmp
+        counts = {}
+        kol i f hata(k):
+            lbl = nas(dists[i]["label"])
+            ila kayn(counts, lbl):
+                counts[lbl] = counts[lbl] + 1
+            wla:
+                counts[lbl] = 1
+        best_lbl = ""
+        best_cnt = -1
+        kol lbl f counts:
+            ila counts[lbl] > best_cnt:
+                best_cnt = counts[lbl]
+                best_lbl = lbl
+        rd best_lbl
+
+# 4. K-Means Unsupervised Clustering
+klas KMeans:
+    dir init(ana, k):
+        ana.k = k
+        ana.centroids = []
+
+    dir _dist2(ana, a, b):
+        s = 0
+        kol i f hata(tol(a)):
+            d = a[i] - b[i]
+            s += d * d
+        rd s
+
+    dir tadrib(ana, X, epochs):
+        n = tol(X)
+        ila n == 0:
+            rd []
+        dim = tol(X[0])
+        ana.centroids = []
+        kol c f hata(ana.k):
+            idx = c % n
+            cp = []
+            kol d f hata(dim):
+                zid(cp, X[idx][d])
+            zid(ana.centroids, cp)
+        kol ep f hata(epochs):
+            clusters = []
+            kol c f hata(ana.k):
+                zid(clusters, [])
+            kol i f hata(n):
+                best_c = ana.tasnif(X[i])
+                zid(clusters[best_c], X[i])
+            kol c f hata(ana.k):
+                cnt = tol(clusters[c])
+                ila cnt > 0:
+                    kol d f hata(dim):
+                        tot = 0
+                        kol pt f clusters[c]:
+                            tot += pt[d]
+                        ana.centroids[c][d] = tot / cnt
+        rd ana.centroids
+
+    dir tasnif(ana, point):
+        best_c = 0
+        best_d = ana._dist2(point, ana.centroids[0])
+        c = 1
+        madam c < ana.k:
+            d = ana._dist2(point, ana.centroids[c])
+            ila d < best_d:
+                best_d = d
+                best_c = c
+            c += 1
+        rd best_c
+
+# 5. Deep Learning: Multi-Layer Perceptron (NeuralNet) with Backpropagation
+klas NeuralNet:
+    dir init(ana, layers, lr):
+        ana.layers = layers
+        ana.lr = lr
+        ana.weights = []
+        ana.biases = []
+        l = 0
+        madam l < tol(layers) - 1:
+            in_dim = layers[l]
+            out_dim = layers[l + 1]
+            mat = []
+            b_vec = []
+            kol j f hata(out_dim):
+                row = []
+                kol i f hata(in_dim):
+                    zid(row, achwa2i(-1000, 1000) / 1000.0)
+                zid(mat, row)
+                zid(b_vec, achwa2i(-500, 500) / 1000.0)
+            zid(ana.weights, mat)
+            zid(ana.biases, b_vec)
+            l += 1
+
+    dir _forward_all(ana, x):
+        acts = [x]
+        cur = x
+        num_l = tol(ana.weights)
+        kol l f hata(num_l):
+            mat = ana.weights[l]
+            b_vec = ana.biases[l]
+            out_dim = tol(mat)
+            nxt = []
+            kol j f hata(out_dim):
+                row = mat[j]
+                z = b_vec[j]
+                kol i f hata(tol(cur)):
+                    z += row[i] * cur[i]
+                zid(nxt, ai_sigmoid(z))
+            zid(acts, nxt)
+            cur = nxt
+        rd acts
+
+    dir tawaqoa(ana, x):
+        acts = ana._forward_all(x)
+        rd acts[tol(acts) - 1]
+
+    dir ta3allom(ana, X, y, epochs):
+        n = tol(X)
+        num_l = tol(ana.weights)
+        last_loss = 0
+        kol ep f hata(epochs):
+            tot_loss = 0
+            kol s f hata(n):
+                acts = ana._forward_all(X[s])
+                out = acts[num_l]
+                target = y[s]
+                ila naw(target) != "lista":
+                    target = [target]
+                deltas = []
+                kol l f hata(num_l):
+                    zid(deltas, [])
+                out_delta = []
+                kol j f hata(tol(out)):
+                    err = out[j] - target[j]
+                    tot_loss += err * err
+                    zid(out_delta, err * out[j] * (1.0 - out[j]))
+                deltas[num_l - 1] = out_delta
+                l = num_l - 2
+                madam l >= 0:
+                    cur_a = acts[l + 1]
+                    nxt_mat = ana.weights[l + 1]
+                    nxt_delta = deltas[l + 1]
+                    hid_delta = []
+                    kol i f hata(tol(cur_a)):
+                        grad = 0
+                        kol j f hata(tol(nxt_delta)):
+                            grad += nxt_mat[j][i] * nxt_delta[j]
+                        zid(hid_delta, grad * cur_a[i] * (1.0 - cur_a[i]))
+                    deltas[l] = hid_delta
+                    l -= 1
+                kol l f hata(num_l):
+                    prev_a = acts[l]
+                    d_vec = deltas[l]
+                    kol j f hata(tol(d_vec)):
+                        dj = d_vec[j]
+                        ana.biases[l][j] = ana.biases[l][j] - ana.lr * dj
+                        kol i f hata(tol(prev_a)):
+                            ana.weights[l][j][i] = ana.weights[l][j][i] - ana.lr * dj * prev_a[i]
+            last_loss = tot_loss / n
+        rd last_loss
+
+    dir save(ana, path):
+        data = {
+            "layers": ana.layers,
+            "lr": ana.lr,
+            "weights": ana.weights,
+            "biases": ana.biases
+        }
+        ktb_milaf(path, json_l_nas(data))
+        rd sah
+
+    dir load(ana, path):
+        raw = qra_milaf(path)
+        data = nas_l_json(raw)
+        ana.layers = data["layers"]
+        ana.lr = data["lr"]
+        ana.weights = data["weights"]
+        ana.biases = data["biases"]
+        rd sah
+
+# 6. NLP: Naive Bayes Text Classifier (Laplace Smoothing + C++ ai_log)
+dir _ai_tokenize(text):
+    low = sghir_harf(text)
+    parts = qsam(low, " ")
+    tokens = []
+    kol p f parts:
+        clean = ""
+        kol idx f hata(tol(p)):
+            ch = p[idx]
+            ila ch != "." w ch != "," w ch != "!" w ch != "?" w ch != ":" w ch != ";":
+                clean += ch
+        ila tol(clean) > 0:
+            zid(tokens, clean)
+    rd tokens
+
+klas NaiveBayes:
+    dir init(ana):
+        ana.class_counts = {}
+        ana.word_counts = {}
+        ana.total_words = {}
+        ana.vocab = {}
+        ana.total_docs = 0
+
+    dir tadrib(ana, texts, labels):
+        kol i f hata(tol(texts)):
+            lbl = nas(labels[i])
+            ana.total_docs += 1
+            ila kayn(ana.class_counts, lbl):
+                ana.class_counts[lbl] = ana.class_counts[lbl] + 1
+            wla:
+                ana.class_counts[lbl] = 1
+                ana.word_counts[lbl] = {}
+                ana.total_words[lbl] = 0
+            toks = _ai_tokenize(texts[i])
+            kol tk f toks:
+                ana.vocab[tk] = 1
+                ana.total_words[lbl] = ana.total_words[lbl] + 1
+                wc = ana.word_counts[lbl]
+                ila kayn(wc, tk):
+                    wc[tk] = wc[tk] + 1
+                wla:
+                    wc[tk] = 1
+
+    dir tasnif(ana, text):
+        toks = _ai_tokenize(text)
+        v_size = tol(ana.vocab)
+        best_lbl = ""
+        best_score = -9999999.0
+        kol lbl f ana.class_counts:
+            score = ai_log(ana.class_counts[lbl] / ana.total_docs)
+            denom = ana.total_words[lbl] + v_size
+            wc = ana.word_counts[lbl]
+            kol tk f toks:
+                cnt = 0
+                ila kayn(wc, tk):
+                    cnt = wc[tk]
+                score += ai_log((cnt + 1.0) / denom)
+            ila score > best_score:
+                best_score = score
+                best_lbl = lbl
+        rd best_lbl
+
+# 7. Local Vector Search / MiniRAG
+klas MiniRAG:
+    dir init(ana):
+        ana.docs = []
+
+    dir zid_doc(ana, text):
+        toks = _ai_tokenize(text)
+        tf = {}
+        kol tk f toks:
+            ila kayn(tf, tk):
+                tf[tk] = tf[tk] + 1
+            wla:
+                tf[tk] = 1
+        zid(ana.docs, {"text": text, "tf": tf})
+
+    dir bahth(ana, query, top_k):
+        q_toks = _ai_tokenize(query)
+        q_tf = {}
+        kol tk f q_toks:
+            ila kayn(q_tf, tk):
+                q_tf[tk] = q_tf[tk] + 1
+            wla:
+                q_tf[tk] = 1
+        scores = []
+        kol doc f ana.docs:
+            d_tf = doc["tf"]
+            dp = 0
+            n_q = 0
+            n_d = 0
+            kol tk f q_tf:
+                qv = q_tf[tk]
+                n_q += qv * qv
+                ila kayn(d_tf, tk):
+                    dp += qv * d_tf[tk]
+            kol tk f d_tf:
+                dv = d_tf[tk]
+                n_d += dv * dv
+            sim = 0
+            ila n_q > 0 w n_d > 0:
+                sim = dp / (jadr(n_q) * jadr(n_d))
+            zid(scores, {"text": doc["text"], "score": sim})
+        n = tol(scores)
+        k = top_k
+        ila k > n:
+            k = n
+        kol i f hata(k):
+            max_idx = i
+            j = i + 1
+            madam j < n:
+                ila scores[j]["score"] > scores[max_idx]["score"]:
+                    max_idx = j
+                j += 1
+            tmp = scores[i]
+            scores[i] = scores[max_idx]
+            scores[max_idx] = tmp
+        res = []
+        kol i f hata(k):
+            zid(res, scores[i])
+        rd res
+
+# 8. Darija / FR / EN Sentiment Analysis
+dir tahlil_macha3ir(text):
+    low = sghir_harf(text)
+    pos_words = ["wa3er", "zwin", "mzyan", "nadi", "mabrouk", "good", "great", "love", "top", "super", "farhan", "merci", "chokran", "parfait"]
+    neg_words = ["khayb", "machi", "ghalat", "khata", "bad", "hate", "s3ib", "mochkila", "error", "nul", "3iyan", "hazin"]
+    score = 0
+    kol pw f pos_words:
+        ila kayn(low, pw):
+            score += 1
+    kol nw f neg_words:
+        ila kayn(low, nw):
+            score -= 1
+    ila score > 0:
+        rd {"sentiment": "ijabi", "score": score}
+    ila score < 0:
+        rd {"sentiment": "salbi", "score": score}
+    rd {"sentiment": "mohayid", "score": 0}
+
+# 9. LLM / AI Agent Client (Ollama / OpenAI-compatible over HTTPS)
+klas ChatbotAI:
+    dir init(ana, api_url, model):
+        ana.api_url = api_url
+        ana.model = model
+        ana.history = []
+        ana.system_prompt = ""
+
+    dir set_system(ana, sys_prompt):
+        ana.system_prompt = sys_prompt
+
+    dir soal(ana, prompt):
+        payload = json_l_nas({"model": ana.model, "prompt": prompt, "stream": ghalat})
+        res = http_post(ana.api_url, payload, "application/json")
+        rd res
+
+    dir chat(ana, user_msg):
+        msgs = []
+        ila tol(ana.system_prompt) > 0:
+            zid(msgs, {"role": "system", "content": ana.system_prompt})
+        kol m f ana.history:
+            zid(msgs, m)
+        zid(msgs, {"role": "user", "content": user_msg})
+        zid(ana.history, {"role": "user", "content": user_msg})
+        payload = json_l_nas({"model": ana.model, "messages": msgs, "stream": ghalat})
+        res = http_post(ana.api_url, payload, "application/json")
+        zid(ana.history, {"role": "assistant", "content": res})
+        rd res
+# libs/amniyat.lai ‚Äî Maktabat l-Amn w Tachafer (Hashing, Tokens, XSS Sanitizer)
+
+_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_!@#$-."
+
+dir _char_code(c):
+    n = tol(_ALPHABET)
+    kol i f hata(n):
+        ila _ALPHABET[i] == c:
+            rd i + 33
+    rd 97
+
+dir hash_kalima(s):
+    h1 = 5381
+    h2 = 2166136261
+    kol i f hata(tol(s)):
+        code = _char_code(s[i])
+        h1 = (h1 * 33 + code + i) % 1000000007
+        h2 = (h2 * 131 + code * (i + 1)) % 998244353
+    hexchars = "0123456789abcdef"
+    out = ""
+    val = h1
+    kol k f hata(8):
+        idx = val % 16
+        out += hexchars[idx]
+        val = (val - idx) / 16
+    val2 = h2
+    kol k f hata(8):
+        idx = val2 % 16
+        out += hexchars[idx]
+        val2 = (val2 - idx) / 16
+    rd "lai$" + out
+
+dir tahaqaq_hash(s, hashed):
+    rd hash_kalima(s) == hashed
+
+dir token_jadid(seed_str, length):
+    chars = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    base = tol(chars)
+    state = 7919
+    kol i f hata(tol(seed_str)):
+        state = (state * 37 + _char_code(seed_str[i]) * (i + 3)) % 2147483647
+    tok = ""
+    kol i f hata(length):
+        state = (state * 1103515245 + 12345) % 2147483647
+        idx = state % base
+        tok += chars[idx]
+    rd tok
+
+dir naddef_html(s):
+    res = baddel_nas(s, "&", "&amp;")
+    res = baddel_nas(res, "<", "&lt;")
+    res = baddel_nas(res, ">", "&gt;")
+    res = baddel_nas(res, "\"", "&quot;")
+    rd res
+# libs/arduino.lai ‚Äî Maktabat Arduino w Serial Hardware f Linux
+
+klas Arduino:
+    dir init(ana, port, baud):
+        ana.port = port
+        ana.baud = baud
+        ana.connected = ghalat
+
+    dir tasel(ana):
+        cmd = "stty -F " + ana.port + " " + nas(ana.baud) + " cs8 -cstopb -parenb raw -echo"
+        res = amri(cmd)
+        ila res["code"] == 0:
+            ana.connected = sah
+            rd sah
+        rd ghalat
+
+    dir sifat(ana, msg):
+        ila machi ana.connected:
+            ana.tasel()
+        cmd = "printf '%s\\n' '" + baddel_nas(nas(msg), "'", "") + "' > " + ana.port
+        res = amri(cmd)
+        rd res["code"] == 0
+
+    dir qra_line(ana):
+        cmd = "head -n 1 " + ana.port
+        res = amri(cmd)
+        ila res["code"] == 0:
+            rd res["out"]
+        rd ""
+
+    dir pin_high(ana, pin):
+        rd ana.sifat("PIN:" + nas(pin) + ":1")
+
+    dir pin_low(ana, pin):
+        rd ana.sifat("PIN:" + nas(pin) + ":0")
+
+    dir pwm(ana, pin, val):
+        rd ana.sifat("PWM:" + nas(pin) + ":" + nas(val))
+
+    dir list_ports(ana):
+        res = amri("ls /dev/ttyUSB* /dev/ttyACM* 2>/dev/null || true")
+        lines = qsam(res["out"], "\n")
+        ports = []
+        kol p f lines:
+            ila tol(p) > 0:
+                zid(ports, p)
+        rd ports
+
+    dir upload_sketch(ana, sketch_path, fqbn):
+        cmd = "arduino-cli compile --upload -p " + ana.port + " --fqbn " + fqbn + " " + sketch_path
+        rd amri(cmd)
+# libs/atlas.lai ‚Äî Itar 3amal Kamel (Full-Stack Web + ORM + Auth Framework) l-Lailang
+mn orm jib Model
+mn session jib SessionManager
+mn amniyat jib naddef_html
+jib cli
+
+klas Atlas:
+    dir init(ana, name):
+        ana.name = name
+        ana.routes = []
+        ana.middlewares = []
+        ana.static_prefix = ""
+        ana.static_dir = "" 
+        ana.db = walo
+        ana.auth = walo
+
+    dir connect_db(ana, db_path):
+        ana.db = sqlaing_ftah(db_path)
+        ana.auth = SessionManager(ana.db)
+        rd ana.db
+
+    dir model(ana, table_name):
+        ila ana.db == walo:
+            armi "Khassk t-tasel b database b connect_db() qbel!"
+        rd Model(ana.db, table_name)
+
+    dir use(ana, mw_fn):
+        zid(ana.middlewares, mw_fn)
+
+    dir _add_route(ana, method, pattern, fn):
+        zid(ana.routes, {"method": method, "pattern": pattern, "fn": fn})
+
+    dir get(ana, pattern, fn):
+        ana._add_route("GET", pattern, fn)
+
+    dir post(ana, pattern, fn):
+        ana._add_route("POST", pattern, fn)
+
+    dir route(ana, pattern, fn):
+        ana._add_route("ANY", pattern, fn)
+
+
+    dir static(ana, prefix, dir_path):
+        ana.static_prefix = prefix
+        ana.static_dir = dir_path
+
+    dir _mime_type(ana, path):
+        ila kayn(path, ".css"):
+            rd "text/css; charset=utf-8"
+        ila kayn(path, ".js"):
+            rd "application/javascript; charset=utf-8"
+        ila kayn(path, ".svg"):
+            rd "image/svg+xml"
+        ila kayn(path, ".html"):
+            rd "text/html; charset=utf-8"
+        ila kayn(path, ".json"):
+            rd "application/json; charset=utf-8"
+        rd "text/plain; charset=utf-8"
+
+    dir html(ana, body, status):
+        rd {"status": status, "type": "text/html; charset=utf-8", "body": body}
+
+    dir json(ana, data, status):
+        rd {"status": status, "type": "application/json; charset=utf-8", "body": json_l_nas(data)}
+
+    dir redirect(ana, url, cookie_val):
+        ila cookie_val != "":
+            rd {"status": 302, "redirect": url, "cookie": cookie_val, "type": "text/plain", "body": ""}
+        rd {"status": 302, "redirect": url, "type": "text/plain", "body": ""}
+
+    dir view(ana, tpl_path, data):
+        raw = qra_milaf(tpl_path)
+        rendered = qalab(raw, data)
+        rd ana.html(rendered, 200)
+
+    dir current_user(ana, req):
+        ila ana.auth == walo:
+            rd walo
+        rd ana.auth.jib_user(req)
+
+    dir _match_route(ana, pattern, path):
+        ila pattern == path:
+            rd {"matched": sah, "params": {}}
+        p_parts = qsam(pattern, "/")
+        u_parts = qsam(path, "/")
+        ila tol(p_parts) != tol(u_parts):
+            rd {"matched": ghalat, "params": {}}
+        params = {}
+        kol i f hata(tol(p_parts)):
+            pp = p_parts[i]
+            up = u_parts[i]
+            ila tol(pp) > 0 w pp[0] == ":":
+                key = ""
+                k = 1
+                madam k < tol(pp):
+                    key += pp[k]
+                    k += 1
+                params[key] = up
+            awla pp != up:
+                rd {"matched": ghalat, "params": {}}
+        rd {"matched": sah, "params": params}
+
+    dir handle(ana, req):
+        req["params"] = {}
+        kol mw f ana.middlewares:
+            mw_res = mw(req)
+            ila mw_res != walo:
+                rd mw_res
+
+        path = req["path"]
+        ila ana.static_prefix != "" w kayn(path, ana.static_prefix):
+            rel = baddel_nas(path, ana.static_prefix, "")
+            ila machi kayn(rel, ".."):
+                fpath = ana.static_dir + rel
+                jareb:
+                    content = qra_milaf(fpath)
+                    rd {"status": 200, "type": ana._mime_type(fpath), "body": content}
+                khata err:
+                    doz
+        method = "GET"
+        ila kayn(req, "method"):
+            method = req["method"]
+
+        kol r f ana.routes:
+            ila r["method"] == "ANY" aw r["method"] == method:
+                m = ana._match_route(r["pattern"], path)
+                ila m["matched"]:
+                    req["params"] = m["params"]
+                    jareb:
+                        fn = r["fn"]
+                        rd fn(req)
+                    khata err:
+                        err_html = "<div style='font-family:sans-serif;padding:40px;background:#0f172a;color:#f8fafc;'><h1>500 - Khata f Atlas</h1><p>" + naddef_html(nas(err)) + "</p></div>"
+                        rd ana.html(err_html, 500)
+
+        not_found = "<div style='font-family:sans-serif;padding:40px;background:#0f172a;color:#f8fafc;'><h1>404 - Masar Ma Kaynch</h1><p>" + naddef_html(path) + "</p><a href='/' style='color:#38bdf8;'>Rja3 l-Ra2isiya</a></div>"
+        rd ana.html(not_found, 404)
+
+
+    dir crud(ana, table_name):
+        mdl = ana.model(table_name)
+        base = "/api/" + table_name
+
+        dir _list(req):
+            rd ana.json({"ok": sah, "data": mdl.kolchi()}, 200)
+
+        dir _one(req):
+            tid = raqm(req["params"]["id"])
+            res = mdl.qalab({"id": tid})
+            ila tol(res) == 0:
+                rd ana.json({"ok": ghalat, "error": "Ma lqinach"}, 404)
+            rd ana.json({"ok": sah, "data": res[0]}, 200)
+
+        dir _create(req):
+            data = {}
+            ila kayn(req, "body") w tol(req["body"]) > 0:
+                jareb:
+                    data = nas_l_json(req["body"])
+                khata err:
+                    ila kayn(req, "form"):
+                        data = req["form"]
+            awla kayn(req, "query"):
+                data = req["query"]
+            created = mdl.zid(data)
+            rd ana.json({"ok": sah, "created": created}, 201)
+
+        dir _delete(req):
+            tid = raqm(req["params"]["id"])
+            ok = mdl.msah(tid)
+            rd ana.json({"ok": ok}, 200)
+
+        ana.get(base, _list)
+        ana.get(base + "/:id", _one)
+        ana.post(base, _create)
+        ana._add_route("DELETE", base + "/:id", _delete)
+        rd mdl
+
+    dir start(ana, port):
+        cli.onwan("ATLAS FRAMEWORK - " + ana.name)
+        rows = []
+        kol r f ana.routes:
+            zid(rows, [r["method"], r["pattern"]])
+        cli.jadwel(["Method", "Route"], rows)
+        ktb(cli.khdar("  Server khdam f: http://127.0.0.1:" + nas(port)))
+        dir _dispatch(req):
+            rd ana.handle(req)
+        http_server(port, _dispatch)
+# libs/atlas_pro.lai ‚Äî Itar 3amal Aqwa mn Django (Security + Auto Admin + Auto HTML Pages + CRUD)
+mn orm jib Model
+mn session jib SessionManager
+mn amniyat jib naddef_html, token_jadid
+mn logger jib Logger
+jib cli
+
+klas AtlasPro:
+    dir init(ana, name):
+        ana.name = name
+        ana.routes = []
+        ana.models = {}
+        ana.model_names = []
+        ana.db = walo
+        ana.auth = walo
+        ana.log = Logger("atlas_security.log")
+        ana.admin_pass = "admin123"
+        ana.req_count = 0
+        ana.window_start = waqt()
+        ana.max_req_per_min = 120
+        ana.static_prefix = "/static"
+        ana.static_dir = "static"
+        ana.csrf_secret = token_jadid("atlas_csrf_" + nas(achwa2i(1000, 9999)), 16)
+
+    dir setup(ana, db_path, admin_password):
+        ana.db = sqlaing_ftah(db_path)
+        ana.auth = SessionManager(ana.db)
+        ana.admin_pass = admin_password
+        ana.register("users")
+        ana._mount_admin()
+        rd ana.db
+
+    dir register(ana, table_name):
+        ila ana.db == walo:
+            armi "Khassk t-dir setup() qbel register()!"
+        mdl = Model(ana.db, table_name)
+        ana.models[table_name] = mdl
+        ila machi kayn(ana.model_names, table_name):
+            zid(ana.model_names, table_name)
+        rd mdl
+
+    dir get(ana, pattern, fn):
+        zid(ana.routes, {"method": "GET", "pattern": pattern, "fn": fn})
+
+    dir post(ana, pattern, fn):
+        zid(ana.routes, {"method": "POST", "pattern": pattern, "fn": fn})
+
+    dir html(ana, body, status):
+        rd {"status": status, "type": "text/html; charset=utf-8\r\nX-Frame-Options: DENY\r\nX-Content-Type-Options: nosniff\r\nX-XSS-Protection: 1; mode=block", "body": body}
+
+    dir json(ana, data, status):
+        rd {"status": status, "type": "application/json; charset=utf-8\r\nX-Content-Type-Options: nosniff", "body": json_l_nas(data)}
+
+    dir redirect(ana, url, cookie_val):
+        ila cookie_val != "":
+            rd {"status": 302, "redirect": url, "cookie": cookie_val, "type": "text/plain", "body": ""}
+        rd {"status": 302, "redirect": url, "type": "text/plain", "body": ""}
+
+    dir page(ana, url_path, html_file):
+        dir _render_page(req):
+            raw = qra_milaf(html_file)
+            ctx = {"app_name": ana.name, "csrf": ana.csrf_secret, "year": tarikh("%Y")}
+            u = ana.auth.jib_user(req)
+            ila u != walo:
+                ctx["user"] = naddef_html(u["smiya"])
+            wla:
+                ctx["user"] = "Guest"
+            rd ana.html(qalab(raw, ctx), 200)
+        ana.get(url_path, _render_page)
+
+    dir auto_pages(ana, folder_path):
+        ila machi kayn_milaf(folder_path):
+            rd 0
+        files = list_milafat(folder_path)
+        count = 0
+        kol fname f files:
+            ila kayn(fname, ".html"):
+                route_name = "/" + baddel_nas(fname, ".html", "")
+                ila fname == "index.html":
+                    route_name = "/"
+                ana.page(route_name, folder_path + "/" + fname)
+                count += 1
+        rd count
+
+    dir crud(ana, table_name):
+        mdl = ana.register(table_name)
+        base = "/api/" + table_name
+
+        dir _list(req):
+            rd ana.json({"ok": sah, "data": mdl.kolchi()}, 200)
+
+        dir _one(req):
+            tid = raqm(req["params"]["id"])
+            res = mdl.qalab({"id": tid})
+            ila tol(res) == 0:
+                rd ana.json({"ok": ghalat, "error": "Ma lqinach"}, 404)
+            rd ana.json({"ok": sah, "data": res[0]}, 200)
+
+        dir _create(req):
+            data = {}
+            ila kayn(req, "body") w tol(req["body"]) > 0:
+                jareb:
+                    data = nas_l_json(req["body"])
+                khata err:
+                    ila kayn(req, "form"):
+                        data = req["form"]
+            awla kayn(req, "query"):
+                data = req["query"]
+            created = mdl.zid(data)
+            rd ana.json({"ok": sah, "created": created}, 201)
+
+        dir _delete(req):
+            tid = raqm(req["params"]["id"])
+            rd ana.json({"ok": mdl.msah(tid)}, 200)
+
+        ana.get(base, _list)
+        ana.get(base + "/:id", _one)
+        ana.post(base, _create)
+        zid(ana.routes, {"method": "DELETE", "pattern": base + "/:id", "fn": _delete})
+        rd mdl
+
+    dir _is_admin(ana, req):
+        cookies = req["cookies"]
+        ila kayn(cookies, "atlas_admin"):
+            ila cookies["atlas_admin"] == ana.csrf_secret:
+                rd sah
+        rd ghalat
+
+    dir _admin_layout(ana, title, body_html):
+        nav = ""
+        kol m f ana.model_names:
+            nav += "<a href='/admin/table/" + m + "' style='display:block;padding:10px 14px;color:#cbd5e1;text-decoration:none;border-radius:8px;margin-bottom:4px;background:#1e293b;'>" + naddef_html(m) + "</a>"
+        rd "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>" + title + " - AtlasPro Admin</title><style>body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;display:flex;min-height:100vh;}aside{width:240px;background:#020617;padding:24px;border-right:1px solid #1e293b;}main{flex:1;padding:32px;}table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:10px;overflow:hidden;}th,td{padding:12px 14px;border-bottom:1px solid #334155;text-align:left;}th{background:#0f172a;color:#38bdf8;}.btn{display:inline-block;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:bold;border:none;cursor:pointer;}.btn-primary{background:#0284c7;color:#fff;}.btn-danger{background:#dc2626;color:#fff;font-size:12px;}.card{background:#1e293b;padding:20px;border-radius:12px;border:1px solid #334155;margin-bottom:20px;}input{padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;margin-right:8px;}</style></head><body><aside><h2 style='color:#38bdf8;margin-top:0;'>AtlasPro</h2><a href='/admin' style='display:block;padding:10px 14px;color:#38bdf8;text-decoration:none;font-weight:bold;margin-bottom:12px;'>Dashboard</a><div style='font-size:12px;color:#64748b;margin:10px 0;'>TABLES</div>" + nav + "<div style='margin-top:24px;'><a href='/admin/logs' style='color:#fbbf24;text-decoration:none;display:block;margin-bottom:10px;'>Security Logs</a><a href='/admin/logout' style='color:#f87171;text-decoration:none;'>Logout</a></div></aside><main>" + body_html + "</main></body></html>"
+
+    dir _mount_admin(ana):
+        dir admin_login_get(req):
+            h = "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Admin Login</title><style>body{background:#0f172a;color:#f8fafc;font-family:system-ui;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;}.box{background:#1e293b;padding:36px;border-radius:16px;width:340px;border:1px solid #334155;}input{width:100%;box-sizing:border-box;padding:12px;margin:12px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;}button{width:100%;padding:12px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;}</style></head><body><div class='box'><h2 style='color:#38bdf8;margin-top:0;'>AtlasPro Admin</h2><form method='POST' action='/admin/login'><input type='password' name='password' placeholder='Admin Password' required><button type='submit'>Dukhul</button></form></div></body></html>"
+            rd ana.html(h, 200)
+
+        dir admin_login_post(req):
+            pw = ""
+            ila kayn(req, "form") w kayn(req["form"], "password"):
+                pw = req["form"]["password"]
+            awla kayn(req, "query") w kayn(req["query"], "password"):
+                pw = req["query"]["password"]
+            ila pw == ana.admin_pass:
+                ana.log.info("Admin login successful")
+                rd ana.redirect("/admin", "atlas_admin=" + ana.csrf_secret + "; Path=/; HttpOnly")
+            ana.log.warn("Failed admin login attempt")
+            rd ana.html("<h2 style='color:red;font-family:sans-serif;'>Password ghalat!</h2><a href='/admin/login'>Rja3</a>", 401)
+
+        dir admin_home(req):
+            ila machi ana._is_admin(req):
+                rd ana.redirect("/admin/login", "")
+            cards = "<div style='display:grid;grid-template-columns:repeat(3,1fr);gap:16px;'>"
+            kol m f ana.model_names:
+                cnt = tol(ana.models[m].kolchi())
+                cards += "<div class='card'><div style='color:#94a3b8;font-size:13px;'>" + naddef_html(m) + "</div><div style='font-size:28px;font-weight:bold;color:#38bdf8;margin:6px 0;'>" + nas(cnt) + "</div><a class='btn btn-primary' href='/admin/table/" + m + "'>Idara &rarr;</a></div>"
+            cards += "</div>"
+            rd ana.html(ana._admin_layout("Dashboard", "<h1>Marhba f AtlasPro Admin</h1>" + cards), 200)
+
+        dir admin_table(req):
+            ila machi ana._is_admin(req):
+                rd ana.redirect("/admin/login", "")
+            tname = req["params"]["name"]
+            ila machi kayn(ana.models, tname):
+                rd ana.html(ana._admin_layout("Not Found", "<h2>Table ma kaynch</h2>"), 404)
+            rows = ana.models[tname].kolchi()
+            t_html = "<h1>Table: " + naddef_html(tname) + "</h1>"
+            t_html += "<div class='card'><form method='POST' action='/admin/add/" + tname + "'><input name='title' placeholder='title / smiya' required><input name='value' placeholder='value / info'><button class='btn btn-primary' type='submit'>+ Zid Record</button></form></div>"
+            t_html += "<table><thead><tr><th>ID</th><th>Data (JSON)</th><th>Action</th></tr></thead><tbody>"
+            kol r f rows:
+                rid = nas(r["id"])
+                t_html += "<tr><td>" + rid + "</td><td><code>" + naddef_html(json_l_nas(r)) + "</code></td><td><a class='btn btn-danger' href='/admin/delete/" + tname + "/" + rid + "'>Msah</a></td></tr>"
+            t_html += "</tbody></table>"
+            rd ana.html(ana._admin_layout(tname, t_html), 200)
+
+        dir admin_add(req):
+            ila machi ana._is_admin(req):
+                rd ana.redirect("/admin/login", "")
+            tname = req["params"]["name"]
+            ila kayn(ana.models, tname):
+                data = {}
+                ila kayn(req, "form"):
+                    kol k f req["form"]:
+                        data[k] = req["form"][k]
+                ana.models[tname].zid(data)
+                ana.log.info("Admin added record to " + tname)
+            rd ana.redirect("/admin/table/" + tname, "")
+
+        dir admin_delete(req):
+            ila machi ana._is_admin(req):
+                rd ana.redirect("/admin/login", "")
+            tname = req["params"]["name"]
+            rid = raqm(req["params"]["id"])
+            ila kayn(ana.models, tname):
+                ana.models[tname].msah(rid)
+                ana.log.warn("Admin deleted id=" + nas(rid) + " from " + tname)
+            rd ana.redirect("/admin/table/" + tname, "")
+
+        dir admin_logs(req):
+            ila machi ana._is_admin(req):
+                rd ana.redirect("/admin/login", "")
+            logs = ""
+            ila kayn_milaf("atlas_security.log"):
+                logs = naddef_html(qra_milaf("atlas_security.log"))
+            rd ana.html(ana._admin_layout("Security Logs", "<h1>Security Audit Logs</h1><pre style='background:#020617;padding:16px;border-radius:10px;color:#34d399;overflow:auto;'>" + logs + "</pre>"), 200)
+
+        dir admin_logout(req):
+            rd ana.redirect("/admin/login", "atlas_admin=deleted; Path=/")
+
+        ana.get("/admin/login", admin_login_get)
+        ana.post("/admin/login", admin_login_post)
+        ana.get("/admin", admin_home)
+        ana.get("/admin/table/:name", admin_table)
+        ana.post("/admin/add/:name", admin_add)
+        ana.get("/admin/delete/:name/:id", admin_delete)
+        ana.get("/admin/logs", admin_logs)
+        ana.get("/admin/logout", admin_logout)
+
+    dir _match_route(ana, pattern, path):
+        ila pattern == path:
+            rd {"matched": sah, "params": {}}
+        p_parts = qsam(pattern, "/")
+        u_parts = qsam(path, "/")
+        ila tol(p_parts) != tol(u_parts):
+            rd {"matched": ghalat, "params": {}}
+        params = {}
+        kol i f hata(tol(p_parts)):
+            pp = p_parts[i]
+            up = u_parts[i]
+            ila tol(pp) > 0 w pp[0] == ":":
+                key = ""
+                k = 1
+                madam k < tol(pp):
+                    key += pp[k]
+                    k += 1
+                params[key] = up
+            awla pp != up:
+                rd {"matched": ghalat, "params": {}}
+        rd {"matched": sah, "params": params}
+
+    dir handle(ana, req):
+        now = waqt()
+        ila (now - ana.window_start) > 60:
+            ana.window_start = now
+            ana.req_count = 0
+        ana.req_count += 1
+        ila ana.req_count > ana.max_req_per_min:
+            ana.log.warn("Rate limit triggered!")
+            rd ana.html("<h1>429 - Too Many Requests</h1>", 429)
+
+        req["params"] = {}
+        path = req["path"]
+        method = "GET"
+        ila kayn(req, "method"):
+            method = req["method"]
+
+        ila kayn(path, ana.static_prefix):
+            rel = baddel_nas(path, ana.static_prefix, "")
+            ila machi kayn(rel, ".."):
+                fpath = ana.static_dir + rel
+                ila kayn_milaf(fpath):
+                    rd {"status": 200, "type": "text/css; charset=utf-8", "body": qra_milaf(fpath)}
+
+        kol r f ana.routes:
+            ila r["method"] == method:
+                m = ana._match_route(r["pattern"], path)
+                ila m["matched"]:
+                    req["params"] = m["params"]
+                    jareb:
+                        fn = r["fn"]
+                        rd fn(req)
+                    khata err:
+                        ana.log.error("500 on " + path + ": " + nas(err))
+                        rd ana.html("<h1>500 - Server Error</h1><p>" + naddef_html(nas(err)) + "</p>", 500)
+
+        rd ana.html("<h1>404 - Page Not Found</h1>", 404)
+
+    dir start(ana, port):
+        cli.onwan("ATLASPRO SECURE SERVER - " + ana.name)
+        ktb(cli.khdar("  Site:  http://127.0.0.1:" + nas(port)))
+        ktb(cli.zraq("  Admin: http://127.0.0.1:" + nas(port) + "/admin  (pass: " + ana.admin_pass + ")"))
+        dir _dispatch(req):
+            rd ana.handle(req)
+        http_server(port, _dispatch)
+# libs/bot.lai ‚Äî Maktabat Botat Telegram & Discord
+
+klas TelegramBot:
+    dir init(ana, token):
+        ana.base = "https://api.telegram.org/bot" + token
+
+    dir send_msg(ana, chat_id, text):
+        payload = json_l_nas({"chat_id": chat_id, "text": text})
+        rd http_post(ana.base + "/sendMessage", payload, "application/json")
+
+    dir get_updates(ana):
+        rd http_get(ana.base + "/getUpdates")
+
+klas DiscordWebhook:
+    dir init(ana, webhook_url):
+        ana.url = webhook_url
+
+    dir send(ana, content):
+        payload = json_l_nas({"content": content})
+        rd http_post(ana.url, payload, "application/json")
+# libs/cli.lai ‚Äî Maktabat l-Terminal (Colors, Tables, Progress Bars)
+
+dir khdar(s):
+    rd "\e[32m" + nas(s) + "\e[0m"
+
+dir hmar(s):
+    rd "\e[31m" + nas(s) + "\e[0m"
+
+dir zraq(s):
+    rd "\e[36m" + nas(s) + "\e[0m"
+
+dir sfar(s):
+    rd "\e[33m" + nas(s) + "\e[0m"
+
+dir ghalid(s):
+    rd "\e[1m" + nas(s) + "\e[0m"
+
+dir _pad_right(s, width):
+    txt = nas(s)
+    madam tol(txt) < width:
+        txt += " "
+    rd txt
+
+dir _repeat(ch, n):
+    out = ""
+    kol i f hata(n):
+        out += ch
+    rd out
+
+dir onwan(title):
+    t = "  " + nas(title) + "  "
+    line = _repeat("=", tol(t))
+    ktb(zraq(line))
+    ktb(ghalid(zraq(t)))
+    ktb(zraq(line))
+
+dir jadwel(headers, rows):
+    ncols = tol(headers)
+    widths = []
+    kol c f hata(ncols):
+        zid(widths, tol(nas(headers[c])))
+    kol r f rows:
+        kol c f hata(ncols):
+            ila c < tol(r):
+                l = tol(nas(r[c]))
+                ila l > widths[c]:
+                    widths[c] = l
+    sep = "+"
+    kol c f hata(ncols):
+        sep += _repeat("-", widths[c] + 2) + "+"
+    ktb(sep)
+    hline = "|"
+    kol c f hata(ncols):
+        hline += " " + ghalid(_pad_right(headers[c], widths[c])) + " |"
+    ktb(hline)
+    ktb(sep)
+    kol r f rows:
+        rline = "|"
+        kol c f hata(ncols):
+            val = ""
+            ila c < tol(r):
+                val = r[c]
+            rline += " " + _pad_right(val, widths[c]) + " |"
+        ktb(rline)
+    ktb(sep)
+
+dir bar_taqadom(current, total):
+    ila total <= 0:
+        rd ""
+    pct = (current * 100) / total
+    pct_int = pct - (pct % 1)
+    filled = (current * 20) / total
+    filled_int = filled - (filled % 1)
+    empty_int = 20 - filled_int
+    bar = "[" + _repeat("#", filled_int) + _repeat(".", empty_int) + "] " + nas(pct_int) + "%"
+    rd bar
+# libs/crypto_net.lai ‚Äî Maktabat Ch-Chabaka w T-Tachfir (Network, Hashing, Base64)
+
+dir base64_enc(text):
+    clean = baddel_nas(nas(text), "'", "'\\''")
+    res = amri("printf '%s' '" + clean + "' | base64 -w 0")
+    rd res["out"]
+
+dir base64_dec(b64):
+    clean = baddel_nas(nas(b64), "'", "'\\''")
+    res = amri("printf '%s' '" + clean + "' | base64 -d")
+    rd res["out"]
+
+dir sha256_milaf(path):
+    res = amri("sha256sum '" + baddel_nas(path, "'", "") + "' | awk '{print $1}'")
+    ila res["code"] == 0:
+        rd baddel_nas(res["out"], "\n", "")
+    rd ""
+
+dir md5_milaf(path):
+    res = amri("md5sum '" + baddel_nas(path, "'", "") + "' | awk '{print $1}'")
+    ila res["code"] == 0:
+        rd baddel_nas(res["out"], "\n", "")
+    rd ""
+
+dir ping_host(host):
+    clean = baddel_nas(host, "'", "")
+    res = amri("ping -c 1 -W 1 '" + clean + "' >/dev/null 2>&1")
+    rd res["code"] == 0
+
+dir scan_port(host, port):
+    clean = baddel_nas(host, "'", "")
+    res = amri("nc -z -w 1 '" + clean + "' " + nas(port) + " >/dev/null 2>&1")
+    rd res["code"] == 0
+
+dir local_ip():
+    res = amri("hostname -I | awk '{print $1}'")
+    rd baddel_nas(res["out"], "\n", "")
+# libs/csv.lai ‚Äî Maktabat Qira2a w Kitabat Milafat CSV
+
+dir qra_csv(path):
+    raw = qra_milaf(path)
+    lines = qsam(raw, "\n")
+    ila tol(lines) == 0:
+        rd []
+    headers = qsam(baddel_nas(lines[0], "\r", ""), ",")
+    rows = []
+    i = 1
+    madam i < tol(lines):
+        line = baddel_nas(lines[i], "\r", "")
+        ila tol(line) > 0:
+            cols = qsam(line, ",")
+            obj = {}
+            kol c f hata(tol(headers)):
+                val = ""
+                ila c < tol(cols):
+                    val = cols[c]
+                obj[headers[c]] = val
+            zid(rows, obj)
+        i += 1
+    rd rows
+
+dir ktb_csv(path, headers, rows):
+    out = lasaq(headers, ",") + "\n"
+    kol r f rows:
+        vals = []
+        kol h f headers:
+            ila kayn(r, h):
+                zid(vals, nas(r[h]))
+            wla:
+                zid(vals, "")
+        out += lasaq(vals, ",") + "\n"
+    ktb_milaf(path, out)
+    rd sah
+# darija_utils.lai
+dalla marhba(smya):
+    rja3 "Marhba b " + smya + " mn Lailang Hub!"
+LAIC8  Õ»‹‘©+8Ó¢,ŸX-n†n< zu+óÕ¨/m3€G y⁄ÌJgr9•√¸>ON|{jB"VßÆ3”,Ω‡≠•ñ6åh≠cã˚{Wè7J™fK‘ïNZ=…1ı\w#À°yØsƒ3+XFU©‡ºtóŸñÌR:®V1˙Ã%¯J⁄$Ù7/·Ó£¿vËéj4H¸Û°E	ºë` `4dŸjDΩ
+ãD!•¬RBçeﬁâ /e<„!≥DBü˘W‡ãá˙·å`≈
+·X§~GÔÄ<x:âœ˛X`Ô;—O©ÁÊ‹≈äÆØˇ\≈{¶&Y/* À,A p£_¬ë±1˛Ô!fΩœ˚îôí1
+√ÿ∆´$JØ{=Ú^∆xyDAh∫–ÿ^HU•ÑuhUü<Ö:.—Óíhô“∂B€˝„âÃ∫ÔÄ˛Â§ègr=pÆdãJXùÓ’ÎÍ∂kÕönª<Æ}YIéﬁRƒ’aPé”2 2˘µE®∫wÃy‰™Ã»@¥#ûÃB/
+ùHÅ/!iDä‹8CãO8JlSÔ ?ıﬁîÅ0@˜‡.√ëçﬂ◊´ñu‹-»zPß1+p=≈”|©^ùû)˛ª Xm†fXpD‡ñ¸â‘Ä_≠(Å†4e¬23˛IbvRáç‡7Ùlúô∫ÿ®L`åØödêµ¢eGJî†Û´©)G?ã&0'Ñëzøw	Ò§gÆÈ¯~À}&HtÖé#_Æ°Á'ﬁÍ¸”=4Wÿ∂ûKåNw<Ï†«w…œtf‰zæ≠¢ÜE/û•∫øÍØIGmê[+Åâ ,+b`]dwJbk◊?˙ˇ_˜;Ñáomêöõy r4'È∞+üQ\ß®mZy∫èV,]ÜŸÛã∆∆_hÂÊà·ãA,\Öb«ê<rU1Ba#E—‚˜ÅÚ˚¶Ÿ˜∫“Æ)e),'#!È·~ÂˆUZMíπÄjÇü Û_—ç∂q¢~ÛgLŸYÉ5ä$+Á©
+&—øµCê5#o8RÒåB2S≥&êQqµRˆ4ü5w€¨"•~T…ëâã¨È*Â<ëÛ$å›ü3ú\∫g˘</lπ8•§Îej Çàë8ù±oJ≈/†B2^]#pùoj»∞ô9FË€X.#v
+‹2Á¥Ë–™#Ü¥t‹A∫ã∫Ω#ò¶ƒà:‚ ,≈¥è≠ôj˘E/	É%’Ø√ÙÊaz‚√iÛˆÄfŒ”ÿ_'ºeû^ù¸_`TößP:˙a∞}B|ø>k†Ï≥§ÌKÄjø;e" 5”æ%{¯úäΩn¬∞FÖ{˛}B:@óÆY]è`üíÄ°0oèûCù¢k g}Y(T∑))4M´ ò4Ä¿Ñ€Íq˘ÎâªR¡9]◊`∞BR˜3Aj¶pôtW•=v,ó´∆Ç˝t>óü`ÍôëX”ﬂ∫å^“C¨Ãê"{# ============================================================
+#  LAIGAME 1.0 ‚Äî Pygame-style 2D Game Engine for Lailang 8.0
+# ============================================================
+
+RED     = [239, 68, 68]
+GREEN   = [16, 185, 129]
+BLUE    = [59, 130, 246]
+YELLOW  = [250, 204, 21]
+CYAN    = [34, 211, 238]
+WHITE   = [248, 250, 252]
+BLACK   = [0, 0, 0]
+DARK_BG = [15, 23, 42]
+
+klas Rect:
+    dalla init(ana, x, y, width, height):
+        ana.x = x
+        ana.y = y
+        ana.width = width
+        ana.height = height
+
+    dalla collides(ana, other):
+        ila ana.x < other.x + other.width wa ana.x + ana.width > other.x wa ana.y < other.y + other.height wa ana.y + ana.height > other.y:
+            rja3 sah
+        rja3 ghalat
+
+klas Sprite:
+    dalla init(ana, x, y, width, height, color):
+        ana.x = x
+        ana.y = y
+        ana.width = width
+        ana.height = height
+        ana.vx = 0
+        ana.vy = 0
+        ana.color = color
+
+    dalla move(ana):
+        ana.x = ana.x + ana.vx
+        ana.y = ana.y + ana.vy
+
+    dalla rect(ana):
+        rja3 Rect(ana.x, ana.y, ana.width, ana.height)
+
+    dalla collides(ana, other):
+        r1 = ana.rect()
+        r2 = other.rect()
+        rja3 r1.collides(r2)
+
+    dalla draw(ana, g):
+        g.rect(ana.x, ana.y, ana.width, ana.height, ana.color)
+
+klas Game:
+    dalla init(ana, title, width, height, fps):
+        ana.title = title
+        ana.width = width
+        ana.height = height
+        ana.fps = fps
+        ana.frame_dt = 1.0 / fps
+        ana.canvas = rasem_jadid(width, height)
+        ana.running = sah
+        game_init()
+
+    dalla clear(ana, color):
+        rasem_khalfiya(ana.canvas, color[0], color[1], color[2])
+
+    dalla rect(ana, x, y, width, height, color):
+        rasem_moraba3(ana.canvas, x, y, width, height, color[0], color[1], color[2])
+
+    dalla circle(ana, cx, cy, rad, color):
+        rasem_dayra(ana.canvas, cx, cy, rad, color[0], color[1], color[2])
+
+    dalla line(ana, x1, y1, x2, y2, color):
+        rasem_khat(ana.canvas, x1, y1, x2, y2, color[0], color[1], color[2])
+
+    dalla key(ana):
+        k = game_key()
+        ila k == "ESC" aw k == "q":
+            ana.running = ghalat
+        rja3 k
+
+    dalla flip(ana, hud):
+        game_render_ansi(ana.canvas, ana.title + " | " + hud)
+        n3as(ana.frame_dt)
+
+    dalla screenshot(ana, path):
+        rasem_hfed_png(ana.canvas, path)
+
+    dalla quit(ana):
+        ana.running = ghalat
+        game_quit()
+# libs/lista_tools.lai ‚Äî Maktabat l-Qawa2im (Functional List & Data Tools)
+
+dir qleb(lst):
+    out = []
+    i = tol(lst) - 1
+    madam i >= 0:
+        zid(out, lst[i])
+        i -= 1
+    rd out
+
+dir ratab(lst):
+    # Insertion sort ascending
+    res = []
+    kol x f lst:
+        zid(res, x)
+    n = tol(res)
+    i = 1
+    madam i < n:
+        key = res[i]
+        j = i - 1
+        madam j >= 0:
+            ila res[j] > key:
+                res[j + 1] = res[j]
+                j -= 1
+            wla:
+                hbas
+        res[j + 1] = key
+        i += 1
+    rd res
+
+dir safia(lst, fn):
+    out = []
+    kol x f lst:
+        ila fn(x):
+            zid(out, x)
+    rd out
+
+dir tabeq(lst, fn):
+    out = []
+    kol x f lst:
+        zid(out, fn(x))
+    rd out
+
+dir bla_tikrar(lst):
+    out = []
+    kol x f lst:
+        ila machi kayn(out, x):
+            zid(out, x)
+    rd out
+
+dir qta3(lst, start, end):
+    n = tol(lst)
+    ila start < 0:
+        start = 0
+    ila end > n:
+        end = n
+    out = []
+    i = start
+    madam i < end:
+        zid(out, lst[i])
+        i += 1
+    rd out
+# libs/logger.lai ‚Äî Maktabat Tasjil l-Ahdat (Console + File Logger)
+jib cli
+
+klas Logger:
+    dir init(ana, file_path):
+        ana.file_path = file_path
+
+    dir _write(ana, level, msg):
+        line = "[" + tarikh() + "] [" + level + "] " + nas(msg)
+        old = ""
+        ila kayn_milaf(ana.file_path):
+            old = qra_milaf(ana.file_path)
+        ktb_milaf(ana.file_path, old + line + "\n")
+        rd line
+
+    dir info(ana, msg):
+        l = ana._write("INFO", msg)
+        ktb(cli.zraq(l))
+
+    dir warn(ana, msg):
+        l = ana._write("WARN", msg)
+        ktb(cli.sfar(l))
+
+    dir error(ana, msg):
+        l = ana._write("ERROR", msg)
+        ktb(cli.hmar(l))
+# libs/nass.lai ‚Äî Maktabat l-Nosus w Tahaqoq (Strings & Validation)
+
+dir bdayt_b(s, prefix):
+    ila tol(prefix) > tol(s):
+        rd ghalat
+    kol i f hata(tol(prefix)):
+        ila s[i] != prefix[i]:
+            rd ghalat
+    rd sah
+
+dir kmal_b(s, suffix):
+    ls = tol(s)
+    lp = tol(suffix)
+    ila lp > ls:
+        rd ghalat
+    start = ls - lp
+    kol i f hata(lp):
+        ila s[start + i] != suffix[i]:
+            rd ghalat
+    rd sah
+
+dir naddef(s):
+    n = tol(s)
+    ila n == 0:
+        rd ""
+    start = 0
+    madam start < n:
+        c = s[start]
+        ila c == " " aw c == "\t" aw c == "\n":
+            start += 1
+        wla:
+            hbas
+    end = n - 1
+    madam end >= start:
+        c = s[end]
+        ila c == " " aw c == "\t" aw c == "\n":
+            end -= 1
+        wla:
+            hbas
+    out = ""
+    i = start
+    madam i <= end:
+        out += s[i]
+        i += 1
+    rd out
+
+dir tkarrar(s, n):
+    out = ""
+    kol i f hata(n):
+        out += s
+    rd out
+
+dir email_sahih(s):
+    s = naddef(s)
+    ila kayn(s, " ") aw machi kayn(s, "@"):
+        rd ghalat
+    parts = qsam(s, "@")
+    ila tol(parts) != 2:
+        rd ghalat
+    ila tol(parts[0]) == 0 aw tol(parts[1]) < 3:
+        rd ghalat
+    ila machi kayn(parts[1], "."):
+        rd ghalat
+    rd sah
+
+dir slug(s):
+    low = sghir_harf(naddef(s))
+    parts = qsam(low, " ")
+    clean = []
+    kol p f parts:
+        ila tol(p) > 0:
+            zid(clean, p)
+    rd lasaq(clean, "-")
+# libs/orm.lai ‚Äî Django-style ORM foq Sqlaing!
+klas Model:
+    dir init(ana, db, table_name):
+        ana.db = db
+        ana.table = table_name
+        sqlaing_table(db, table_name)
+
+    dir zid(ana, data):
+        rd sqlaing_zid(ana.db, ana.table, data)
+
+    dir kolchi(ana):
+        rd sqlaing_jib(ana.db, ana.table)
+
+    dir qalab(ana, filter):
+        rd sqlaing_jib(ana.db, ana.table, filter)
+
+    dir baddel(ana, id, data):
+        rd sqlaing_baddel(ana.db, ana.table, id, data)
+
+    dir msah(ana, id):
+        rd sqlaing_msah(ana.db, ana.table, id)
+# libs/session.lai ‚Äî Idarat l-Hisabat w Sessions (Auth + Cookies + Sqlaing)
+mn orm jib Model
+mn amniyat jib hash_kalima, tahaqaq_hash, token_jadid
+
+klas SessionManager:
+    dir init(ana, db):
+        ana.users = Model(db, "users")
+        ana.sessions = Model(db, "sessions")
+        ana._counter = 1
+
+    dir sajel_user(ana, email, smiya, mot_de_passe):
+        existing = ana.users.qalab({"email": email})
+        ila tol(existing) > 0:
+            rd {"ok": ghalat, "msg": "Had l-email deja msajjel!"}
+        hashed = hash_kalima(mot_de_passe)
+        u = ana.users.zid({"email": email, "smiya": smiya, "pass": hashed, "role": "Member"})
+        rd {"ok": sah, "user": u}
+
+    dir dukhul(ana, email, mot_de_passe):
+        res = ana.users.qalab({"email": email})
+        ila tol(res) == 0:
+            rd walo
+        user = res[0]
+        ila machi tahaqaq_hash(mot_de_passe, user["pass"]):
+            rd walo
+        ana._counter += 1
+        tok = token_jadid(email + nas(ana._counter), 24)
+        ana.sessions.zid({"token": tok, "user_id": nas(user["id"]), "email": email})
+        rd tok
+
+    dir jib_user(ana, req):
+        cookies = req["cookies"]
+        ila machi kayn(cookies, "session"):
+            rd walo
+        tok = cookies["session"]
+        sess = ana.sessions.qalab({"token": tok})
+        ila tol(sess) == 0:
+            rd walo
+        email = sess[0]["email"]
+        users = ana.users.qalab({"email": email})
+        ila tol(users) == 0:
+            rd walo
+        rd users[0]
+
+    dir khroj(ana, req):
+        cookies = req["cookies"]
+        ila kayn(cookies, "session"):
+            tok = cookies["session"]
+            sess = ana.sessions.qalab({"token": tok})
+            kol s f sess:
+                ana.sessions.msah(s["id"])
+        rd sah
+# libs/valid.lai ‚Äî Maktabat Tahaqoq mn l-Bayanat (Schema Validator)
+mn nass jib email_sahih
+
+klas Validator:
+    dir init(ana):
+        ana.errors = []
+
+    dir check(ana, data, rules):
+        ana.errors = []
+        kol field f rules:
+            rule_list = qsam(rules[field], "|")
+            has_val = kayn(data, field)
+            val = ""
+            ila has_val:
+                val = nas(data[field])
+            kol r f rule_list:
+                ila r == "required":
+                    ila machi has_val aw tol(val) == 0:
+                        zid(ana.errors, field + " darori t3amro!")
+                awla r == "email":
+                    ila has_val w tol(val) > 0 w machi email_sahih(val):
+                        zid(ana.errors, field + " machi email sahih!")
+                awla kayn(r, "min:"):
+                    parts = qsam(r, ":")
+                    m = raqm(parts[1])
+                    ila tol(val) < m:
+                        zid(ana.errors, field + " khaso ykon fih 3la l-aqal " + nas(m) + " horof!")
+        rd {"ok": tol(ana.errors) == 0, "errors": ana.errors}
+# libs/web.lai ‚Äî Itar 3amal Web (Framework) b Lailang!
+klas WebApp:
+    dir init(ana):
+        ana.routes = {}
+
+    dir route(ana, path, fn):
+        ana.routes[path] = fn
+
+    dir json_res(ana, data):
+        rd {"status": 200, "type": "application/json", "body": json_l_nas(data)}
+
+    dir html_res(ana, html):
+        rd {"status": 200, "type": "text/html; charset=utf-8", "body": html}
+
+    dir handle(ana, req):
+        path = req["path"]
+        jareb:
+            fn = ana.routes[path]
+            rd fn(req)
+        khata err:
+            rd {"status": 404, "type": "text/plain", "body": "404 - Masar ma kaynch: " + path}
+
+    dir chaghgal(ana, port):
+        dir _dispatch(req):
+            rd ana.handle(req)
+        http_server(port, _dispatch)
