@@ -950,7 +950,7 @@ tba3("Users:", rows)`,
   <script>
     window.lailangWasmReady = false;
     window.Module = {
-      locateFile: function(path) { return 'wasm/' + path; },
+      locateFile: function(path) { return 'wasm/' + path + '?v=2'; },
       onRuntimeInitialized: function() {
         window.lailangWasmReady = true;
         var st = document.getElementById('sim-status');
@@ -962,6 +962,6 @@ tba3("Users:", rows)`,
       }
     };
   </script>
-  <script async src="wasm/lailang.js"></script>
+  <script async src="wasm/lailang.js?v=2"></script>
 </body>
 </html>
