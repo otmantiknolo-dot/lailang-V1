@@ -123,7 +123,7 @@ std::string Interpreter::read_input() const {
 }
 
 void Interpreter::register_builtins() {
-    globals_->set("tba3", std::make_shared<NativeFunc>(NativeFunc{"tba3", -1, [](Interpreter&, const std::vector<Value>& args, int) -> Value { for (size_t i = 0; i < args.size(); ++i) { if (i > 0) std::cout << " "; std::cout << args[i].to_string(); } std::cout << "\n"; return Value(); }}));
+    globals_->set("tba3", std::make_shared<NativeFunc>(NativeFunc{"tba3", -1, [this](Interpreter&, const std::vector<Value>& args, int) -> Value { std::string out; for (size_t i = 0; i < args.size(); ++i) { if (i > 0) out += " "; out += args[i].to_string(); } out += "\n"; emit_output(out); return Value(); }}));
     globals_->set("ktb", std::make_shared<NativeFunc>(NativeFunc{
         "ktb", -1,
         [this](Interpreter&, const std::vector<Value>& args, int) -> Value {
