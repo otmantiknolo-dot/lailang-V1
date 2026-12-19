@@ -13,6 +13,7 @@ set(LAILANG_CORE_SRCS
     src/stdlib_gfx_gpu.cpp
     src/stdlib_core_pro.cpp
     src/stdlib_ai.cpp
+    src/stdlib_arduino.cpp
     src/vm.cpp
     src/lailang_api.cpp
 )

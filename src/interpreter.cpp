@@ -5,6 +5,7 @@
 #include "stdlib_gfx_gpu.hpp"
 #include "stdlib_core_pro.hpp"
 #include "stdlib_ai.hpp"
+#include "stdlib_arduino.hpp"
 #include "vm.hpp"
 #include "lexer.hpp"
 #include "parser.hpp"
@@ -97,6 +98,7 @@ Interpreter::Interpreter() {
     register_gfx_gpu_stdlib(*globals_);
     register_core_pro_stdlib(*globals_);
     register_ai_stdlib(*globals_);
+    register_arduino_stdlib(*globals_);
 }
 
 Interpreter::~Interpreter() {
