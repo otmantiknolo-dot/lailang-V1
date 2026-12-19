@@ -770,7 +770,7 @@ tba3("Users:", rows)`,
       const code = document.getElementById('code-editor').value;
       const outEl = document.getElementById('terminal-output');
       const stEl = document.getElementById('sim-status');
-      if (window.Module && typeof window.Module.ccall === 'function') {
+      if (window.lailangWasmReady && window.Module && typeof window.Module.ccall === 'function') {
         try {
           const res = window.Module.ccall('lailang_wasm_run', 'string', ['string'], [code]);
           outEl.textContent = res || '(No output)';
@@ -947,6 +947,21 @@ tba3("Users:", rows)`,
     });
   </script>
   <script>var Module = { locateFile: function(path){ return "https://otmantiknolo-dot.github.io/lailang-V1/wasm/" + path; } };</script>
-  <script async src="https://otmantiknolo-dot.github.io/lailang-V1/wasm/lailang.js"></script>
+  <script>
+    window.lailangWasmReady = false;
+    window.Module = {
+      locateFile: function(path) { return 'wasm/' + path; },
+      onRuntimeInitialized: function() {
+        window.lailangWasmReady = true;
+        var st = document.getElementById('sim-status');
+        if (st) {
+          st.textContent = 'WASM Ready';
+          st.className = 'rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-300';
+        }
+        console.log('[Lailang WASM] Ready!');
+      }
+    };
+  </script>
+  <script async src="wasm/lailang.js"></script>
 </body>
 </html>
