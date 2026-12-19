@@ -138,6 +138,7 @@ void Interpreter::register_builtins() {
         }
     }));
 
+    globals_->set("tba3", globals_->get("ktb", 0));
     globals_->set("qra", std::make_shared<NativeFunc>(NativeFunc{
         "qra", -1,
         [this](Interpreter&, const std::vector<Value>& args, int line) -> Value {
