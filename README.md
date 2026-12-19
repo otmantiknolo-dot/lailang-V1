@@ -1,25 +1,124 @@
 # Lailang 8.0 (Apex Production Edition)
 
-Moroccan Darija programming language built in C++20 with Python-like syntax, native multi-threading, AI primitives, Sqlaing Pro embedded database, 2D real-time games (`laigame`), and the `laipm` package manager.
+**Lailang** هي لغة برمجة سريعة مبنية بلغة **C++20**، تهدف إلى تسهيل البرمجة بالدارجة المغربية بحروف لاتينية مع قوة وأداء قريب من C++، بدون الحاجة إلى إعدادات معقدة أو كارت شاشة (GPU).
 
-Website: https://otmantiknolo-dot.github.io/lailang-v1/
+- **الموقع الرسمي ومحرر الويب (WebAssembly):** https://otmantiknolo-dot.github.io/lailang-V1/
+- **مستودع الحزم والمكتبات (`lailang-hub`):** https://github.com/otmantiknolo-dot/lailang-hub
+- **تطبيق الأندرويد (`Laidroid`):** https://github.com/otmantiknolo-dot/Laidroid
 
-## Build & Install (Linux)
+---
 
-    git clone https://github.com/otmantiknolo-dot/lailang-v1.git
-    cd lailang-v1
-    make -j4
-    sudo make install
+## ماذا يمكنك أن تبني بـ Lailang؟
 
-## Quick Example
+1. **الذكاء الاصطناعي (`Lailang AI`):** بناء وتدريب شبكات عصبية مباشرة على الـ CPU بسرعة عالية باستخدام **Adam Optimizer** ودوال تفعيل حديثة (`tanh`, `relu`, `sigmoid`, `gelu`) مع حفظ واسترجاع النماذج (`.laimodel`).
+2. **قواعد البيانات (`SQLAING`):** قاعدة بيانات مدمجة وسريعة لتخزين البيانات والبحث فيها بدون تثبيت خادم خارجي.
+3. **الويب والتشفير والأمن:** إنشاء خوادم HTTP متعددة المسارات، التعامل مع الشبكات، وتشفير البيانات عبر `sha256` و `b64_encode`.
+4. **الألعاب (`laigame`):** محرك ألعاب 2D مدمج وسهل الاستخدام.
+5. **البرمجة الكائنية (`OOP`) والمشاريع الاحترافية:** دعم الكلاسات (`klas`)، الدوال (`dalla`)، التوازي (`tawazi`)، وبناء ملفات تنفيذية مستقلة (`build`) أو حزم مشفرة (`.laic`).
+6. **تعمل في كل مكان:** Linux (PC)، المتصفح (WebAssembly)، و Android (عبر تطبيق `Laidroid`).
 
-    jib laigame
-    tba3("Marhaba f Lailang 8.0!")
+---
 
-## Package Manager (`laipm`)
+## طريقة التثبيت (Linux / Kali / Ubuntu)
 
-    laipm init my_app --template cli
-    laipm install hisab
-    laipm install laigame
+> **ملاحظة:** أمر `git clone` يحمل الكود المصدري فقط، لذلك يجب تشغيل `./install.sh` لترجمة وتثبيت أمر `lailang` على جهازك.
 
-Official Module Hub: https://github.com/otmantiknolo-dot/lailang-hub
+```bash
+git clone https://github.com/otmantiknolo-dot/lailang-V1.git
+cd lailang-V1
+chmod +x install.sh
+./install.sh
+```
+
+للتأكد من نجاح التثبيت:
+
+```bash
+lailang --version
+```
+
+---
+
+## أوامر سطر الأوامر (CLI)
+
+| الأمر | الوظيفة |
+|---|---|
+| `lailang` | فتح الوضع التفاعلي (REPL) |
+| `lailang app.lai` | تشغيل ملف Lailang |
+| `lailang build app.lai -o my_app` | بناء ملف تنفيذي مستقل |
+| `lailang pack lib.lai -o lib.laic` | تشفير وحدة إلى صيغة `.laic` بدون الكود المصدري |
+| `lailang test tests.lai` | تشغيل الاختبارات (`test_*` و `ta2akkod()`) |
+| `lailang --version` | عرض نسخة Lailang |
+
+---
+
+## شرح سريع للغة مع أمثلة
+
+### 1. الأساسيات والدوال والكلاسات
+
+```python
+# التعليقات تبدأ برمز #
+klas Shakhs:
+    dalla init(self, smiya):
+        self.smiya = smiya
+
+    dalla sellem(self):
+        tba3("Salam", self.smiya, "!")
+
+p = Shakhs("Othmane")
+p.sellem()
+
+dalla jama3(a, b):
+    rja3 a + b
+
+natija = jama3(10, 25)
+ila natija > 20:
+    tba3("Kbir:", natija)
+awla:
+    tba3("Sghir:", natija)
+```
+
+### 2. قاعدة البيانات المدمجة `SQLAING`
+
+```python
+db = sqlaing_ftah("/tmp/demo.db")
+sqlaing_table(db, "talabat")
+
+sqlaing_zid(db, "talabat", {"area": 60, "rooms": 2, "price": 45})
+sqlaing_zid(db, "talabat", {"area": 120, "rooms": 4, "price": 110})
+
+kolchi = sqlaing_jib(db, "talabat", {})
+tba3("Adad d-records:", tol(kolchi))
+```
+
+### 3. الذكاء الاصطناعي `Lailang AI`
+
+```python
+model = ai_namodaj([2, 8, 1], "tanh")
+X = [[0, 0], [0, 1], [1, 0], [1, 1]]
+Y = [[0], [1], [1], [0]]
+
+stats = ai_darreb(model, X, Y, 600, 0.03)
+tba3("Loss:", stats["loss"], "Waqt:", stats["time"], "s")
+tba3("Pred [1, 0]:", ai_tawaqqa3(model, [1, 0]))
+
+ai_hfed(model, "/tmp/xor.laimodel")
+m2 = ai_jib("/tmp/xor.laimodel")
+tba3("Diqqa (MSE):", ai_diqqa(m2, X, Y))
+```
+
+### 4. التشفير (`SHA-256`)
+
+```python
+sig = sha256("Lailang8-Secure-" + nas(12345))
+tba3("SHA-256:", sig)
+```
+
+---
+
+## إضافة VS Code
+
+لتفعيل التلوين البرمجي والإزاحة التلقائية لملفات `.lai`، يوجد مجلد `vscode-lailang/` داخل المستودع.
+
+## الترخيص
+
+مفتوح المصدر تحت رخصة **MIT**.
