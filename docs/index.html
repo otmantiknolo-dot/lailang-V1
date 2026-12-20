@@ -7,200 +7,141 @@
   <style>
     :root {
       --bg: #04050a;
-      --panel: rgba(8, 12, 22, 0.86);
-      --line: rgba(0, 229, 255, 0.24);
+      --panel: rgba(8, 12, 22, 0.90);
+      --line: rgba(0, 229, 255, 0.25);
       --neon: #00ffa3;
       --cyan: #00e5ff;
       --pink: #ff2e93;
+      --amber: #ffd166;
       --text: #eef6ff;
       --muted: #8aa0bc;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      background: var(--bg);
-      color: var(--text);
+      background: var(--bg); color: var(--text);
       font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
-      overflow-x: hidden;
-      min-height: 100vh;
-      line-height: 1.55;
+      overflow-x: hidden; min-height: 100vh; line-height: 1.55;
     }
-    /* Animated 3D Cyberpunk Grid Floor */
     .cyber-bg {
       position: fixed; inset: 0; z-index: -2; overflow: hidden;
       background:
-        radial-gradient(circle at 20% 10%, rgba(0,255,163,.16), transparent 36%),
-        radial-gradient(circle at 80% 18%, rgba(0,229,255,.15), transparent 38%),
-        radial-gradient(circle at 55% 88%, rgba(255,46,147,.16), transparent 44%),
+        radial-gradient(circle at 18% 10%, rgba(0,255,163,.16), transparent 36%),
+        radial-gradient(circle at 82% 16%, rgba(0,229,255,.15), transparent 38%),
+        radial-gradient(circle at 55% 90%, rgba(255,46,147,.16), transparent 44%),
         #04050a;
     }
     .grid-plane {
       position: absolute; left: -50%; right: -50%; bottom: -18%; height: 68%;
       background-image:
-        linear-gradient(to right, rgba(0,229,255,.22) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(0,229,255,.22) 1px, transparent 1px);
+        linear-gradient(to right, rgba(0,229,255,.20) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0,229,255,.20) 1px, transparent 1px);
       background-size: 56px 56px;
       transform: perspective(520px) rotateX(68deg);
       transform-origin: center top;
       animation: gridMove 8s linear infinite;
       mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 100%);
     }
-    @keyframes gridMove {
-      from { background-position: 0 0; }
-      to { background-position: 0 56px; }
-    }
+    @keyframes gridMove { from { background-position: 0 0; } to { background-position: 0 56px; } }
     .scanlines {
       position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(255,255,255,0) 0px,
-        rgba(255,255,255,0) 2px,
-        rgba(0,0,0,.22) 3px,
-        rgba(0,0,0,.22) 4px
-      );
-      opacity: .55;
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,.22) 3px, rgba(0,0,0,.22) 4px);
+      opacity: .5;
     }
     a { color: inherit; text-decoration: none; }
     .wrap { max-width: 1160px; margin: 0 auto; padding: 0 22px; }
-    .chamfer {
-      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
-    }
-    .chamfer-sm {
-      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
-    }
+    .chamfer { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+    .chamfer-sm { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
     nav {
-      position: sticky; top: 0; z-index: 40;
-      backdrop-filter: blur(12px);
-      background: rgba(4,5,10,.78);
-      border-bottom: 1px solid rgba(0,229,255,.25);
+      position: sticky; top: 0; z-index: 40; backdrop-filter: blur(12px);
+      background: rgba(4,5,10,.82); border-bottom: 1px solid rgba(0,229,255,.25);
     }
-    .nav-in {
-      height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    }
+    .nav-in { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: .08em; font-size: 16px; }
     .logo {
       width: 34px; height: 34px; display: grid; place-items: center;
-      background: linear-gradient(135deg, var(--neon), var(--cyan));
-      color: #03070b; font-weight: 900; font-size: 14px;
+      background: linear-gradient(135deg, var(--neon), var(--cyan)); color: #03070b; font-weight: 900;
       box-shadow: 0 0 18px rgba(0,255,163,.65);
     }
-    .nav-links { display: flex; gap: 22px; font-size: 12px; letter-spacing: .08em; color: var(--muted); }
-    .nav-links a:hover { color: var(--neon); text-shadow: 0 0 10px var(--neon); }
+    .nav-links { display: flex; gap: 18px; font-size: 11.5px; letter-spacing: .08em; color: var(--muted); }
+    .nav-links a:hover { color: var(--neon); }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 12px 22px; font-size: 12.5px; font-weight: 800; letter-spacing: .09em;
+      padding: 11px 20px; font-size: 12px; font-weight: 800; letter-spacing: .08em;
       text-transform: uppercase; cursor: pointer; border: 0; transition: .18s ease;
     }
-    .btn-neon {
-      background: linear-gradient(90deg, var(--neon), var(--cyan));
-      color: #02110b;
-      box-shadow: 0 0 24px rgba(0,255,163,.45);
-    }
+    .btn-neon { background: linear-gradient(90deg, var(--neon), var(--cyan)); color: #02110b; box-shadow: 0 0 24px rgba(0,255,163,.45); }
     .btn-neon:hover { transform: translateY(-2px); box-shadow: 0 0 34px rgba(0,229,255,.75); }
-    .btn-cyber {
-      background: rgba(0,229,255,.08);
-      color: var(--cyan);
-      border: 1px solid rgba(0,229,255,.55);
-      box-shadow: inset 0 0 12px rgba(0,229,255,.15);
-    }
-    .btn-cyber:hover { background: rgba(0,229,255,.18); transform: translateY(-2px); }
-    .btn-pink {
-      background: rgba(255,46,147,.12);
-      color: #ff77ba;
-      border: 1px solid rgba(255,46,147,.55);
-    }
-    .btn-pink:hover { background: rgba(255,46,147,.24); transform: translateY(-2px); }
+    .btn-cyber { background: rgba(0,229,255,.08); color: var(--cyan); border: 1px solid rgba(0,229,255,.55); }
+    .btn-pink { background: rgba(255,46,147,.12); color: #ff77ba; border: 1px solid rgba(255,46,147,.55); }
     .btn-sm { padding: 8px 14px; font-size: 11px; }
 
-    .hero {
-      padding: 74px 0 48px;
-      display: grid; grid-template-columns: 1.08fr .92fr; gap: 34px; align-items: center;
-    }
+    .hero { padding: 66px 0 40px; display: grid; grid-template-columns: 1.08fr .92fr; gap: 32px; align-items: center; }
     .hud-tag {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-size: 11px; letter-spacing: .16em; color: var(--neon);
-      padding: 6px 12px; border: 1px solid rgba(0,255,163,.45);
-      background: rgba(0,255,163,.08); margin-bottom: 18px;
+      display: inline-flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .14em;
+      color: var(--neon); padding: 6px 12px; border: 1px solid rgba(0,255,163,.45);
+      background: rgba(0,255,163,.08); margin-bottom: 16px;
     }
     .pulse { width: 7px; height: 7px; background: var(--neon); border-radius: 50%; box-shadow: 0 0 12px var(--neon); animation: blink 1.4s infinite; }
-    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
-    h1 {
-      font-size: clamp(34px, 5vw, 58px); line-height: 1.04; font-weight: 900;
-      letter-spacing: -.02em; margin-bottom: 18px; text-transform: uppercase;
-    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+    h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.05; font-weight: 900; margin-bottom: 16px; text-transform: uppercase; }
     .glow-neon { color: var(--neon); text-shadow: 0 0 18px rgba(0,255,163,.55); }
     .glow-cyan { color: var(--cyan); text-shadow: 0 0 18px rgba(0,229,255,.55); }
-    .hero p { color: var(--muted); font-size: 14px; max-width: 560px; margin-bottom: 24px; }
-    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+    .hero p { color: var(--muted); font-size: 13.5px; max-width: 560px; margin-bottom: 22px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
     .cmd-box {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: rgba(5,9,18,.9); border: 1px solid var(--line); padding: 10px 12px;
+      background: rgba(5,9,18,.92); border: 1px solid var(--line); padding: 10px 12px;
       font-size: 11.5px; color: #b7e9ff; overflow-x: auto;
     }
     .cmd-box button {
       background: rgba(0,255,163,.14); color: var(--neon); border: 1px solid rgba(0,255,163,.45);
       padding: 5px 10px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0;
     }
-
-    /* 3D Floating Hologram Card */
     .holo-stage { perspective: 950px; }
     .holo-card {
-      background: linear-gradient(160deg, rgba(8,14,26,.92), rgba(14,8,24,.9));
+      background: linear-gradient(160deg, rgba(8,14,26,.94), rgba(14,8,24,.92));
       border: 1px solid rgba(0,229,255,.55);
-      box-shadow: 0 0 42px rgba(0,229,255,.22), inset 0 0 28px rgba(0,255,163,.08);
-      transform: rotateY(-10deg) rotateX(6deg);
-      transition: transform .35s ease, box-shadow .35s ease;
+      box-shadow: 0 0 42px rgba(0,229,255,.22);
+      transform: rotateY(-8deg) rotateX(4deg);
+      transition: .3s ease;
     }
-    .holo-card:hover {
-      transform: rotateY(-2deg) rotateX(1deg) translateY(-4px);
-      box-shadow: 0 0 54px rgba(0,255,163,.35), inset 0 0 32px rgba(0,229,255,.12);
-    }
-    .holo-top {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 14px; border-bottom: 1px solid rgba(0,229,255,.28);
-      font-size: 11px; color: var(--cyan); letter-spacing: .12em;
-    }
-    .holo-body { padding: 18px; font-size: 12.2px; line-height: 1.7; overflow-x: auto; }
-    .k { color: #ff69b4; } .f { color: var(--cyan); } .s { color: var(--neon); } .c { color: #546e8a; } .n { color: #ffd166; }
+    .holo-card:hover { transform: none; }
+    .holo-top { display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid rgba(0,229,255,.28); font-size: 11px; color: var(--cyan); }
+    .holo-body { padding: 16px; font-size: 12px; line-height: 1.65; overflow-x: auto; }
+    .k { color: #ff69b4; } .f { color: var(--cyan); } .s { color: var(--neon); } .c { color: #546e8a; } .n { color: var(--amber); }
 
-    .stats {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 22px 0 30px;
-    }
-    .stat {
-      background: var(--panel); border: 1px solid var(--line); padding: 16px; text-align: center;
-      box-shadow: inset 0 0 18px rgba(0,229,255,.06);
-    }
-    .stat strong { display: block; font-size: 22px; color: var(--neon); text-shadow: 0 0 14px rgba(0,255,163,.45); }
-    .stat span { font-size: 11px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
-
-    section { padding: 48px 0; }
-    .sec-head { text-align: center; margin-bottom: 28px; }
-    .sec-head h2 { font-size: 26px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
+    section { padding: 42px 0; }
+    .sec-head { text-align: center; margin-bottom: 24px; }
+    .sec-head h2 { font-size: 25px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
     .sec-head p { font-size: 13px; color: var(--muted); }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .module {
-      background: var(--panel); border: 1px solid rgba(0,229,255,.28); padding: 20px;
-      position: relative; transition: .2s ease;
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .panel {
+      background: var(--panel); border: 1px solid rgba(0,229,255,.28); padding: 18px;
+      transition: .2s ease;
     }
-    .module:hover {
-      border-color: var(--neon);
-      box-shadow: 0 0 26px rgba(0,255,163,.2);
-      transform: translateY(-3px);
+    .panel:hover { border-color: var(--neon); box-shadow: 0 0 24px rgba(0,255,163,.18); }
+    .tag { font-size: 10.5px; color: var(--pink); letter-spacing: .12em; font-weight: 800; margin-bottom: 6px; display: block; }
+    .panel h3 { font-size: 15.5px; margin-bottom: 6px; }
+    .panel p { font-size: 12.2px; color: var(--muted); }
+    .panel code { color: var(--neon); font-size: 11.5px; }
+    .url-line {
+      display: block; margin-top: 8px; font-size: 11px; color: var(--cyan); word-break: break-all;
+      text-decoration: underline;
     }
-    .module .code-tag {
-      font-size: 10.5px; color: var(--pink); letter-spacing: .14em; font-weight: 800; margin-bottom: 8px; display: block;
-    }
-    .module h3 { font-size: 16px; margin-bottom: 6px; color: var(--text); }
-    .module p { font-size: 12.5px; color: var(--muted); }
-
-    footer {
-      border-top: 1px solid rgba(0,229,255,.22); margin-top: 30px; padding: 24px 0 34px;
-      text-align: center; font-size: 12px; color: var(--muted); letter-spacing: .06em;
-    }
+    table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(0,229,255,.15); font-size: 12px; vertical-align: top; }
+    th { background: rgba(0,229,255,.10); color: var(--cyan); letter-spacing: .08em; text-transform: uppercase; font-size: 11px; }
+    td code { color: var(--neon); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 18px 0 24px; }
+    .stat { background: var(--panel); border: 1px solid var(--line); padding: 14px; text-align: center; }
+    .stat strong { display: block; font-size: 20px; color: var(--neon); }
+    .stat span { font-size: 10.5px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+    footer { border-top: 1px solid rgba(0,229,255,.22); margin-top: 30px; padding: 24px 0 34px; text-align: center; font-size: 12px; color: var(--muted); }
     @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr; padding-top: 46px; }
+      .hero, .grid, .grid-2 { grid-template-columns: 1fr; }
       .holo-card { transform: none; }
-      .grid { grid-template-columns: 1fr; }
       .stats { grid-template-columns: repeat(2, 1fr); }
       .nav-links { display: none; }
     }
@@ -217,10 +158,10 @@
         <span>LAILANG <span style="color:var(--cyan);">8.0</span></span>
       </a>
       <div class="nav-links">
+        <a href="#about">ABOUT</a>
+        <a href="#syntax">SYNTAX</a>
         <a href="#modules">MODULES</a>
         <a href="#downloads">DOWNLOADS</a>
-        <a href="llms.txt" target="_blank">LLMS.TXT</a>
-        <a href="https://github.com/otmantiknolo-dot/lailang-V1" target="_blank" rel="noopener">GITHUB</a>
       </div>
       <a class="btn btn-neon btn-sm chamfer-sm" href="editor.html">LAUNCH IDE</a>
     </div>
@@ -229,38 +170,37 @@
   <main class="wrap">
     <section class="hero">
       <div>
-        <div class="hud-tag chamfer-sm"><span class="pulse"></span> SYSTEM ONLINE // C++20 APEX CORE</div>
+        <div class="hud-tag chamfer-sm"><span class="pulse"></span> C++20 APEX CORE // v8.0.0</div>
         <h1>CODE THE <span class="glow-neon">FUTURE</span><br />IN <span class="glow-cyan">LAILANG</span></h1>
-        <p>Moroccan-born high-speed C++20 programming language fusing Neural Networks (AI), SQLAING DB, WebAssembly IDE, Android IDE (Laidroid 4.0), and Arduino/ESP32 transpilation inside one runtime.</p>
+        <p>A full C++20 programming language born in Morocco with clean Darija syntax, Python-style indentation, built-in Neural Networks (Lailang AI), embedded SQLAING database, Web server, Arduino/ESP32 transpiler, WebAssembly IDE, and Android IDE (Laidroid 4.0).</p>
         <div class="cta">
-          <a class="btn btn-neon chamfer-sm" href="editor.html">OPEN EDITOR.HTML &gt;&gt;</a>
-          <a class="btn btn-cyber chamfer-sm" href="https://github.com/otmantiknolo-dot/lailang-V1/releases/latest/download/Laidroid.apk">LAIDROID 4.0 APK</a>
-          <a class="btn btn-pink chamfer-sm" href="lailang_arduino_guide.pdf" target="_blank">ARDUINO PDF</a>
+          <a class="btn btn-neon chamfer-sm" href="editor.html">WEB IDE (editor.html)</a>
+          <a class="btn btn-cyber chamfer-sm" href="https://github.com/otmantiknolo-dot/lailang-V1/releases/latest/download/Laidroid.apk">DOWNLOAD APK</a>
+          <a class="btn btn-pink chamfer-sm" href="https://otmantiknolo-dot.github.io/lailang-V1/lailang_arduino_guide.pdf" target="_blank">ARDUINO PDF</a>
         </div>
         <div class="cmd-box chamfer-sm">
-          <code id="inst">git clone https://github.com/otmantiknolo-dot/lailang-V1.git &amp;&amp; cd lailang-V1 &amp;&amp; ./install.sh</code>
+          <code id="inst">git clone https://github.com/otmantiknolo-dot/lailang-V1.git &amp;&amp; cd lailang-V1 &amp;&amp; chmod +x install.sh &amp;&amp; ./install.sh</code>
           <button onclick="navigator.clipboard.writeText(document.getElementById('inst').innerText);this.innerText='OK!'">COPY</button>
         </div>
       </div>
 
       <div class="holo-stage">
         <div class="holo-card chamfer">
-          <div class="holo-top">
-            <span>// LIVE_PREVIEW.LAI</span>
-            <span style="color:var(--neon);">STATUS: READY</span>
-          </div>
-          <pre class="holo-body"><span class="c"># Neural Net + Embedded DB</span>
+          <div class="holo-top"><span>// QUICKSTART.LAI</span><span style="color:var(--neon);">READY</span></div>
+          <pre class="holo-body"><span class="c"># OOP + AI + SQLAING in one file</span>
+<span class="k">klas</span> Agent:
+    <span class="k">dalla</span> <span class="f">init</span>(self, ism):
+        self.ism = ism
+
 db = <span class="f">sqlaing_ftah</span>(<span class="s">":memory:"</span>)
 <span class="f">sqlaing_table</span>(db, <span class="s">"runs"</span>)
 
 m = <span class="f">ai_namodaj</span>([<span class="n">2</span>, <span class="n">8</span>, <span class="n">1</span>], <span class="s">"tanh"</span>)
 X = [[<span class="n">0</span>,<span class="n">0</span>],[<span class="n">0</span>,<span class="n">1</span>],[<span class="n">1</span>,<span class="n">0</span>],[<span class="n">1</span>,<span class="n">1</span>]]
 Y = [[<span class="n">0</span>],[<span class="n">1</span>],[<span class="n">1</span>],[<span class="n">0</span>]]
-res = <span class="f">ai_darreb</span>(m, X, Y, <span class="n">600</span>, <span class="n">0.05</span>)
-
-<span class="f">sqlaing_zid</span>(db, <span class="s">"runs"</span>, {<span class="s">"loss"</span>: res[<span class="s">"loss"</span>]})
-<span class="f">tba3</span>(<span class="s">"XOR [1,0] ="</span>, <span class="f">ai_tawaqqa3</span>(m, [<span class="n">1</span>, <span class="n">0</span>]))
-<span class="c"># &gt;&gt; [0.998048] in 0.006s</span></pre>
+r = <span class="f">ai_darreb</span>(m, X, Y, <span class="n">600</span>, <span class="n">0.05</span>)
+<span class="f">sqlaing_zid</span>(db, <span class="s">"runs"</span>, {<span class="s">"loss"</span>: r[<span class="s">"loss"</span>]})
+<span class="f">tba3</span>(<span class="s">"XOR [1,0]:"</span>, <span class="f">ai_tawaqqa3</span>(m, [<span class="n">1</span>, <span class="n">0</span>]))</pre>
         </div>
       </div>
     </section>
@@ -268,69 +208,130 @@ res = <span class="f">ai_darreb</span>(m, X, Y, <span class="n">600</span>, <spa
     <div class="stats">
       <div class="stat chamfer-sm"><strong>C++20</strong><span>Native Engine</span></div>
       <div class="stat chamfer-sm"><strong>0.006s</strong><span>AI XOR Training</span></div>
-      <div class="stat chamfer-sm"><strong>6 MCUs</strong><span>Uno to ESP32</span></div>
-      <div class="stat chamfer-sm"><strong>4 PLATFORMS</strong><span>Linux/Web/APK/MCU</span></div>
+      <div class="stat chamfer-sm"><strong>6 BOARDS</strong><span>Uno to ESP32</span></div>
+      <div class="stat chamfer-sm"><strong>4 TARGETS</strong><span>Linux/Web/APK/MCU</span></div>
     </div>
+
+    <section id="about">
+      <div class="sec-head">
+        <h2>// ABOUT <span class="glow-neon">LAILANG</span></h2>
+        <p>Designed to be simple to read, fast to run, and packed with real tools from day one.</p>
+      </div>
+      <div class="grid-2">
+        <div class="panel chamfer">
+          <span class="tag">[WHY_LAILANG]</span>
+          <h3>All-in-One C++20 Runtime</h3>
+          <p>Instead of installing dozens of packages just to start a project, Lailang ships neural networks, an embedded database, crypto, JSON, regex, HTTP server, and an Arduino transpiler directly inside one lightweight binary.</p>
+        </div>
+        <div class="panel chamfer">
+          <span class="tag">[WHERE_IT_RUNS]</span>
+          <h3>Linux, Browser, Android &amp; Microcontrollers</h3>
+          <p>Write code on Linux via <code>lailang file.lai</code>, test instantaneously in the browser with <code>editor.html</code> (WebAssembly), code anywhere on Android with <strong>Laidroid 4.0</strong>, or flash Arduino / ESP32 boards directly.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="syntax">
+      <div class="sec-head">
+        <h2>// LANGUAGE <span class="glow-cyan">SYNTAX</span></h2>
+        <p>Clean 4-space indentation, # comments, and easy-to-memorize Darija keywords.</p>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Category</th><th>Lailang Syntax</th><th>Equivalent / Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Output &amp; Types</td><td><code>tba3(x)</code>, <code>ktb(x)</code>, <code>nas(x)</code>, <code>raqm(x)</code>, <code>tol(x)</code>, <code>zid(list, v)</code></td><td>print, str, int/float, len, append</td></tr>
+          <tr><td>Conditions</td><td><code>ila</code>, <code>awla</code>, <code>wla_ila</code>, <code>wla:</code></td><td>if, elif, elif, else (no condition on wla:)</td></tr>
+          <tr><td>Loops</td><td><code>madam</code>, <code>kol x f list:</code>, <code>hata(n)</code>, <code>hbas</code>, <code>kml</code></td><td>while, for-in, range, break, continue</td></tr>
+          <tr><td>Functions &amp; OOP</td><td><code>dalla f(a,b):</code>, <code>rja3</code>, <code>klas Name:</code>, <code>dalla init(self):</code></td><td>def, return, class, constructor</td></tr>
+          <tr><td>Logic &amp; Errors</td><td><code>sah</code>, <code>ghalat</code>, <code>walo</code>, <code>w</code>, <code>aw</code>, <code>machi</code>, <code>jareb: / khata e:</code></td><td>true, false, null, and, or, not, try/except</td></tr>
+          <tr><td>Imports</td><td><code>jib mylib</code></td><td>No quotes; loads mylib.lai from ., ./libs, ~/.lailang/libs</td></tr>
+        </tbody>
+      </table>
+    </section>
 
     <section id="modules">
       <div class="sec-head">
-        <h2>// CORE <span class="glow-cyan">MODULES</span></h2>
-        <p>Zero bloat. Pure native power across AI, databases, web, mobile, and hardware.</p>
+        <h2>// BUILT-IN <span class="glow-cyan">MODULES</span> &amp; HUB</h2>
+        <p>Native C++20 modules built right into Lailang, plus community libraries on lailang-hub.</p>
       </div>
       <div class="grid">
-        <div class="module chamfer">
-          <span class="code-tag">[01] AI_ENGINE</span>
-          <h3>Lailang AI</h3>
-          <p>Native neural networks with Adam + MSE, tanh/relu/sigmoid/gelu, and LAIMODEL1 save/load.</p>
+        <div class="panel chamfer">
+          <span class="tag">[01] LAILANG_AI</span>
+          <h3>Neural Networks</h3>
+          <p><code>ai_namodaj</code>, <code>ai_darreb</code> (Adam + MSE), <code>ai_tawaqqa3</code>, <code>ai_hfed</code> / <code>ai_jib</code> (<code>LAIMODEL1</code>), <code>ai_diqqa</code>. Activations: tanh, relu, sigmoid, gelu.</p>
         </div>
-        <div class="module chamfer">
-          <span class="code-tag">[02] DATABASE</span>
-          <h3>SQLAING DB</h3>
-          <p>Built-in embedded tables, auto IDs, transactions, and instant JSON serialization.</p>
+        <div class="panel chamfer">
+          <span class="tag">[02] SQLAING</span>
+          <h3>Embedded Database</h3>
+          <p><code>sqlaing_ftah</code>, <code>sqlaing_table(db, name)</code>, <code>sqlaing_zid</code>, <code>sqlaing_jib(db, name, {})</code>, <code>sqlaing_baddel</code>, <code>sqlaing_msah</code>, <code>sqlaing_sql</code>.</p>
         </div>
-        <div class="module chamfer">
-          <span class="code-tag">[03] HARDWARE</span>
-          <h3>stdlib_arduino</h3>
-          <p>Transpile, compile, and flash Uno, Nano, Mega, Leonardo, ESP32, and ESP8266 directly.</p>
+        <div class="panel chamfer">
+          <span class="tag">[03] STDLIB_ARDUINO</span>
+          <h3>Arduino &amp; ESP32</h3>
+          <p><code>arduino_ino</code>, <code>arduino_hawwel</code>, <code>arduino_bni</code>, <code>arduino_ref3</code>, <code>arduino_ports</code>. Supports Uno, Nano, Mega, Leonardo, ESP32, ESP8266 + Servo, LCD I2C, DHT, HC-SR04.</p>
         </div>
-        <div class="module chamfer">
-          <span class="code-tag">[04] ANDROID</span>
-          <h3>Laidroid 4.0</h3>
-          <p>VS Code Dark mobile IDE with syntax highlight, console REPL, Arduino, and HTML/CSS/JS preview.</p>
+        <div class="panel chamfer">
+          <span class="tag">[04] WEB_AND_FILES</span>
+          <h3>HTTP, JSON &amp; Files</h3>
+          <p><code>http_server</code>, <code>qalab</code>, <code>qra_milaf</code>, <code>ktb_milaf</code>, <code>json_l_nas</code>, <code>nas_l_json</code>, <code>tarikh()</code>, <code>waqt()</code>, <code>achwa2i()</code>.</p>
         </div>
-        <div class="module chamfer">
-          <span class="code-tag">[05] WASM_IDE</span>
-          <h3>Cyber editor.html</h3>
-          <p>Run real C++20 Lailang code inside your browser with file explorer and Ctrl+Enter execution.</p>
+        <div class="panel chamfer">
+          <span class="tag">[05] CRYPTO_REGEX</span>
+          <h3>Security &amp; Patterns</h3>
+          <p><code>sha256</code>, <code>b64_encode</code>, <code>b64_decode</code>, <code>regex_match</code>, <code>regex_find</code>, <code>regex_replace</code>, <code>tawazi</code>, <code>qanat_*</code>.</p>
         </div>
-        <div class="module chamfer">
-          <span class="code-tag">[06] STDLIB_PRO</span>
-          <h3>Web, Crypto &amp; Regex</h3>
-          <p>HTTP server, SHA-256, Base64, JSON, Regex, concurrency channels, and jareb/khata errors.</p>
+        <div class="panel chamfer">
+          <span class="tag">[06] LAILANG_HUB</span>
+          <h3>External Modules</h3>
+          <p>Browse and share reusable <code>.lai</code> libraries and packages for <code>jib</code> imports on GitHub.</p>
+          <a class="url-line" href="https://github.com/otmantiknolo-dot/lailang-hub" target="_blank" rel="noopener">https://github.com/otmantiknolo-dot/lailang-hub</a>
         </div>
       </div>
     </section>
 
     <section id="downloads">
       <div class="sec-head">
-        <h2>// DEPLOY &amp; <span class="glow-neon">DOCS</span></h2>
-        <p>Direct access to the latest APK, Web IDE, Arduino manual, and AI reference.</p>
+        <h2>// DIRECT <span class="glow-neon">DOWNLOADS &amp; LINKS</span></h2>
+        <p>Every official link for Laidroid APK, Web IDE, Modules Hub, Arduino PDF, and AI Prompt Guide.</p>
       </div>
       <div class="grid">
-        <a class="module chamfer" href="editor.html">
-          <span class="code-tag">[WEB]</span>
-          <h3>editor.html &gt;&gt;</h3>
-          <p>Open the standalone Cyberpunk Web IDE powered by WebAssembly.</p>
+        <a class="panel chamfer" href="https://github.com/otmantiknolo-dot/lailang-V1/releases/latest/download/Laidroid.apk">
+          <span class="tag">[ANDROID_APK]</span>
+          <h3>Laidroid 4.0 APK &gt;&gt;</h3>
+          <p>VS Code Dark IDE with syntax highlighting, line numbers, interactive console, HTML/CSS/JS preview, and Arduino module.</p>
+          <span class="url-line">releases/latest/download/Laidroid.apk</span>
         </a>
-        <a class="module chamfer" href="lailang_arduino_guide.pdf" target="_blank">
-          <span class="code-tag">[PDF]</span>
-          <h3>Arduino Guide &gt;&gt;</h3>
-          <p>Complete 5-page Arabic RTL reference for GPIO, Servo, LCD I2C, DHT &amp; upload.</p>
+        <a class="panel chamfer" href="https://otmantiknolo-dot.github.io/lailang-V1/lailang_arduino_guide.pdf" target="_blank">
+          <span class="tag">[PDF_GUIDE]</span>
+          <h3>Arduino PDF Manual &gt;&gt;</h3>
+          <p>5-page Arabic RTL guide covering setup, all 5 functions, board FQBNs, sensors, examples, and troubleshooting.</p>
+          <span class="url-line">lailang_arduino_guide.pdf</span>
         </a>
-        <a class="module chamfer" href="llms.txt" target="_blank">
-          <span class="code-tag">[AI_PROMPT]</span>
-          <h3>llms.txt &gt;&gt;</h3>
-          <p>Drop this URL into ChatGPT, Gemini, or Claude to write verified Lailang 8.0 code.</p>
+        <a class="panel chamfer" href="https://github.com/otmantiknolo-dot/lailang-hub" target="_blank" rel="noopener">
+          <span class="tag">[MODULES_HUB]</span>
+          <h3>Lailang Hub &gt;&gt;</h3>
+          <p>Official repository for community .lai modules and packages.</p>
+          <span class="url-line">github.com/otmantiknolo-dot/lailang-hub</span>
+        </a>
+        <a class="panel chamfer" href="editor.html">
+          <span class="tag">[WEB_IDE]</span>
+          <h3>Cyber editor.html &gt;&gt;</h3>
+          <p>Run real C++20 Lailang code directly in your browser using WebAssembly.</p>
+          <span class="url-line">lailang-V1/editor.html</span>
+        </a>
+        <a class="panel chamfer" href="https://otmantiknolo-dot.github.io/lailang-V1/llms.txt" target="_blank">
+          <span class="tag">[AI_PROMPT]</span>
+          <h3>llms.txt Reference &gt;&gt;</h3>
+          <p>Give this URL to ChatGPT, Gemini, or Claude so they write accurate Lailang 8.0 code.</p>
+          <span class="url-line">lailang-V1/llms.txt</span>
+        </a>
+        <a class="panel chamfer" href="https://github.com/otmantiknolo-dot/lailang-V1" target="_blank" rel="noopener">
+          <span class="tag">[SOURCE_CODE]</span>
+          <h3>Core Repo (lailang-V1) &gt;&gt;</h3>
+          <p>Full C++20 source code, CMake build files, installer script, and documentation.</p>
+          <span class="url-line">github.com/otmantiknolo-dot/lailang-V1</span>
         </a>
       </div>
     </section>
@@ -338,7 +339,7 @@ res = <span class="f">ai_darreb</span>(m, X, Y, <span class="n">600</span>, <spa
 
   <footer>
     <div class="wrap">
-      LAILANG 8.0 // BUILT IN MOROCCO BY <a href="https://github.com/otmantiknolo-dot/lailang-V1" style="color:var(--neon);">OTMANTIKNOLO-DOT</a>
+      LAILANG 8.0 // CREATED IN MOROCCO BY <a href="https://github.com/otmantiknolo-dot/lailang-V1" style="color:var(--neon);">OTMANTIKNOLO-DOT</a>
     </div>
   </footer>
 </body>
