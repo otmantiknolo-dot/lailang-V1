@@ -3,177 +3,371 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lailang 8.0 — لغة برمجة مغربية سريعة</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<title>مرحبا بيك فـ Lailang.org — لغة برمجة سريعة وواضحة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#04050a;--panel:#0b0f1a;--g:#00ffa3;--c:#00e5ff;--p:#ff2e93;--txt:#e6f1ff;--mut:#8b9bb4;--bd:rgba(0,255,163,.22)}
+:root{
+  --blue-dark:#1e2933;
+  --blue:#2b5b84;
+  --blue-mid:#3776ab;
+  --blue-light:#4b8bbe;
+  --gold:#ffd43b;
+  --gold-dark:#e0b422;
+  --bg:#ffffff;
+  --bg-soft:#f5f7fa;
+  --border:#dde3ea;
+  --text:#222831;
+  --muted:#5c6773;
+  --code-bg:#1c2631;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font-family:'Cairo',sans-serif;line-height:1.7;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px);pointer-events:none;z-index:99}
-.grid-bg{position:fixed;inset:0;background:linear-gradient(rgba(0,229,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.07) 1px,transparent 1px);background-size:48px 48px;transform:perspective(500px) rotateX(60deg) translateY(38%);transform-origin:bottom;opacity:.45;pointer-events:none;z-index:0;animation:gm 18s linear infinite}
-@keyframes gm{from{background-position:0 0}to{background-position:0 480px}}
-.wrap{position:relative;z-index:1;max-width:1120px;margin:auto;padding:20px}
-.ltr,code,pre{direction:ltr;unicode-bidi:isolate;font-family:'JetBrains Mono',monospace}
-nav{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:rgba(11,15,26,.85);border:1px solid var(--bd);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));margin-bottom:44px;flex-wrap:wrap;gap:12px}
-.logo{font-weight:900;font-size:1.35rem;color:var(--g);text-shadow:0 0 14px rgba(0,255,163,.55);letter-spacing:1px}
-.nav-links{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
-.nav-links a{color:var(--txt);text-decoration:none;font-size:.95rem;font-weight:600;transition:.2s}
-.nav-links a:hover{color:var(--c)}
-.hero{text-align:center;padding:42px 16px 36px}
-.badge{display:inline-block;border:1px solid var(--p);color:var(--p);padding:4px 14px;font-size:.82rem;font-weight:700;margin-bottom:18px;box-shadow:0 0 14px rgba(255,46,147,.25)}
-h1{font-size:clamp(2.2rem,5vw,3.6rem);font-weight:900;line-height:1.25;margin-bottom:16px}
-h1 span{color:var(--g);text-shadow:0 0 22px rgba(0,255,163,.45)}
-.lead{max-width:700px;margin:0 auto 28px;color:var(--mut);font-size:1.1rem}
-.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.btn{padding:12px 24px;text-decoration:none;font-weight:700;border:1px solid var(--g);color:#04050a;background:var(--g);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));transition:.2s}
-.btn:hover{box-shadow:0 0 22px rgba(0,255,163,.55);transform:translateY(-2px)}
-.btn.alt{background:transparent;color:var(--c);border-color:var(--c)}
-.btn.pink{background:transparent;color:var(--p);border-color:var(--p)}
-section{margin:52px 0}
-h2{font-size:1.65rem;color:var(--c);margin-bottom:18px;border-right:4px solid var(--g);padding-right:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.card{background:rgba(11,15,26,.88);border:1px solid var(--bd);padding:20px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
-.card h3{color:var(--g);margin-bottom:8px;font-size:1.15rem}
-.card p,.card li{color:var(--mut);font-size:.95rem}
-pre{background:#060912;border:1px solid var(--bd);padding:18px;overflow-x:auto;color:#cfe7ff;font-size:.9rem;line-height:1.6;margin-top:12px}
-table{width:100%;border-collapse:collapse;background:rgba(11,15,26,.88);border:1px solid var(--bd);font-size:.93rem}
-th,td{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.07);text-align:right}
-th{color:var(--g);background:rgba(0,255,163,.06)}
-td code{color:var(--c);font-weight:700}
-footer{text-align:center;padding:30px 0 40px;color:var(--mut);font-size:.9rem;border-top:1px solid rgba(255,255,255,.08);margin-top:50px}
-footer a{color:var(--g);text-decoration:none}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+a{color:var(--blue-mid);text-decoration:none}
+a:hover{text-decoration:underline}
+.ltr,code,pre{direction:ltr;unicode-bidi:isolate;font-family:'JetBrains Mono',ui-monospace,monospace}
+.container{max-width:1140px;margin:0 auto;padding:0 20px}
+
+/* Top Ecosystem Bar (python.org style) */
+.topbar{background:var(--blue-dark);border-bottom:1px solid #111820;font-size:.86rem}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.eco-links{display:flex;flex-wrap:wrap}
+.eco-links a{color:#b8c7d6;padding:9px 14px;border-top:3px solid transparent;font-weight:600;transition:.15s}
+.eco-links a:hover{color:#fff;text-decoration:none;background:rgba(255,255,255,.04)}
+.eco-links a.active{color:#fff;background:#263544;border-top-color:var(--gold)}
+.ver-pill{color:#ffd43b;font-weight:700;font-size:.82rem;padding:4px 10px}
+
+/* Main Header + Nav */
+.site-header{background:linear-gradient(180deg,var(--blue) 0%,var(--blue-mid) 100%);color:#fff;border-bottom:4px solid var(--blue-dark)}
+.nav-row{display:flex;align-items:center;justify-content:space-between;padding:18px 0 14px;flex-wrap:wrap;gap:14px}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}
+.brand:hover{text-decoration:none}
+.brand-mark{width:42px;height:42px;border-radius:8px;background:var(--gold);color:var(--blue-dark);display:grid;place-items:center;font-weight:800;font-size:1.15rem;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.brand-text{display:flex;flex-direction:column;line-height:1.15}
+.brand-name{font-size:1.45rem;font-weight:800;letter-spacing:.3px}
+.brand-sub{font-size:.78rem;color:#cfe3f5;font-weight:600}
+.main-nav{display:flex;gap:4px;flex-wrap:wrap;background:rgba(15,32,48,.35);padding:5px;border-radius:6px;border:1px solid rgba(255,255,255,.12)}
+.main-nav a{color:#eaf3fb;padding:6px 14px;border-radius:4px;font-size:.93rem;font-weight:600;transition:.15s}
+.main-nav a:hover{background:rgba(255,255,255,.14);color:#fff;text-decoration:none}
+.main-nav a.cta-nav{background:var(--gold);color:var(--blue-dark);font-weight:700}
+.main-nav a.cta-nav:hover{background:#ffe066}
+
+/* Hero Split */
+.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:28px;align-items:center;padding:24px 0 38px}
+.hero-code-box{background:var(--code-bg);border:1px solid rgba(255,255,255,.12);border-radius:8px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.32)}
+.code-tabs{display:flex;background:#141c24;border-bottom:1px solid rgba(255,255,255,.08);overflow-x:auto}
+.code-tab{background:none;border:none;color:#9eb3c7;padding:9px 14px;font-family:'Cairo',sans-serif;font-size:.86rem;font-weight:700;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.code-tab:hover{color:#fff}
+.code-tab.active{color:var(--gold);border-bottom-color:var(--gold);background:#1c2631}
+.hero-pre{padding:18px 20px;color:#e6edf3;font-size:.9rem;line-height:1.65;overflow-x:auto;min-height:198px}
+.hero-pre .c{color:#7f93a8}
+.hero-pre .k{color:#ffcb6b;font-weight:600}
+.hero-pre .s{color:#a3e635}
+.hero-pre .f{color:#7dd3fc}
+.code-foot{display:flex;justify-content:space-between;align-items:center;background:#141c24;padding:8px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:.84rem;color:#9eb3c7}
+.code-foot a{color:var(--gold);font-weight:700}
+
+.hero-copy h1{font-size:clamp(1.85rem,3.4vw,2.5rem);font-weight:800;line-height:1.3;margin-bottom:12px}
+.hero-copy h1 span{color:var(--gold)}
+.hero-copy p{color:#e1eef9;font-size:1.05rem;margin-bottom:22px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:6px;font-weight:700;font-size:.96rem;border:1px solid transparent;transition:.15s;text-decoration:none}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:var(--blue-dark);box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.btn-gold:hover{background:#ffe066}
+.btn-outline{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.35)}
+.btn-outline:hover{background:rgba(255,255,255,.18)}
+
+/* Main Content */
+.section{padding:42px 0}
+.section.soft{background:var(--bg-soft);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.section-title{font-size:1.55rem;color:var(--blue);font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.section-title::before{content:"";width:5px;height:24px;background:var(--gold);border-radius:3px}
+.section-sub{color:var(--muted);margin-bottom:24px;font-size:.98rem}
+
+/* 4-column python.org widgets */
+.widgets-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.widget{background:#fff;border:1px solid var(--border);border-top:4px solid var(--blue-mid);border-radius:6px;padding:20px;box-shadow:0 2px 6px rgba(16,32,51,.04)}
+.widget.gold-top{border-top-color:var(--gold-dark)}
+.widget h3{color:var(--blue);font-size:1.15rem;margin-bottom:8px;font-weight:800}
+.widget p{color:var(--muted);font-size:.94rem;margin-bottom:12px}
+.widget ul{list-style:none;margin-top:8px}
+.widget li{padding:5px 0;border-bottom:1px dashed #e6ebf1;font-size:.92rem}
+.widget li:last-child{border-bottom:none}
+
+/* Table */
+.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:6px;box-shadow:0 2px 6px rgba(16,32,51,.04)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{padding:12px 16px;text-align:right;border-bottom:1px solid var(--border)}
+th{background:#f0f4f8;color:var(--blue-dark);font-weight:800}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafcfe}
+td code{background:#eef3f8;color:var(--blue);padding:2px 7px;border-radius:4px;font-size:.88rem;font-weight:600}
+
+/* Modules grid */
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.mod-card{background:#fff;border:1px solid var(--border);border-radius:6px;padding:18px}
+.mod-card h3{color:var(--blue-dark);font-size:1.05rem;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:.74rem;background:#e8f1f8;color:var(--blue);padding:2px 8px;border-radius:99px;font-weight:700}
+.mod-card p{color:var(--muted);font-size:.9rem;line-height:1.75}
+.mod-card code{color:#1f4b70;font-weight:600}
+
+/* Install strip */
+.install-box{background:var(--code-bg);color:#fff;border-radius:8px;padding:24px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+.install-box h3{color:var(--gold);margin-bottom:6px;font-size:1.2rem}
+.install-box p{color:#c9d7e6;font-size:.95rem}
+.cmd-block{background:#121922;border:1px solid rgba(255,255,255,.12);padding:12px 16px;border-radius:6px;color:#e6edf3;font-size:.86rem;overflow-x:auto;margin-top:10px}
+
+/* Footer */
+.site-footer{background:var(--blue-dark);color:#c2d0de;padding:38px 0 22px;font-size:.9rem;border-top:4px solid var(--blue)}
+.footer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px;margin-bottom:26px}
+.footer-col h4{color:#fff;font-size:.98rem;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:6px}
+.footer-col a{display:block;color:#a8bdd1;padding:3px 0}
+.footer-col a:hover{color:var(--gold);text-decoration:none}
+.footer-bottom{text-align:center;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);color:#8ea3b8;font-size:.85rem}
+
+@media(max-width:860px){
+  .hero-grid{grid-template-columns:1fr}
+  .install-box{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-<div class="grid-bg"></div>
-<div class="wrap">
-<nav>
-  <div class="logo ltr">L&gt; LAILANG 8.0</div>
-  <div class="nav-links">
-    <a href="#features">المميزات</a>
-    <a href="#syntax">القواعد</a>
-    <a href="#modules">المكتبات</a>
-    <a href="#downloads">التحميل</a>
-    <a href="editor.html" style="color:var(--g)">المحرر أونلاين</a>
-  </div>
-</nav>
 
-<header class="hero">
-  <div class="badge ltr">APEX PRODUCTION EDITION · C++20</div>
-  <h1>لغة برمجة <span>مغربية</span> كتخدم<br>فـ الحاسوب، الهاتف، والأردوينو</h1>
-  <p class="lead">Lailang 8.0 لغة سريعة مكتوبة بـ C++20، فيها ذكاء اصطناعي مدمج، قاعدة بيانات SQLAING، محول لأردوينو، ومحرر WebAssembly كيدوز نيشان فـ المتصفح بلا تسطيب.</p>
-  <div class="btns">
-    <a class="btn" href="editor.html">جرّب المحرر أونلاين</a>
-    <a class="btn alt" href="https://github.com/otmantiknolo-dot/lailang-V1/releases/latest/download/Laidroid.apk">تحميل Laidroid 4.0 APK</a>
-    <a class="btn pink" href="lailang_arduino_guide.pdf">دليل أردوينو PDF</a>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <div class="eco-links">
+      <a class="active" href="index.html">Lailang</a>
+      <a href="editor.html">Web IDE</a>
+      <a href="https://github.com/otmantiknolo-dot/lailang-V1/releases/latest/download/Laidroid.apk">Laidroid</a>
+      <a href="https://github.com/otmantiknolo-dot/lailang-hub">Lailang Hub</a>
+      <a href="lailang_arduino_guide.pdf">Arduino PDF</a>
+      <a href="llms.txt">llms.txt</a>
+    </div>
+    <span class="ver-pill ltr">v8.0.0 · C++20</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container">
+    <div class="nav-row">
+      <a class="brand" href="index.html">
+        <div class="brand-mark ltr">L&gt;</div>
+        <div class="brand-text">
+          <span class="brand-name ltr">lailang</span>
+          <span class="brand-sub">Apex Production Edition</span>
+        </div>
+      </a>
+      <nav class="main-nav">
+        <a href="#about">نظرة عامة</a>
+        <a href="#downloads">التحميلات</a>
+        <a href="#syntax">القواعد</a>
+        <a href="#modules">المكتبات</a>
+        <a href="https://github.com/otmantiknolo-dot/lailang-V1">GitHub</a>
+        <a class="cta-nav" href="editor.html">جرّب أونلاين</a>
+      </nav>
+    </div>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>لغة برمجة <span>سهلة وسريعة</span> كتخدم فـ الحاسوب، الهاتف، والأردوينو</h1>
+        <p>Lailang 8.0 لغة برمجة مغربية مكتوبة بـ C++20، كتجمع ما بين بساطة الكود، سرعة الأداء، ذكاء اصطناعي مدمج، قاعدة بيانات SQLAING، وتحويل مباشر للوحات Arduino وESP.</p>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="https://github.com/otmantiknolo-dot/lailang-V1/releases/latest/download/Laidroid.apk">تحميل Laidroid 4.0 APK</a>
+          <a class="btn btn-outline" href="editor.html">فتح المحرر أونلاين</a>
+          <a class="btn btn-outline" href="lailang_arduino_guide.pdf">دليل أردوينو PDF</a>
+        </div>
+      </div>
+
+      <div class="hero-code-box">
+        <div class="code-tabs">
+          <button class="code-tab active" onclick="showTab('basic',this)">مثال بسيط</button>
+          <button class="code-tab" onclick="showTab('ai',this)">الذكاء الاصطناعي</button>
+          <button class="code-tab" onclick="showTab('sql',this)">SQLAING</button>
+          <button class="code-tab" onclick="showTab('ard',this)">Arduino</button>
+        </div>
+        <pre class="hero-pre" id="hero-code"><span class="c"># برنامج بسيط بـ Lailang 8.0</span>
+smiti = <span class="s">"المغرب"</span>
+<span class="f">tba3</span>(<span class="s">"Salam mn "</span> + smiti)
+
+<span class="k">dalla</span> <span class="f">jam3</span>(a, b):
+    <span class="k">rja3</span> a + b
+
+<span class="f">tba3</span>(<span class="s">"Result: "</span> + <span class="f">nas</span>(<span class="f">jam3</span>(10, 32)))</pre>
+        <div class="code-foot">
+          <span class="ltr">Lailang 8.0 WebAssembly</span>
+          <a href="editor.html">تشغيل فـ المحرر &larr;</a>
+        </div>
+      </div>
+    </div>
   </div>
 </header>
 
-<section id="features">
-  <h2>علاش Lailang 8.0؟</h2>
-  <div class="grid">
-    <div class="card">
-      <h3>سرعة عالية (C++20)</h3>
-      <p>محرك خفيف وسريع كيخدم على Linux وAndroid (Laidroid 4.0) وحتى فـ المتصفح عبر WebAssembly.</p>
-    </div>
-    <div class="card">
-      <h3>ذكاء اصطناعي مدمج</h3>
-      <p>دوال جاهزة بحال <code class="ltr">ai_namodaj</code> و<code class="ltr">ai_darreb</code> (Adam + MSE) و<code class="ltr">ai_tawaqqa3</code> باش تصاوب وتدرّب شبكات عصبية نيشان.</p>
-    </div>
-    <div class="card">
-      <h3>SQLAING مدمج</h3>
-      <p>قاعدة بيانات SQL سريعة كتدعم <code class="ltr">:memory:</code> والملفات والمعاملات (<code class="ltr">begin/commit/rollback</code>).</p>
-    </div>
-    <div class="card">
-      <h3>دعم Arduino وESP</h3>
-      <p>حوّل كود Lailang لـ <code class="ltr">.ino</code> وارفعه لـ Uno وNano وMega وLeonardo وESP32 وESP8266.</p>
+<section class="section" id="about">
+  <div class="container">
+    <div class="widgets-grid">
+      <div class="widget">
+        <h3>ابدأ دابا</h3>
+        <p>سواء كنت مبتدئ ولا مطوّر محترف، تقدر تكتب أول برنامج ديالك بـ Lailang فـ أقل من دقيقة بلا أي تسطيب.</p>
+        <ul>
+          <li><a href="editor.html">المحرر أونلاين (Web IDE)</a></li>
+          <li><a href="#syntax">دليل القواعد الأساسية</a></li>
+          <li><a href="llms.txt">مرجع <span class="ltr">llms.txt</span> للذكاء الاصطناعي</a></li>
+        </ul>
+      </div>
+
+      <div class="widget gold-top" id="downloads">
+        <h3>التحميلات</h3>
+        <p>النسخة الحالية: <strong class="ltr">Lailang 8.0.0</strong> و<strong class="ltr">Laidroid 4.0</strong> للأندرويد.</p>
+        <ul>
+          <li><a href="https://github.com/otmantiknolo-dot/lailang-V1/releases/latest/download/Laidroid.apk">تحميل <span class="ltr">Laidroid.apk</span> (Latest)</a></li>
+          <li><a href="lailang_arduino_guide.pdf">دليل أردوينو <span class="ltr">PDF</span> (5 صفحات)</a></li>
+          <li><a href="https://github.com/otmantiknolo-dot/lailang-V1">الكود المصدري على GitHub</a></li>
+        </ul>
+      </div>
+
+      <div class="widget">
+        <h3>الوثائق والقواعد</h3>
+        <p>قواعد واضحة وقريبة من اللغة اليومية، مع دعم البرمجة الكائنية (OOP)، الدوال، وتسيير الأخطاء.</p>
+        <ul>
+          <li><a href="#syntax">جدول الأوامر الأساسية</a></li>
+          <li><a href="#modules">المكتبات المدمجة (Built-ins)</a></li>
+          <li><a href="lailang_arduino_guide.pdf">تحويل الكود لـ <span class="ltr">.ino</span></a></li>
+        </ul>
+      </div>
+
+      <div class="widget gold-top">
+        <h3>المكتبات والمنظومة</h3>
+        <p>وسّع المشاريع ديالك باستعمال المكتبات الخارجية الجاهزة فـ مستودع <span class="ltr">lailang-hub</span>.</p>
+        <ul>
+          <li><a href="https://github.com/otmantiknolo-dot/lailang-hub">استعراض <span class="ltr">lailang-hub</span></a></li>
+          <li>استيراد مباشر بأمر <code class="ltr">jib laigame</code></li>
+          <li>دعم Linux وAndroid وWebAssembly</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
 
-<section>
-  <h2>مثال سريع</h2>
-  <pre><code># برنامج بسيط بـ Lailang 8.0
-smiti = "المغرب"
-tba3("Salam mn " + smiti)
-
-dalla jam3(a, b):
-    rja3 a + b
-
-tba3("النتيجة: " + nas(jam3(10, 32)))</code></pre>
-</section>
-
-<section id="syntax">
-  <h2>جدول القواعد الأساسية</h2>
-  <table>
-    <thead>
-      <tr><th>الأمر</th><th>المعنى بالدارجة</th><th>مثال</th></tr>
-    </thead>
-    <tbody>
-      <tr><td><code>tba3 / ktb</code></td><td>طباعة نص فـ الشاشة</td><td><code>tba3("Salam")</code></td></tr>
-      <tr><td><code>ila / wla_ila / wla</code></td><td>الشروط</td><td><code>ila x &gt; 5:</code></td></tr>
-      <tr><td><code>madam</code></td><td>حلقة ما دام الشرط صحيح</td><td><code>madam i &lt; 10:</code></td></tr>
-      <tr><td><code>kol x f list:</code></td><td>الدوران على قائمة</td><td><code>kol item f lst:</code></td></tr>
-      <tr><td><code>dalla / rja3</code></td><td>تعريف دالة ورجوع قيمة</td><td><code>dalla f(a): rja3 a*2</code></td></tr>
-      <tr><td><code>klas</code></td><td>تعريف كلاس (OOP)</td><td><code>klas User:</code></td></tr>
-      <tr><td><code>jareb / khata e:</code></td><td>تسيير الأخطاء</td><td><code>jareb: x = 1/0</code></td></tr>
-      <tr><td><code>jib mylib</code></td><td>استيراد مكتبة (بلا علامات تنصيص)</td><td><code>jib laigame</code></td></tr>
-      <tr><td><code>nas / raqm / tol</code></td><td>تحويل لنص / رقم / طول</td><td><code>nas(42)</code></td></tr>
-    </tbody>
-  </table>
-</section>
-
-<section id="modules">
-  <h2>المكتبات المدمجة (Built-in Modules)</h2>
-  <div class="grid">
-    <div class="card">
-      <h3>Core / Web / Crypto</h3>
-      <p><code class="ltr">sha256</code>, <code class="ltr">b64_encode</code>, <code class="ltr">b64_decode</code>, <code class="ltr">regex_*</code>, <code class="ltr">tcp_*</code>, <code class="ltr">http_server</code>, <code class="ltr">qra_milaf</code>, <code class="ltr">ktb_milaf</code>, <code class="ltr">json_l_nas</code>, <code class="ltr">nas_l_json</code>, <code class="ltr">tawazi</code>, <code class="ltr">waqt</code>, <code class="ltr">achwa2i</code>.</p>
-    </div>
-    <div class="card">
-      <h3>Lailang AI</h3>
-      <p><code class="ltr">ai_namodaj</code>, <code class="ltr">ai_darreb</code>, <code class="ltr">ai_tawaqqa3</code>, <code class="ltr">ai_hfed</code>, <code class="ltr">ai_jib</code>, <code class="ltr">ai_diqqa</code> مع <code class="ltr">tanh</code> و<code class="ltr">relu</code> و<code class="ltr">sigmoid</code> و<code class="ltr">gelu</code>.</p>
-    </div>
-    <div class="card">
-      <h3>SQLAING</h3>
-      <p><code class="ltr">sqlaing_ftah</code>, <code class="ltr">sqlaing_table</code>, <code class="ltr">sqlaing_index</code>, <code class="ltr">sqlaing_zid</code>, <code class="ltr">sqlaing_jib</code>, <code class="ltr">sqlaing_baddel</code>, <code class="ltr">sqlaing_msah</code>, <code class="ltr">sqlaing_sql</code>.</p>
-    </div>
-    <div class="card">
-      <h3>Arduino</h3>
-      <p><code class="ltr">arduino_hawwel</code>, <code class="ltr">arduino_ino</code>, <code class="ltr">arduino_bni</code>, <code class="ltr">arduino_ref3</code>, <code class="ltr">arduino_ports</code> + دعم Servo وHC-SR04 وLCD I2C وDHT11/22.</p>
+<section class="section soft" id="syntax">
+  <div class="container">
+    <h2 class="section-title">جدول القواعد الأساسية</h2>
+    <p class="section-sub">أهم الكلمات المفتاحية والدوال اللي غادي تحتاج فـ Lailang 8.0.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الأمر</th><th>المعنى بالدارجة</th><th>مثال تطبيقي</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>tba3 / ktb</code></td><td>طباعة نص أو نتيجة فـ الشاشة</td><td><code>tba3("Salam")</code></td></tr>
+          <tr><td><code>ila / wla_ila / wla</code></td><td>الشروط (if / elif / else)</td><td><code>ila x &gt; 5:</code></td></tr>
+          <tr><td><code>madam</code></td><td>حلقة ما دام الشرط صحيح</td><td><code>madam i &lt; 10:</code></td></tr>
+          <tr><td><code>kol x f list:</code></td><td>الدوران على عناصر قائمة</td><td><code>kol item f lst:</code></td></tr>
+          <tr><td><code>dalla / rja3</code></td><td>تعريف دالة ورجوع قيمة</td><td><code>dalla f(a): rja3 a * 2</code></td></tr>
+          <tr><td><code>klas</code></td><td>تعريف كلاس (OOP) مع <code>init</code></td><td><code>klas User:</code></td></tr>
+          <tr><td><code>jareb / khata e:</code></td><td>تسيير الأخطاء والاستثناءات</td><td><code>jareb: x = 1/0</code></td></tr>
+          <tr><td><code>jib mylib</code></td><td>استيراد مكتبة (بلا علامات تنصيص)</td><td><code>jib laigame</code></td></tr>
+          <tr><td><code>nas / raqm / tol</code></td><td>تحويل لنص / رقم / حساب الطول</td><td><code>nas(42)</code></td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
 
-<section id="downloads">
-  <h2>روابط ومصادر مهمة</h2>
-  <div class="grid">
-    <div class="card">
-      <h3>Laidroid 4.0 (Android)</h3>
-      <p>محرر كامل للهاتف مع تلوين الكود، أرقام الأسطر، Preview لـ HTML/CSS/JS، وقوالب جاهزة.</p>
-      <p style="margin-top:10px"><a class="ltr" style="color:var(--g)" href="https://github.com/otmantiknolo-dot/lailang-V1/releases/latest/download/Laidroid.apk">Laidroid.apk (Latest)</a></p>
+<section class="section" id="modules">
+  <div class="container">
+    <h2 class="section-title">المكتبات المدمجة (Built-in Modules)</h2>
+    <p class="section-sub">كلشي جاي مدمج فـ محرك C++20 بلا ما تحتاج تثبت حزم إضافية.</p>
+    <div class="mod-grid">
+      <div class="mod-card">
+        <h3>Core / Web / Crypto <span class="tag ltr">STD</span></h3>
+        <p><code>sha256</code>, <code>b64_encode</code>, <code>b64_decode</code>, <code>regex_match</code>, <code>regex_find</code>, <code>regex_replace</code>, <code>tcp_*</code>, <code>http_server</code>, <code>qra_milaf</code>, <code>ktb_milaf</code>, <code>json_l_nas</code>, <code>nas_l_json</code>, <code>tawazi</code>, <code>waqt</code>, <code>tarikh</code>, <code>achwa2i</code>.</p>
+      </div>
+      <div class="mod-card">
+        <h3>Lailang AI <span class="tag ltr">ML</span></h3>
+        <p>بناء وتدريب الشبكات العصبية باستعمال Adam + MSE: <code>ai_namodaj</code>, <code>ai_darreb</code>, <code>ai_tawaqqa3</code>, <code>ai_hfed</code>, <code>ai_jib</code>, <code>ai_diqqa</code> مع دوال التفعيل <code>tanh</code>, <code>relu</code>, <code>sigmoid</code>, <code>gelu</code>.</p>
+      </div>
+      <div class="mod-card">
+        <h3>SQLAING <span class="tag ltr">SQL</span></h3>
+        <p>قاعدة بيانات SQL سريعة كتدعم <code>:memory:</code> والملفات والمعاملات: <code>sqlaing_ftah</code>, <code>sqlaing_table</code>, <code>sqlaing_index</code>, <code>sqlaing_begin</code>, <code>sqlaing_commit</code>, <code>sqlaing_rollback</code>, <code>sqlaing_zid</code>, <code>sqlaing_jib</code>, <code>sqlaing_baddel</code>, <code>sqlaing_msah</code>, <code>sqlaing_sql</code>.</p>
+      </div>
+      <div class="mod-card">
+        <h3>Arduino &amp; ESP <span class="tag ltr">IoT</span></h3>
+        <p>تحويل ورفع مباشر لـ <code>uno</code>, <code>nano</code>, <code>mega</code>, <code>leonardo</code>, <code>esp32</code>, <code>esp8266</code>: <code>arduino_hawwel</code>, <code>arduino_ino</code>, <code>arduino_bni</code>, <code>arduino_ref3</code>, <code>arduino_ports</code> + دعم Servo وHC-SR04 وLCD I2C وDHT11/22.</p>
+      </div>
     </div>
-    <div class="card">
-      <h3>دليل أردوينو PDF</h3>
-      <p>دليل من 5 صفحات بالدارجة/العربية كيفاش تبرمج اللوحات الإلكترونية بـ Lailang.</p>
-      <p style="margin-top:10px"><a class="ltr" style="color:var(--p)" href="lailang_arduino_guide.pdf">lailang_arduino_guide.pdf</a></p>
-    </div>
-    <div class="card">
-      <h3>مستودع المكتبات (Hub)</h3>
-      <p>مكتبات خارجية بحال <code class="ltr">laigame</code> باش تزيد القدرات ديال اللغة.</p>
-      <p style="margin-top:10px"><a class="ltr" style="color:var(--c)" href="https://github.com/otmantiknolo-dot/lailang-hub">lailang-hub</a></p>
-    </div>
-    <div class="card">
-      <h3>مرجع الذكاء الاصطناعي</h3>
-      <p>ملف <code class="ltr">llms.txt</code> باش أي ذكاء اصطناعي يفهم قواعد Lailang مزيان.</p>
-      <p style="margin-top:10px"><a class="ltr" style="color:var(--c)" href="llms.txt">llms.txt</a></p>
+
+    <div class="install-box" style="margin-top:34px">
+      <div>
+        <h3>جرّب Lailang فـ Linux أو Kali</h3>
+        <p>نسخ المستودع وبدا تخدم نيشان من التيرمينال:</p>
+        <pre class="cmd-block">git clone https://github.com/otmantiknolo-dot/lailang-V1.git &amp;&amp; cd lailang-V1 &amp;&amp; bash install.sh</pre>
+      </div>
+      <div>
+        <a class="btn btn-gold" href="editor.html">ولا جرّبها فـ المتصفح</a>
+      </div>
     </div>
   </div>
 </section>
 
-<footer>
-  <p>Lailang 8.0 — مصاوب بـ شغف من طرف <a class="ltr" href="https://github.com/otmantiknolo-dot/lailang-V1">otmantiknolo-dot</a> · <a href="editor.html">المحرر أونلاين</a></p>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>حول Lailang</h4>
+        <a href="#about">نظرة عامة</a>
+        <a href="#syntax">القواعد الأساسية</a>
+        <a href="#modules">المكتبات المدمجة</a>
+      </div>
+      <div class="footer-col">
+        <h4>التحميلات</h4>
+        <a href="https://github.com/otmantiknolo-dot/lailang-V1/releases/latest/download/Laidroid.apk">Laidroid 4.0 APK</a>
+        <a href="lailang_arduino_guide.pdf">دليل أردوينو PDF</a>
+        <a href="editor.html">Web IDE أونلاين</a>
+      </div>
+      <div class="footer-col">
+        <h4>المطوّرين</h4>
+        <a class="ltr" href="https://github.com/otmantiknolo-dot/lailang-V1">lailang-V1 (GitHub)</a>
+        <a class="ltr" href="https://github.com/otmantiknolo-dot/lailang-hub">lailang-hub</a>
+        <a class="ltr" href="llms.txt">llms.txt</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>Lailang 8.0 · Apex Production Edition — مصاوب من طرف <span class="ltr">otmantiknolo-dot</span></p>
+    </div>
+  </div>
 </footer>
-</div>
+
+<script>
+const snippets = {
+  basic: `<span class="c"># برنامج بسيط بـ Lailang 8.0</span>
+smiti = <span class="s">"المغرب"</span>
+<span class="f">tba3</span>(<span class="s">"Salam mn "</span> + smiti)
+
+<span class="k">dalla</span> <span class="f">jam3</span>(a, b):
+    <span class="k">rja3</span> a + b
+
+<span class="f">tba3</span>(<span class="s">"Result: "</span> + <span class="f">nas</span>(<span class="f">jam3</span>(10, 32)))`,
+  ai: `<span class="c"># تدريب شبكة عصبية لـ XOR</span>
+m = <span class="f">ai_namodaj</span>([2, 4, 1], <span class="s">"tanh"</span>)
+X = [[0,0], [0,1], [1,0], [1,1]]
+Y = [[0], [1], [1], [0]]
+<span class="f">ai_darreb</span>(m, X, Y, 1500, 0.05)
+<span class="f">tba3</span>(<span class="f">ai_tawaqqa3</span>(m, [1, 0]))`,
+  sql: `<span class="c"># قاعدة بيانات SQLAING فـ الذاكرة</span>
+db = <span class="f">sqlaing_ftah</span>(<span class="s">":memory:"</span>)
+<span class="f">sqlaing_table</span>(db, <span class="s">"users"</span>)
+<span class="f">sqlaing_zid</span>(db, <span class="s">"users"</span>, {<span class="s">"nom"</span>: <span class="s">"Otmane"</span>})
+<span class="f">tba3</span>(<span class="f">sqlaing_jib</span>(db, <span class="s">"users"</span>, {}))`,
+  ard: `<span class="c"># تحويل كود Lailang لـ Arduino</span>
+code = <span class="s">"tba3('LED ON')"</span>
+ino = <span class="f">arduino_ino</span>(code)
+<span class="f">tba3</span>(ino)`
+};
+function showTab(key, btn){
+  document.getElementById('hero-code').innerHTML = snippets[key];
+  document.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
 </body>
 </html>
