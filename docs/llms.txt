@@ -1,0 +1,44 @@
+# Lailang 8.0 - AI Reference Guide (llms.txt)
+Lailang is a C++20 programming language with Moroccan Darija (Latin/Arabizi) keywords, Python-like indentation, built-in Neural Networks (Lailang AI), built-in database (SQLAING), JSON, Regex, Crypto, Concurrency, and an Arduino/ESP transpiler module.
+
+## 1. Critical Syntax Rules
+- Indentation-based blocks (4 spaces). No {} for blocks.
+- Comments start with # (NOT //).
+- Imports: jib mylib (NO quotes! Searches ., ./libs, ~/.lailang/libs).
+- No ++, --, or ternary ? :.
+- Use nas(x) for string conversion (NOT nass(x)).
+- Run scripts with: lailang file.lai
+
+## 2. Keywords
+- Control flow: ila (if), awla (elif), wla_ila (elif), wla: (else), madam (while), kol x f list: (for-in), hbas (break), kml (continue), doz (pass)
+- Functions & OOP: dalla name(a, b):, rja3 expr, klas Name:, constructor: dalla init(self, ...):
+- Errors: jareb: / khata e:, armi msg
+- Logic & Literals: sah, ghalat, walo, w, aw, machi
+
+## 3. Core Built-ins
+- Output: tba3(...), ktb(...)
+- Types & Lists: nas(x), raqm(x), tol(x), zid(list, item), hata(n)
+- Time & Random: tarikh(), waqt(), n3as(ms), achwa2i(min, max)
+- Files & JSON: qra_milaf(path), ktb_milaf(path, text), json_l_nas(val), nas_l_json(str)
+- Regex: regex_match(pat, text), regex_find(pat, text), regex_replace(pat, text, repl)
+- Crypto: sha256(str), b64_encode(str), b64_decode(str)
+- Concurrency: ta2akkod(cond, msg), tawazi(fn), intidar(id), qanat_jadid(), qanat_rsel(ch, val), qanat_jib(ch)
+
+## 4. SQLAING Database
+- db = sqlaing_ftah(":memory:")
+- sqlaing_table(db, "table_name") (2 args)
+- sqlaing_zid(db, "table_name", {"col": val})
+- sqlaing_jib(db, "table_name", {}) (3 args)
+- Also: sqlaing_baddel, sqlaing_msah, sqlaing_index, sqlaing_begin, sqlaing_commit, sqlaing_rollback, sqlaing_sql
+
+## 5. Lailang AI
+- model = ai_namodaj([2, 8, 1], "tanh") (tanh | relu | sigmoid | gelu)
+- res = ai_darreb(model, X, Y, epochs, lr)
+- pred = ai_tawaqqa3(model, [x1, x2])
+- ai_hfed(model, "m.laimodel") / ai_jib("m.laimodel")
+- acc = ai_diqqa(model, X, Y)
+
+## 6. Arduino Module (stdlib_arduino)
+- arduino_ino(code_str), arduino_hawwel(file.lai), arduino_bni(file.lai, board), arduino_ref3(file.lai, board, port), arduino_ports()
+- Boards: uno, nano, mega, leonardo, esp32, esp8266
+- DSL: dalla ibda():, dalla dawr():, pin_mode, kteb_raqmi, qra_raqmi, qra_tanazuri, kteb_tanazuri, tsenna, tsenna_micro, waqt(), serial_bda, tba3, servo_rbet, servo_zawiya, masafa, lcd_bda, lcd_msa7, lcd_mawd3, lcd_kteb, dht_bda, dht_harara, dht_rotoba
