@@ -9,6 +9,7 @@
 #include "stdlib_crypto.hpp"
 #include "stdlib_http_client.hpp"
 #include "ai/tensor.hpp"
+#include "stdlib_ffi.hpp"
 #include "vm.hpp"
 #include "lexer.hpp"
 #include "parser.hpp"
@@ -21,6 +22,34 @@
 #include <sstream>
 
 namespace lailang {
+
+static bool deep_equal(const Value& a, const Value& b, int depth = 0) {
+    if (depth > 32) return false;
+    if (a.is_none() && b.is_none()) return true;
+    if (a.is_number() && b.is_number()) return std::get<double>(a.data) == std::get<double>(b.data);
+    if (a.is_string() && b.is_string()) return std::get<std::string>(a.data) == std::get<std::string>(b.data);
+    if (a.is_bool() && b.is_bool()) return std::get<bool>(a.data) == std::get<bool>(b.data);
+    if (a.is_list() && b.is_list()) {
+        const auto& la = *std::get<ListPtr>(a.data);
+        const auto& lb = *std::get<ListPtr>(b.data);
+        if (la.size() != lb.size()) return false;
+        for (size_t i = 0; i < la.size(); ++i) {
+            if (!deep_equal(la[i], lb[i], depth + 1)) return false;
+        }
+        return true;
+    }
+    if (a.is_dict() && b.is_dict()) {
+        const auto& da = *std::get<DictPtr>(a.data);
+        const auto& db = *std::get<DictPtr>(b.data);
+        if (da.size() != db.size()) return false;
+        for (const auto& kv : da) {
+            auto it = db.find(kv.first);
+            if (it == db.end() || !deep_equal(kv.second, it->second, depth + 1)) return false;
+        }
+        return true;
+    }
+    return false;
+}
 
 bool Value::is_truthy() const {
     if (is_none()) return false;
@@ -105,6 +134,7 @@ Interpreter::Interpreter() {
     register_crypto_stdlib(*globals_);
     register_http_client_stdlib(*globals_);
     register_tensor_stdlib(*globals_);
+    register_ffi_stdlib(*globals_);
     // Tri-Mode builtin aliases (English + French -> Darija)
     auto alias = [&](const char* dst, const char* src) {
         try { globals_->set(dst, globals_->get(src, 0)); } catch (...) {}
@@ -808,17 +838,9 @@ Value Interpreter::eval_expr(const Expr* expr) {
                 }
                 throw RuntimeError("'%' khaso arqam", e->line);
             case TokenType::EQ:
-                if (left.is_none() && right.is_none()) return Value(true);
-                if (left.is_number() && right.is_number()) return Value(std::get<double>(left.data) == std::get<double>(right.data));
-                if (left.is_string() && right.is_string()) return Value(std::get<std::string>(left.data) == std::get<std::string>(right.data));
-                if (left.is_bool() && right.is_bool()) return Value(std::get<bool>(left.data) == std::get<bool>(right.data));
-                return Value(false);
+                return Value(deep_equal(left, right));
             case TokenType::NEQ:
-                if (left.is_none() && right.is_none()) return Value(false);
-                if (left.is_number() && right.is_number()) return Value(std::get<double>(left.data) != std::get<double>(right.data));
-                if (left.is_string() && right.is_string()) return Value(std::get<std::string>(left.data) != std::get<std::string>(right.data));
-                if (left.is_bool() && right.is_bool()) return Value(std::get<bool>(left.data) != std::get<bool>(right.data));
-                return Value(true);
+                return Value(!deep_equal(left, right));
             case TokenType::LT:
                 if (left.is_number() && right.is_number()) return Value(std::get<double>(left.data) < std::get<double>(right.data));
                 throw RuntimeError("'<' khaso arqam", e->line);
