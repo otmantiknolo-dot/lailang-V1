@@ -6,6 +6,9 @@
 #include "stdlib_core_pro.hpp"
 #include "stdlib_ai.hpp"
 #include "stdlib_arduino.hpp"
+#include "stdlib_crypto.hpp"
+#include "stdlib_http_client.hpp"
+#include "ai/tensor.hpp"
 #include "vm.hpp"
 #include "lexer.hpp"
 #include "parser.hpp"
@@ -99,6 +102,19 @@ Interpreter::Interpreter() {
     register_core_pro_stdlib(*globals_);
     register_ai_stdlib(*globals_);
     register_arduino_stdlib(*globals_);
+    register_crypto_stdlib(*globals_);
+    register_http_client_stdlib(*globals_);
+    register_tensor_stdlib(*globals_);
+    // Tri-Mode builtin aliases (English + French -> Darija)
+    auto alias = [&](const char* dst, const char* src) {
+        try { globals_->set(dst, globals_->get(src, 0)); } catch (...) {}
+    };
+    alias("print", "tba3"); alias("write", "tba3"); alias("ecrire", "tba3"); alias("afficher", "tba3");
+    alias("str", "nas"); alias("text", "nas"); alias("texte", "nas");
+    alias("num", "raqm"); alias("number", "raqm"); alias("nombre", "raqm");
+    alias("len", "tol"); alias("length", "tol"); alias("longueur", "tol");
+    alias("append", "zid"); alias("push", "zid"); alias("ajouter", "zid");
+    alias("range", "hata"); alias("plage", "hata");
 }
 
 Interpreter::~Interpreter() {
@@ -125,7 +141,14 @@ std::string Interpreter::read_input() const {
 }
 
 void Interpreter::register_builtins() {
-    globals_->set("tba3", std::make_shared<NativeFunc>(NativeFunc{"tba3", -1, [this](Interpreter&, const std::vector<Value>& args, int) -> Value { std::string out; for (size_t i = 0; i < args.size(); ++i) { if (i > 0) out += " "; out += args[i].to_string(); } out += "\n"; emit_output(out); return Value(); }}));
+    auto ktb_fn = std::make_shared<NativeFunc>(NativeFunc{
+        "tba3", -1, [this](Interpreter&, const std::vector<Value>& args, int) -> Value {
+            std::string out;
+            for (size_t i = 0; i < args.size(); ++i) { if (i > 0) out += " "; out += args[i].to_string(); }
+            out += "\n"; emit_output(out); return Value();
+        }
+    });
+    globals_->set("tba3", ktb_fn);
     globals_->set("ktb", std::make_shared<NativeFunc>(NativeFunc{
         "ktb", -1,
         [this](Interpreter&, const std::vector<Value>& args, int) -> Value {
@@ -140,7 +163,6 @@ void Interpreter::register_builtins() {
         }
     }));
 
-    globals_->set("tba3", globals_->get("ktb", 0));
     globals_->set("qra", std::make_shared<NativeFunc>(NativeFunc{
         "qra", -1,
         [this](Interpreter&, const std::vector<Value>& args, int line) -> Value {
@@ -862,8 +884,14 @@ Value Interpreter::call_value(const Value& callee, const std::vector<Value>& arg
         }
         if (lf->bytecode) {
             recursion_depth_++;
-            try { Value res = run_bytecode_vm(*this, *lf->bytecode, full_args, lf->closure, line); recursion_depth_--; return res; }
-            catch (...) { recursion_depth_--; throw; }
+            try {
+                Value res = run_bytecode_vm(*this, *lf->bytecode, full_args, lf->closure, line);
+                recursion_depth_--;
+                return res;
+            } catch (...) {
+                recursion_depth_--;
+                throw;
+            }
         }
         auto fn_env = std::make_shared<Environment>(lf->closure);
         tracked_envs_.push_back(fn_env);

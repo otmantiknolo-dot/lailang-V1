@@ -3,7 +3,12 @@
 #include <array>
 #include <condition_variable>
 #include <cstdint>
+#include <cmath>
 #include <cstring>
+#include <fstream>
+#ifndef __EMSCRIPTEN__
+#include <dlfcn.h>
+#endif
 #include <future>
 #include <iomanip>
 #include <memory>
@@ -167,5 +172,111 @@ void register_core_pro_stdlib(Environment& globals) {
     globals.set("tcp_close", std::make_shared<NativeFunc>(NativeFunc{"tcp_close", 1, [](Interpreter&, const std::vector<Value>& a, int) -> Value {
         std::lock_guard<std::mutex> lk(g_conc_mtx); auto it = g_sockets.find(std::get<std::string>(a[0].data)); if (it != g_sockets.end()) { close(it->second); g_sockets.erase(it); } return Value(true);
     }}));
+
+    // --- Systems, Binary, Antivirus & FFI (Lailang 9.0 Core) ---
+    globals.set("bytes_qra", std::make_shared<NativeFunc>(NativeFunc{"bytes_qra", 1, [](Interpreter&, const std::vector<Value>& a, int l) -> Value {
+        if (!a[0].is_string()) throw RuntimeError("bytes_qra(path) khasha nas", l);
+        std::ifstream f(std::get<std::string>(a[0].data), std::ios::binary);
+        if (!f) throw RuntimeError("Ma ymknch nftah l-milaf: " + std::get<std::string>(a[0].data), l);
+        std::ostringstream oss; oss << f.rdbuf(); return Value(oss.str());
+    }}));
+    globals.set("bytes_kteb", std::make_shared<NativeFunc>(NativeFunc{"bytes_kteb", 2, [](Interpreter&, const std::vector<Value>& a, int l) -> Value {
+        if (!a[0].is_string() || !a[1].is_string()) throw RuntimeError("bytes_kteb(path, data) khasha 2 nas", l);
+        std::ofstream f(std::get<std::string>(a[0].data), std::ios::binary);
+        if (!f) throw RuntimeError("Ma ymknch nkteb l-milaf: " + std::get<std::string>(a[0].data), l);
+        const std::string& d = std::get<std::string>(a[1].data);
+        f.write(d.data(), static_cast<std::streamsize>(d.size())); return Value(true);
+    }}));
+    globals.set("bytes_hex", std::make_shared<NativeFunc>(NativeFunc{"bytes_hex", 1, [](Interpreter&, const std::vector<Value>& a, int l) -> Value {
+        if (!a[0].is_string()) throw RuntimeError("bytes_hex(data) khasha nas", l);
+        static constexpr char HEX[] = "0123456789abcdef";
+        const std::string& d = std::get<std::string>(a[0].data);
+        std::string out; out.reserve(d.size() * 2);
+        for (unsigned char c : d) { out.push_back(HEX[c >> 4]); out.push_back(HEX[c & 0x0F]); }
+        return Value(out);
+    }}));
+    globals.set("hex_bytes", std::make_shared<NativeFunc>(NativeFunc{"hex_bytes", 1, [](Interpreter&, const std::vector<Value>& a, int l) -> Value {
+        if (!a[0].is_string()) throw RuntimeError("hex_bytes(hex) khasha nas", l);
+        const std::string& h = std::get<std::string>(a[0].data);
+        if (h.size() % 2 != 0) throw RuntimeError("hex_bytes: tol khaso ykon zawji", l);
+        auto hv = [](char c) -> int {
+            if (c >= '0' && c <= '9') return c - '0';
+            if (c >= 'a' && c <= 'f') return 10 + c - 'a';
+            if (c >= 'A' && c <= 'F') return 10 + c - 'A';
+            return -1;
+        };
+        std::string out; out.reserve(h.size() / 2);
+        for (size_t i = 0; i < h.size(); i += 2) {
+            int hi = hv(h[i]), lo = hv(h[i + 1]);
+            if (hi < 0 || lo < 0) throw RuntimeError("hex_bytes: harf machi hex", l);
+            out.push_back(static_cast<char>((hi << 4) | lo));
+        }
+        return Value(out);
+    }}));
+    globals.set("sha256_file", std::make_shared<NativeFunc>(NativeFunc{"sha256_file", 1, [](Interpreter&, const std::vector<Value>& a, int l) -> Value {
+        if (!a[0].is_string()) throw RuntimeError("sha256_file(path) khasha nas", l);
+        std::ifstream f(std::get<std::string>(a[0].data), std::ios::binary);
+        if (!f) throw RuntimeError("Ma ymknch nftah l-milaf: " + std::get<std::string>(a[0].data), l);
+        std::ostringstream oss; oss << f.rdbuf();
+        return Value(sha256_hex(oss.str()));
+    }}));
+    globals.set("bytes_search", std::make_shared<NativeFunc>(NativeFunc{"bytes_search", 2, [](Interpreter&, const std::vector<Value>& a, int l) -> Value {
+        if (!a[0].is_string() || !a[1].is_string()) throw RuntimeError("bytes_search(data, pattern) khasha 2 nas", l);
+        const std::string& hay = std::get<std::string>(a[0].data);
+        const std::string& pat = std::get<std::string>(a[1].data);
+        auto res = std::make_shared<std::vector<Value>>();
+        if (pat.empty()) return Value(res);
+        size_t pos = 0;
+        while ((pos = hay.find(pat, pos)) != std::string::npos) {
+            res->emplace_back(static_cast<double>(pos));
+            pos += 1;
+        }
+        return Value(res);
+    }}));
+    globals.set("entropy", std::make_shared<NativeFunc>(NativeFunc{"entropy", 1, [](Interpreter&, const std::vector<Value>& a, int l) -> Value {
+        if (!a[0].is_string()) throw RuntimeError("entropy(data) khasha nas", l);
+        const std::string& d = std::get<std::string>(a[0].data);
+        if (d.empty()) return Value(0.0);
+        uint64_t freq[256] = {};
+        for (unsigned char c : d) freq[c]++;
+        double ent = 0.0, n = static_cast<double>(d.size());
+        for (int i = 0; i < 256; ++i) {
+            if (freq[i] > 0) { double p = static_cast<double>(freq[i]) / n; ent -= p * std::log2(p); }
+        }
+        return Value(ent);
+    }}));
+#ifndef __EMSCRIPTEN__
+    static std::unordered_map<std::string, void*> g_ffi_libs;
+    globals.set("ffi_load", std::make_shared<NativeFunc>(NativeFunc{"ffi_load", 1, [](Interpreter&, const std::vector<Value>& a, int l) -> Value {
+        if (!a[0].is_string()) throw RuntimeError("ffi_load(path.so) khasha nas", l);
+        void* h = dlopen(std::get<std::string>(a[0].data).c_str(), RTLD_LAZY);
+        if (!h) { const char* err = dlerror(); throw RuntimeError(std::string("FFI dlopen fchel: ") + (err ? err : "unknown"), l); }
+        std::lock_guard<std::mutex> lk(g_conc_mtx);
+        std::string id = "ffi_" + std::to_string(g_next_conc_id++);
+        g_ffi_libs[id] = h;
+        return Value(id);
+    }}));
+    globals.set("ffi_call_d", std::make_shared<NativeFunc>(NativeFunc{"ffi_call_d", 3, [](Interpreter&, const std::vector<Value>& a, int l) -> Value {
+        if (!a[0].is_string() || !a[1].is_string() || !a[2].is_list()) throw RuntimeError("ffi_call_d(lib, sym, [args])", l);
+        void* h = nullptr;
+        { std::lock_guard<std::mutex> lk(g_conc_mtx); auto it = g_ffi_libs.find(std::get<std::string>(a[0].data)); if (it == g_ffi_libs.end()) throw RuntimeError("FFI lib ma kaynach", l); h = it->second; }
+        dlerror();
+        void* sym = dlsym(h, std::get<std::string>(a[1].data).c_str());
+        if (!sym) throw RuntimeError("FFI dlsym ma lqach: " + std::get<std::string>(a[1].data), l);
+        const auto& args = *std::get<ListPtr>(a[2].data);
+        auto num = [&](size_t i) -> double { return std::get<double>(args[i].data); };
+        if (args.size() == 0) return Value(reinterpret_cast<double(*)()>(sym)());
+        if (args.size() == 1) return Value(reinterpret_cast<double(*)(double)>(sym)(num(0)));
+        if (args.size() == 2) return Value(reinterpret_cast<double(*)(double, double)>(sym)(num(0), num(1)));
+        if (args.size() == 3) return Value(reinterpret_cast<double(*)(double, double, double)>(sym)(num(0), num(1), num(2)));
+        throw RuntimeError("ffi_call_d: katd3am 0..3 double args", l);
+    }}));
+    globals.set("ffi_close", std::make_shared<NativeFunc>(NativeFunc{"ffi_close", 1, [](Interpreter&, const std::vector<Value>& a, int) -> Value {
+        std::lock_guard<std::mutex> lk(g_conc_mtx);
+        auto it = g_ffi_libs.find(std::get<std::string>(a[0].data));
+        if (it != g_ffi_libs.end()) { dlclose(it->second); g_ffi_libs.erase(it); }
+        return Value(true);
+    }}));
+#endif
 }
 }  // namespace lailang

@@ -11,7 +11,7 @@
 #include <vector>
 
 namespace {
-void print_diagnostic(const std::string& file_name, const std::string& source, const std::string& msg, int line) {
+void print_diagnostic(const std::string& file_name, const std::string& source, const std::string& msg, int line, const std::vector<std::string>& trace = {}) {
     std::cerr << "\n\033[31m[Khata]\033[0m " << msg << "\n";
     if (line > 0) {
         std::cerr << "  --> " << file_name << ":" << line << "\n";
@@ -20,6 +20,10 @@ void print_diagnostic(const std::string& file_name, const std::string& source, c
             if (idx == line) { std::cerr << "   " << line << " | " << cur << "\n     | ^^^\n"; break; }
             idx++;
         }
+    }
+    if (!trace.empty()) {
+        std::cerr << "  \033[33mStack Trace:\033[0m\n";
+        for (const auto& frame : trace) std::cerr << "    at " << frame << "\n";
     }
 }
 void run_source(const std::string& source, lailang::Interpreter& interp, const std::string& base_dir) {
@@ -34,7 +38,7 @@ void run_repl() {
         std::cout << "lai> "; if (!std::getline(std::cin, line)) break;
         if (line == "khroj" || line == "exit") break; if (line.empty()) continue;
         try { run_source(line + "\n", interp, "."); }
-        catch (const lailang::RuntimeError& e) { print_diagnostic("<repl>", line, e.what(), e.line); }
+        catch (const lailang::RuntimeError& e) { print_diagnostic("<repl>", line, e.what(), e.line, e.trace); }
         catch (const std::exception& e) { std::cerr << "[Khata] " << e.what() << "\n"; }
     }
 }
@@ -67,7 +71,7 @@ int cmd_build(const std::string& input_file, const std::string& output_bin) {
     for (size_t i = 0; i < src.size(); ++i) { if (i > 0) out << ","; out << static_cast<unsigned int>(static_cast<unsigned char>(src[i])); }
     out << "};\n    std::string source(reinterpret_cast<const char*>(kCode), " << src.size() << ");\n    lailang::Interpreter interp;\n    try { lailang::Lexer l(source); auto t=l.tokenize(); lailang::Parser p(std::move(t)); auto s=p.parse(); interp.execute(s, \".\"); } catch (const std::exception& e) { std::cerr << \"[Khata] \" << e.what() << \"\\n\"; return 1; }\n    return 0;\n}\n";
     out.close();
-    std::string cmd = "g++ -std=c++20 -O3 -march=native -pthread -I\"" + rdir + "\" \"" + tmp_cpp + "\" \"" + rdir + "/lexer.cpp\" \"" + rdir + "/parser.cpp\" \"" + rdir + "/interpreter.cpp\" \"" + rdir + "/stdlib_web.cpp\" \"" + rdir + "/sqlaing.cpp\" \"" + rdir + "/stdlib_gfx_gpu.cpp\" \"" + rdir + "/stdlib_core_pro.cpp\" \"" + rdir + "/vm.cpp\" -o \"" + output_bin + "\"";
+    std::string cmd = "g++ -std=c++20 -O3 -march=native -pthread -I\"" + rdir + "\" \"" + tmp_cpp + "\" \"" + rdir + "/lexer.cpp\" \"" + rdir + "/parser.cpp\" \"" + rdir + "/interpreter.cpp\" \"" + rdir + "/stdlib_web.cpp\" \"" + rdir + "/sqlaing.cpp\" \"" + rdir + "/stdlib_gfx_gpu.cpp\" \"" + rdir + "/stdlib_core_pro.cpp\" \"" + rdir + "/vm.cpp\" -ldl -o \"" + output_bin + "\"";
     std::cout << "[Lailang Build] Compiling " << input_file << " -> " << output_bin << " ...\n";
     int rc = std::system(cmd.c_str()); std::filesystem::remove(tmp_cpp);
     if (rc == 0) std::cout << "\033[32m[Najah]\033[0m Binary jahiz: ./" << output_bin << "\n";
@@ -79,7 +83,7 @@ int cmd_test(const std::string& test_file) {
     std::ostringstream ss; ss << in.rdbuf(); std::string source = ss.str();
     lailang::Interpreter interp;
     try { run_source(source, interp, p.has_parent_path() ? p.parent_path().string() : "."); }
-    catch (const lailang::RuntimeError& e) { print_diagnostic(test_file, source, e.what(), e.line); return 1; }
+    catch (const lailang::RuntimeError& e) { print_diagnostic(test_file, source, e.what(), e.line, e.trace); return 1; }
     catch (const std::exception& e) { std::cerr << "[Khata] " << e.what() << "\n"; return 1; }
     int passed = 0, failed = 0;
     for (const auto& [name, val] : interp.globals()->entries()) {
@@ -114,7 +118,7 @@ int main(int argc, char* argv[]) {
     std::ostringstream ss; ss << file.rdbuf(); std::string source = ss.str();
     lailang::Interpreter interp;
     try { run_source(source, interp, fp.has_parent_path() ? fp.parent_path().string() : "."); }
-    catch (const lailang::RuntimeError& e) { print_diagnostic(argv[1], source, e.what(), e.line); return 1; }
+    catch (const lailang::RuntimeError& e) { print_diagnostic(argv[1], source, e.what(), e.line, e.trace); return 1; }
     catch (const std::exception& e) { std::cerr << "[Khata] " << e.what() << "\n"; return 1; }
     return 0;
 }

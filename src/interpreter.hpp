@@ -14,6 +14,7 @@ namespace lailang {
 class RuntimeError : public std::runtime_error {
 public:
     int line;
+    std::vector<std::string> trace;
     RuntimeError(const std::string& msg, int line)
         : std::runtime_error(msg), line(line) {}
 };
