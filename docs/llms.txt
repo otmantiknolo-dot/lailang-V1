@@ -1,44 +1,246 @@
-# Lailang 8.0 - AI Reference Guide (llms.txt)
-Lailang is a C++20 programming language with Moroccan Darija (Latin/Arabizi) keywords, Python-like indentation, built-in Neural Networks (Lailang AI), built-in database (SQLAING), JSON, Regex, Crypto, Concurrency, and an Arduino/ESP transpiler module.
+# Lailang 8.0 (Apex Production Edition) — Complete AI Reference
 
-## 1. Critical Syntax Rules
-- Indentation-based blocks (4 spaces). No {} for blocks.
-- Comments start with # (NOT //).
-- Imports: jib mylib (NO quotes! Searches ., ./libs, ~/.lailang/libs).
-- No ++, --, or ternary ? :.
-- Use nas(x) for string conversion (NOT nass(x)).
-- Run scripts with: lailang file.lai
+> Official Site: https://otmantiknolo-dot.github.io/lailang-V1/
+> Web IDE: https://otmantiknolo-dot.github.io/lailang-V1/editor.html
+> Core Repo: https://github.com/otmantiknolo-dot/lailang-V1
+> Module Hub: https://github.com/otmantiknolo-dot/lailang-hub
+> Laidroid 4.0 APK: https://github.com/otmantiknolo-dot/lailang-V1/releases/latest/download/Laidroid.apk
+> Arduino Guide PDF: https://otmantiknolo-dot.github.io/lailang-V1/lailang_arduino_guide.pdf
 
-## 2. Keywords
-- Control flow: ila (if), awla (elif), wla_ila (elif), wla: (else), madam (while), kol x f list: (for-in), hbas (break), kml (continue), doz (pass)
-- Functions & OOP: dalla name(a, b):, rja3 expr, klas Name:, constructor: dalla init(self, ...):
-- Errors: jareb: / khata e:, armi msg
-- Logic & Literals: sah, ghalat, walo, w, aw, machi
+Lailang 8.0 is a fast C++20 programming language supporting **Tri-Mode** syntax (Moroccan Darija, English, and French interchangeably), Python-style 4-space indentation, built-in HTTPS/Web server, ChaCha20-Poly1305 crypto, SQLAING database, SIMD FP32 Tensor AI engine, C/C++ FFI, and Arduino/ESP transpilation.
 
-## 3. Core Built-ins
-- Output: tba3(...), ktb(...)
-- Types & Lists: nas(x), raqm(x), tol(x), zid(list, item), hata(n)
-- Time & Random: tarikh(), waqt(), n3as(ms), achwa2i(min, max)
-- Files & JSON: qra_milaf(path), ktb_milaf(path, text), json_l_nas(val), nas_l_json(str)
-- Regex: regex_match(pat, text), regex_find(pat, text), regex_replace(pat, text, repl)
-- Crypto: sha256(str), b64_encode(str), b64_decode(str)
-- Concurrency: ta2akkod(cond, msg), tawazi(fn), intidar(id), qanat_jadid(), qanat_rsel(ch, val), qanat_jib(ch)
+---
 
-## 4. SQLAING Database
-- db = sqlaing_ftah(":memory:")
-- sqlaing_table(db, "table_name") (2 args)
-- sqlaing_zid(db, "table_name", {"col": val})
-- sqlaing_jib(db, "table_name", {}) (3 args)
-- Also: sqlaing_baddel, sqlaing_msah, sqlaing_index, sqlaing_begin, sqlaing_commit, sqlaing_rollback, sqlaing_sql
+## 1. CRITICAL RULES (READ FIRST — AVOID MISTAKES)
 
-## 5. Lailang AI
-- model = ai_namodaj([2, 8, 1], "tanh") (tanh | relu | sigmoid | gelu)
-- res = ai_darreb(model, X, Y, epochs, lr)
-- pred = ai_tawaqqa3(model, [x1, x2])
-- ai_hfed(model, "m.laimodel") / ai_jib("m.laimodel")
-- acc = ai_diqqa(model, X, Y)
+1. **Indentation**: 4 spaces after `:`. No braces `{}` for blocks.
+2. **Comments**: `#` ONLY. Never use `//` or `/* */`.
+3. **RESERVED VARIABLE TRAP**: `f` is a reserved keyword (alias for `in` / `fi`). **NEVER** name a variable `f`! Use `res`, `val`, `fn`, etc.
+4. **Imports**: Bare identifier, NO quotes. Correct: `jib laigame` or `import laigame`. WRONG: `jib "laigame"`. Searches `.`, `./libs`, `~/.lailang/libs`.
+5. **String concatenation**: Does NOT auto-cast numbers. Always wrap with `nas(x)` / `str(x)` / `texte(x)`. (NEVER `nass(x)`.)
+6. **CLI execution**: `lailang script.lai` (file path). There is NO `-c` flag.
+7. **HTTP server response dict key**: Use `"type"` (NOT `"content_type"`).
+8. **Deep equality**: `==` and `!=` perform deep equality on nested lists and dicts (up to depth 32).
+9. **Booleans / Null**: Output of printing booleans is `sah` (true) / `ghalat` (false) / `walo` (none).
+10. **Constructors**: Inside a `klas` / `class`, define `dalla init(self, ...):` (or `def init(self, ...):`).
+11. **Zero dependencies**: Do NOT generate `pip`, `npm`, `from typing import`, or Python stdlib imports (`os`, `sys`, `json`, `requests`, `math`). Use Lailang's built-in functions listed below.
 
-## 6. Arduino Module (stdlib_arduino)
-- arduino_ino(code_str), arduino_hawwel(file.lai), arduino_bni(file.lai, board), arduino_ref3(file.lai, board, port), arduino_ports()
-- Boards: uno, nano, mega, leonardo, esp32, esp8266
-- DSL: dalla ibda():, dalla dawr():, pin_mode, kteb_raqmi, qra_raqmi, qra_tanazuri, kteb_tanazuri, tsenna, tsenna_micro, waqt(), serial_bda, tba3, servo_rbet, servo_zawiya, masafa, lcd_bda, lcd_msa7, lcd_mawd3, lcd_kteb, dht_bda, dht_harara, dht_rotoba
+---
+
+## 2. TRI-MODE SYNTAX (DARIJA | ENGLISH | FRENCH)
+
+All three languages map to the exact same tokens with zero runtime overhead. Pick ONE consistently or mix safely:
+
+| Meaning | Darija | English | French |
+|---|---|---|---|
+| if | `ila` | `if` | `si` |
+| else if | `awla` / `wla_ila` | `elif` | `sinon_si` |
+| else | `wla` | `else` | `sinon` |
+| while | `madam` | `while` | `tantque` |
+| for | `kol` | `for` | `pour` |
+| in | `f` / `fi` | `in` | `dans` |
+| function | `dalla` / `dir` | `def` / `function` | `fonction` |
+| return | `rja3` / `rd` | `return` | `retourner` |
+| class | `klas` | `class` | `classe` |
+| import | `jib` | `import` | `importer` |
+| from | `mn` | `from` | `depuis` |
+| as | `bhal` | `as` | `comme` |
+| true | `sah` | `true` / `True` | `vrai` |
+| false | `ghalat` | `false` / `False` | `faux` |
+| null/none | `walo` | `none` / `None` / `null` | `rien` / `nul` |
+| and | `w` / `wa` | `and` | `et` |
+| or | `aw` | `or` | `ou` |
+| not | `machi` | `not` | `non` |
+| break | `hbas` | `break` | `arreter` |
+| continue | `kml` | `continue` | `continuer` |
+| try | `jareb` | `try` | `essayer` |
+| catch/except | `khata` | `except` / `catch` | `attraper` |
+| pass | `doz` | `pass` | `passer` |
+| throw/raise | `armi` | `raise` / `throw` | `lever` |
+
+### Core Builtin Aliases
+| Action | Darija | English | French |
+|---|---|---|---|
+| print line | `tba3(x)` / `ktb(x)` | `print(x)` / `write(x)` | `ecrire(x)` / `afficher(x)` |
+| to string | `nas(x)` | `str(x)` / `text(x)` | `texte(x)` |
+| to number | `raqm(x)` | `num(x)` / `number(x)` | `nombre(x)` |
+| length | `tol(x)` | `len(x)` / `length(x)` | `longueur(x)` |
+| append list | `zid(lst, x)` | `append(lst, x)` / `push(lst, x)` | `ajouter(lst, x)` |
+| range | `hata(a, b)` | `range(a, b)` | `plage(a, b)` |
+
+---
+
+## 3. STANDARD LIBRARY REFERENCE
+
+### Files, JSON, Regex, Time, Concurrency
+- `qra_milaf(path)` -> string file content
+- `ktb_milaf(path, content)` -> writes file
+- `json_l_nas(obj)` -> JSON string (serialize dict/list/value)
+- `nas_l_json(str)` -> parsed dict/list/value
+- `qalab(html_str, dict)` -> renders simple template placeholders
+- `regex_match(pattern, text)` -> bool
+- `regex_find(pattern, text)` -> list of matches
+- `regex_replace(pattern, text, replacement)` -> string
+- `waqt()` -> current timestamp in seconds (float, good for benchmarking)
+- `tarikh()` -> formatted date/time string
+- `n3as(ms)` -> sleep milliseconds
+- `achwa2i()` -> random number
+- `ta2akkod(cond, msg)` -> assertion
+- `tawazi(fn, ...)`, `intidar(task_id)`, `qanat_jadid()`, `qanat_rsel(ch, val)`, `qanat_jib(ch)` -> threads/channels
+- `tcp_connect(host, port)`, `tcp_send(s, data)`, `tcp_recv(s, n)`, `tcp_close(s)` -> raw TCP sockets
+
+### Web Server (`http_server`)
+- `http_server(port, handler_fn)` -> blocks and serves HTTP requests.
+- `handler_fn(req)` receives a dict:
+  - `req["method"]`: `"GET"`, `"POST"`, `"OPTIONS"`, etc.
+  - `req["path"]`: e.g. `"/"`, `"/api/chat"`
+  - `req["query"]`: dict of query params
+  - `req["body"]`: raw string body
+  - `req["form"]`: parsed form fields dict
+  - `req["files"]`: uploaded files dict
+  - `req["cookies"]`: cookies dict
+- `handler_fn` returns a dict:
+  - `{"status": 200, "type": "application/json; charset=utf-8", "body": "..."}`
+  - Optional keys: `"cookie"` (Set-Cookie value), `"redirect"` (302 Location URL).
+
+### HTTPS / HTTP Client & `.env`
+- `env_t3mer(path=".env")` -> loads `KEY=VALUE` (supports `#` comments, `export`, quotes), returns count loaded.
+- `env_jib(key, default="")` -> gets env var string.
+- `env_dir(key, val)` -> sets env var.
+- `url_encode(str)` -> URL-encodes string.
+- `http_get(url, headers={})` -> `{"status": int, "ok": bool, "body": str, "error": str}`
+- `http_post(url, body_str, headers={})` -> same dict
+- `http_put(url, body_str, headers={})` -> same dict
+- `http_delete(url, headers={})` -> same dict
+- `http_request(method, url, body="", headers={}, timeout=30)` -> same dict
+  - Uses safe `fork/execvp("curl")` with TLS/HTTPS and rejects CRLF header injection.
+
+### Cryptography (`stdlib_crypto`, zero external deps)
+- `sha256(str)` -> 64-char lowercase hex
+- `b64_encode(str)` / `b64_decode(str)` -> Base64 encoding (NOT encryption)
+- `achwa2i_amin(n_bytes)` -> CSPRNG hex string (`1..1024` bytes from `/dev/urandom`)
+- `hmac_sha256(key, msg)` -> 64-char lowercase hex (RFC 4231 verified)
+- `pbkdf2(password, salt, iterations=10000)` -> 64-char hex 32-byte key (RFC 6070 verified)
+- `chaffer(plaintext, password)` -> `"LC1:<hex(salt16||nonce12||ct||tag16)>"` (ChaCha20-Poly1305 AEAD)
+- `fekk_chifra(ciphertext, password)` -> plaintext (throws on wrong password or tampered data)
+- `constant_eq(a, b)` -> bool (constant-time equality check)
+
+### SQLAING Database (exact arity!)
+- `sqlaing_ftah(path)` -> db handle (use `":memory:"` for in-memory DB)
+- `sqlaing_table(db, table_name)` -> **EXACTLY 2 args**
+- `sqlaing_index(db, table, field)` -> creates index
+- `sqlaing_begin(db)` / `sqlaing_commit(db)` / `sqlaing_rollback(db)` -> transactions
+- `sqlaing_zid(db, table, row_dict)` -> insert row
+- `sqlaing_jib(db, table, filter_dict)` -> **EXACTLY 3 args**, returns list of rows
+- `sqlaing_baddel(db, table, filter_dict, update_dict)` -> update rows
+- `sqlaing_msah(db, table, filter_dict)` -> delete rows
+- `sqlaing_sql(db, query_str)` -> raw SQL query
+
+### AI Tensor Engine (`src/ai/tensor`, FP32 SIMD + Multithreaded + Safetensors)
+Auto-uses `AVX-512F 6x32` / `AVX2+FMA 4x16` / `NEON` / scalar fallback.
+- `ai_backend_info()` -> `{"device": str, "distributed": str, "threads": num, "format": "safetensors_f32"}`
+- `tensor_new(list_1d_or_2d)` -> handle (e.g. `"T1"`)
+- `tensor_zeros(shape_list)` -> handle
+- `tensor_randn(shape_list, seed=42)` -> handle
+- `tensor_shape(t)` -> list of ints
+- `tensor_matmul(a, b)` -> handle (2D `[M,K] @ [K,N]`)
+- `tensor_add(a, b)` -> handle (same shape)
+- `tensor_transpose(a)` -> handle (2D)
+- `tensor_relu(t)` / `tensor_gelu(t)` / `tensor_silu(t)` -> handle
+- `tensor_softmax(t)` -> handle (row-wise numerically stable)
+- `tensor_rmsnorm(t, eps=1e-6)` -> handle (row-wise Llama/DeepSeek style)
+- `tensor_cross_entropy(logits, target_index)` -> scalar loss float
+- `tensor_to_list(t)` -> nested Lailang list
+- `tensor_save(t, "file.safetensors")` -> saves Hugging Face compatible F32 safetensors
+- `tensor_load("file.safetensors")` -> loads tensor handle
+
+### Legacy Dense Neural Net (`stdlib_ai`)
+- `ai_namodaj([in, hidden, out], "tanh"|"relu"|"sigmoid"|"gelu")` -> model handle
+- `ai_darreb(model, X, Y, epochs, lr)` -> trains with Adam + MSE
+- `ai_tawaqqa3(model, input_list)` -> prediction list
+- `ai_diqqa(model, X, Y)` -> accuracy
+- `ai_hfed(model, path)` / `ai_jib(path)` -> save/load `LAIMODEL1`
+
+### Native C/C++ FFI (`stdlib_ffi`, Linux/POSIX)
+- `ffi_open(path_to_so)` -> handle (e.g. `"LIB1"`)
+- `ffi_call_d(handle, symbol, [double_args_0_to_4])` -> double
+- `ffi_call_i(handle, symbol, [int_args_0_to_4])` -> number
+- `ffi_close(handle)` -> bool
+
+### Arduino & ESP Transpiler (`stdlib_arduino`)
+Boards: `uno`, `nano`, `mega`, `leonardo`, `esp32`, `esp8266`.
+- `arduino_hawwel(file_lai)` / `arduino_ino(code_str)` -> Arduino C++ `.ino` code
+- `arduino_bni(file_lai, board)` / `arduino_ref3(file_lai, board, port)` / `arduino_ports()`
+- Helpers: `servo_rbet`, `servo_zawiya`, `masafa`, `lcd_bda`, `lcd_msa7`, `lcd_mawd3`, `lcd_kteb`, `dht_bda`, `dht_harara`, `dht_rotoba`.
+
+---
+
+## 4. COMPLETE COPY-PASTE EXAMPLES
+
+### Example A: Class + Try/Catch + Deep Equality (English/Darija)
+```lailang
+class User:
+    def init(self, name):
+        self.name = name
+    def greet(self):
+        return "Salam " + self.name
+
+u = User("Otmane")
+print(u.greet())
+print([[1, 2], [3, 4]] == [[1, 2], [3, 4]])  # sah
+
+try:
+    x = 1 / 0
+except e:
+    print("Caught: " + str(e))
+```
+
+### Example B: Secure Crypto Roundtrip
+```lailang
+enc = chaffer("secret payload", "strong-pass")
+dec = fekk_chifra(enc, "strong-pass")
+mac = hmac_sha256("key", dec)
+print(dec + " | " + mac)
+```
+
+### Example C: Calling Gemini AI API over HTTPS
+```lailang
+env_t3mer(".env")
+key = env_jib("GEMINI_API_KEY", "")
+url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + url_encode(key)
+body = json_l_nas({"contents": [{"parts": [{"text": "Say salam"}]}]})
+res = http_post(url, body, {"Content-Type": "application/json"})
+if res["ok"]:
+    data = nas_l_json(res["body"])
+    print(data["candidates"][0]["content"]["parts"][0]["text"])
+```
+
+### Example D: Fast SIMD Tensor + Safetensors
+```lailang
+A = tensor_randn([512, 512], 1)
+B = tensor_randn([512, 512], 2)
+C = tensor_matmul(A, B)
+tensor_save(C, "w.safetensors")
+C2 = tensor_load("w.safetensors")
+print("match=" + str(tensor_to_list(C) == tensor_to_list(C2)))
+```
+
+### Example E: Native FFI (`libm.so.6`)
+```lailang
+libm = ffi_open("libm.so.6")
+print(ffi_call_d(libm, "sqrt", [144.0]))
+ffi_close(libm)
+```
+
+### Example F: SQLAING CRUD
+```lailang
+db = sqlaing_ftah(":memory:")
+sqlaing_table(db, "notes")
+sqlaing_zid(db, "notes", {"title": "hello"})
+print(sqlaing_jib(db, "notes", {}))
+```
+
+### Build Command (Linux / Kali)
+```bash
+g++ -std=c++20 -O3 -march=native -ffast-math -pthread src/*.cpp src/ai/*.cpp -ldl -o lailang
+```
