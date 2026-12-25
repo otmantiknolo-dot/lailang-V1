@@ -1,29 +1,35 @@
 #!/usr/bin/env bash
+# Lailang one-line installer:
+#   curl -fsSL https://raw.githubusercontent.com/otmantiknolo-dot/lailang-V1/main/install.sh | bash
 set -e
-
-echo "=== تثبيت Lailang 8.0 ==="
+REPO="https://github.com/otmantiknolo-dot/lailang-V1.git"
+DEST="${LAILANG_HOME:-$HOME/.local/share/lailang}"
+BIN_DIR="$HOME/.local/bin"
 
 if ! command -v g++ >/dev/null 2>&1; then
-  echo "[!] g++ غير موجود. جاري التثبيت..."
-  if command -v apt >/dev/null 2>&1; then
-    sudo apt update && sudo apt install -y g++
+  echo "[!] g++ not found. Install a C++20 compiler first (e.g. sudo apt install g++)."
+  exit 1
+fi
+
+# If run inside a clone, build here; otherwise clone-or-update.
+if [ -f "src/main.cpp" ] && [ -f "Makefile" ]; then
+  SRC_DIR="$(pwd)"
+else
+  if [ -d "$DEST/.git" ]; then
+    git -C "$DEST" pull --ff-only
   else
-    echo "[خطأ] يرجى تثبيت g++ يدويا (يدعم C++20) ثم إعادة المحاولة."
-    exit 1
+    git clone --depth 1 "$REPO" "$DEST"
   fi
+  SRC_DIR="$DEST"
 fi
 
-SRCS="src/lexer.cpp src/parser.cpp src/interpreter.cpp src/stdlib_web.cpp src/sqlaing.cpp src/stdlib_gfx_gpu.cpp src/stdlib_core_pro.cpp src/vm.cpp src/main.cpp"
-if [ -f "src/stdlib_ai.cpp" ]; then
-  SRCS="$SRCS src/stdlib_ai.cpp"
-fi
-
-echo "[*] جاري ترجمة Lailang بـ C++20..."
-g++ -std=c++20 -O2 -Isrc $SRCS -lpthread -o /tmp/lailang
-
-echo "[*] جاري التثبيت في /usr/local/bin/lailang..."
-sudo mv /tmp/lailang /usr/local/bin/lailang
-sudo chmod +x /usr/local/bin/lailang
-
-echo "[OK] تم التثبيت بنجاح!"
-lailang --version
+echo "=== Building Lailang ==="
+make -C "$SRC_DIR" -j"$(nproc 2>/dev/null || echo 2)"
+mkdir -p "$BIN_DIR"
+cp "$SRC_DIR/lailang" "$BIN_DIR/lailang"
+echo "Installed: $BIN_DIR/lailang"
+case ":$PATH:" in
+  *":$BIN_DIR:"*) ;;
+  *) echo "Add to PATH: export PATH=\"$BIN_DIR:\$PATH\"" ;;
+esac
+"$BIN_DIR/lailang" --version

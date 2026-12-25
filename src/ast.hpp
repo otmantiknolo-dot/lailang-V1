@@ -64,6 +64,7 @@ struct BinaryExpr : Expr {
 struct CallExpr : Expr {
     ExprPtr callee;
     std::vector<ExprPtr> args;
+    std::vector<std::pair<std::string, ExprPtr>> kwargs;
 };
 
 struct ExprStmt : Stmt {
@@ -111,6 +112,9 @@ struct ForStmt : Stmt {
 struct FuncDefStmt : Stmt {
     std::string name;
     std::vector<std::string> params;
+    std::vector<ExprPtr> defaults;  // parallel to params, nullptr = required
+    std::string vararg;             // *args name, empty if none
+    std::string kwarg;              // **kwargs name, empty if none
     std::vector<StmtPtr> body;
 };
 

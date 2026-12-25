@@ -1,0 +1,21 @@
+# defaults / kwargs / varargs
+dalla hisab(a, b=2, *baqi, **ziyadat):
+    rja3 a + b + tol(baqi)
+
+ta2akkod(hisab(1) == 3, "default")
+ta2akkod(hisab(1, 5) == 6, "override")
+ta2akkod(hisab(1, b=10) == 11, "kwarg")
+ta2akkod(hisab(1, 2, 3, 4) == 5, "varargs")
+
+dalla jma3_kol(*arqam):
+    majmou3 = 0
+    kol x f arqam:
+        majmou3 = majmou3 + x
+    rja3 majmou3
+ta2akkod(jma3_kol(1, 2, 3, 4) == 10, "args sum")
+
+# JSON scientific + escapes
+d = nas_l_json("{\"a\": 1e3, \"b\": -2.5E-2, \"c\": \"\\u0041\"}")
+ta2akkod(d["a"] == 1000, "json exp")
+ta2akkod(d["c"] == "A", "json unicode")
+tba3("test_core OK")

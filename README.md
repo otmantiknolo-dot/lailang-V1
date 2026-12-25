@@ -153,3 +153,38 @@ tba3("SHA-256:", sig)
 ## الترخيص
 
 مفتوح المصدر تحت رخصة **MIT**.
+
+---
+
+## English
+
+**Lailang 8.0** is a fast C++20 programming language you can write in Moroccan
+Darija, English, or French interchangeably (`ila|if|si`, `dalla|def|fonction`,
+`tba3|print|ecrire`), with Python-style indentation. Built in: HTTPS/web server,
+ChaCha20-Poly1305 crypto, SQLAING database, SIMD FP32 tensor AI engine
+(attention, RoPE, SwiGLU, AdamW, safetensors), C/C++ FFI, Arduino/ESP
+transpilation, a bytecode VM, the Laidroid Android IDE, and a Web IDE.
+
+### Install (one line)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/otmantiknolo-dot/lailang-V1/main/install.sh | bash
+```
+
+### Quickstart
+
+```lailang
+dalla salam(ism, tahiya="Salam"):
+    tba3(tahiya + " " + ism)
+
+salam("Youssef")
+salam(ism="Sara", tahiya="Marhba")
+```
+
+Run it: `lailang script.lai` · bytecode VM: `lailang --vm script.lai`
+(imports still use the interpreter) · shell builtin `amri()` is disabled by
+default for safety; enable explicitly with `lailang --allow-shell script.lai`.
+
+- Site / Web IDE: https://otmantiknolo-dot.github.io/lailang-V1/
+- Android app: https://github.com/otmantiknolo-dot/lailang-V1/releases/latest/download/Laidroid.apk
+- License: MIT

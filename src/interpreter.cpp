@@ -588,7 +588,9 @@ void Interpreter::exec_stmt(const Stmt* stmt) {
         return;
     }
     if (auto* s = dynamic_cast<const FuncDefStmt*>(stmt)) {
-        auto fn = std::make_shared<LailangFunc>(LailangFunc{s, env_, nullptr, compile_func_to_bytecode(s)});
+        bool simple_sig = s->vararg.empty() && s->kwarg.empty();
+        for (auto& d : s->defaults) if (d) simple_sig = false;
+        auto fn = std::make_shared<LailangFunc>(LailangFunc{s, env_, nullptr, simple_sig ? compile_func_to_bytecode(s) : nullptr});
         env_->set(s->name, Value(fn));
         return;
     }
@@ -603,7 +605,9 @@ void Interpreter::exec_stmt(const Stmt* stmt) {
             klass->superclass = std::get<std::shared_ptr<LailangClass>>(pval.data);
         }
         for (const auto& m : s->methods) {
-            klass->methods[m->name] = std::make_shared<LailangFunc>(LailangFunc{m.get(), env_, nullptr, compile_func_to_bytecode(m.get())});
+            bool simple_sig = m->vararg.empty() && m->kwarg.empty();
+            for (auto& d : m->defaults) if (d) simple_sig = false;
+            klass->methods[m->name] = std::make_shared<LailangFunc>(LailangFunc{m.get(), env_, nullptr, simple_sig ? compile_func_to_bytecode(m.get()) : nullptr});
         }
         env_->set(s->name, Value(klass));
         return;
@@ -888,12 +892,15 @@ Value Interpreter::eval_expr(const Expr* expr) {
         Value callee = eval_expr(e->callee.get());
         std::vector<Value> args;
         for (const auto& a : e->args) args.push_back(eval_expr(a.get()));
-        return call_value(callee, args, e->line);
+        std::vector<std::pair<std::string, Value>> kwargs;
+        for (const auto& kv : e->kwargs) kwargs.emplace_back(kv.first, eval_expr(kv.second.get()));
+        return call_value(callee, args, e->line, kwargs);
     }
     return Value();
 }
 
-Value Interpreter::call_value(const Value& callee, const std::vector<Value>& args, int line) {
+Value Interpreter::call_value(const Value& callee, const std::vector<Value>& args, int line,
+                              const std::vector<std::pair<std::string, Value>>& kwargs) {
     if (std::holds_alternative<std::shared_ptr<NativeFunc>>(callee.data)) {
         auto nf = std::get<std::shared_ptr<NativeFunc>>(callee.data);
         if (nf->arity >= 0 && static_cast<int>(args.size()) != nf->arity) {
@@ -914,7 +921,7 @@ Value Interpreter::call_value(const Value& callee, const std::vector<Value>& arg
         if (init_fn) {
             auto bound_init = std::make_shared<LailangFunc>(*init_fn);
             bound_init->bound_self = std::make_shared<Value>(inst_val);
-            call_value(Value(bound_init), args, line);
+            call_value(Value(bound_init), args, line, kwargs);
         } else if (!args.empty()) {
             throw RuntimeError(klass->name + "() ma katakhodch arguments bla init()", line);
         }
@@ -929,9 +936,52 @@ Value Interpreter::call_value(const Value& callee, const std::vector<Value>& arg
         if (lf->bound_self) full_args.push_back(*lf->bound_self);
         full_args.insert(full_args.end(), args.begin(), args.end());
 
-        if (full_args.size() != lf->decl->params.size()) {
-            throw RuntimeError(lf->decl->name + "() katakhod " + std::to_string(lf->decl->params.size()) + " arguments", line);
+        // Bind positional / defaults / *args / **kwargs
+        const auto* decl = lf->decl;
+        std::vector<Value> bound(decl->params.size());
+        std::vector<bool> filled(decl->params.size(), false);
+        std::vector<Value> extra_pos;
+        for (size_t i = 0; i < full_args.size(); ++i) {
+            if (i < decl->params.size()) { bound[i] = full_args[i]; filled[i] = true; }
+            else extra_pos.push_back(full_args[i]);
         }
+        if (!extra_pos.empty() && decl->vararg.empty()) {
+            throw RuntimeError(decl->name + "() katakhod " + std::to_string(decl->params.size()) + " arguments", line);
+        }
+        auto extra_kw = std::make_shared<std::unordered_map<std::string, Value>>();
+        for (const auto& kv : kwargs) {
+            bool matched = false;
+            for (size_t i = 0; i < decl->params.size(); ++i) {
+                if (decl->params[i] == kv.first) {
+                    if (filled[i]) throw RuntimeError(decl->name + "(): argument '" + kv.first + "' t3ta joj marrat", line);
+                    bound[i] = kv.second; filled[i] = true; matched = true; break;
+                }
+            }
+            if (!matched) {
+                if (decl->kwarg.empty())
+                    throw RuntimeError(decl->name + "(): argument machi m3rof '" + kv.first + "'", line);
+                (*extra_kw)[kv.first] = kv.second;
+            }
+        }
+        // defaults evaluated in closure env
+        {
+            auto saved = env_;
+            env_ = lf->closure;
+            try {
+                for (size_t i = 0; i < decl->params.size(); ++i) {
+                    if (!filled[i]) {
+                        if (i < decl->defaults.size() && decl->defaults[i]) {
+                            bound[i] = eval_expr(decl->defaults[i].get()); filled[i] = true;
+                        } else {
+                            env_ = saved;
+                            throw RuntimeError(decl->name + "(): khas argument '" + decl->params[i] + "'", line);
+                        }
+                    }
+                }
+            } catch (...) { env_ = saved; throw; }
+            env_ = saved;
+        }
+        full_args = bound;
         if (lf->bytecode) {
             recursion_depth_++;
             try {
@@ -948,6 +998,10 @@ Value Interpreter::call_value(const Value& callee, const std::vector<Value>& arg
         for (size_t i = 0; i < full_args.size(); ++i) {
             fn_env->set(lf->decl->params[i], full_args[i]);
         }
+        if (!lf->decl->vararg.empty())
+            fn_env->set(lf->decl->vararg, Value(std::make_shared<std::vector<Value>>(extra_pos)));
+        if (!lf->decl->kwarg.empty())
+            fn_env->set(lf->decl->kwarg, Value(extra_kw));
         recursion_depth_++;
         try {
             exec_block(lf->decl->body, fn_env);

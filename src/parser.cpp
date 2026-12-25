@@ -216,8 +216,18 @@ std::unique_ptr<FuncDefStmt> Parser::parse_func_def() {
     consume(TokenType::LPAREN, "Khas '(' b3d smiyat l-wadifa");
     if (!check(TokenType::RPAREN)) {
         do {
+            if (match(TokenType::STAR)) {
+                if (match(TokenType::STAR)) {
+                    stmt->kwarg = consume(TokenType::IDENTIFIER, "Khas smiya b3d '**'").lexeme;
+                } else {
+                    stmt->vararg = consume(TokenType::IDENTIFIER, "Khas smiya b3d '*'").lexeme;
+                }
+                continue;
+            }
             const Token& param = consume(TokenType::IDENTIFIER, "Khas smiyat l-parameter");
             stmt->params.push_back(param.lexeme);
+            if (match(TokenType::ASSIGN)) stmt->defaults.push_back(parse_expression());
+            else stmt->defaults.push_back(nullptr);
         } while (match(TokenType::COMMA));
     }
     consume(TokenType::RPAREN, "Khas ')' b3d l-parameters");
@@ -415,14 +425,25 @@ ExprPtr Parser::parse_postfix() {
         if (match(TokenType::LPAREN)) {
             int ln = previous().line;
             std::vector<ExprPtr> args;
+            std::vector<std::pair<std::string, ExprPtr>> kwargs;
             if (!check(TokenType::RPAREN)) {
-                do { args.push_back(parse_expression()); } while (match(TokenType::COMMA));
+                do {
+                    if (check(TokenType::IDENTIFIER) && current_ + 1 < tokens_.size() &&
+                        tokens_[current_ + 1].type == TokenType::ASSIGN) {
+                        std::string kname = advance().lexeme;
+                        advance();  // '='
+                        kwargs.emplace_back(kname, parse_expression());
+                    } else {
+                        args.push_back(parse_expression());
+                    }
+                } while (match(TokenType::COMMA));
             }
             consume(TokenType::RPAREN, "Khas ')' b3d arguments");
             auto call = std::make_unique<CallExpr>();
             call->line = ln;
             call->callee = std::move(expr);
             call->args = std::move(args);
+            call->kwargs = std::move(kwargs);
             expr = std::move(call);
         } else if (match(TokenType::LBRACKET)) {
             int ln = previous().line;
@@ -453,7 +474,8 @@ ExprPtr Parser::parse_primary() {
         auto lit = std::make_unique<LiteralExpr>();
         lit->line = previous().line;
         lit->kind = LiteralExpr::Kind::NUMBER;
-        lit->num_val = std::stod(previous().lexeme);
+        try { lit->num_val = std::stod(previous().lexeme); }
+        catch (...) { throw ParseError("Raqm machi salih: " + previous().lexeme, previous().line); }
         return lit;
     }
     if (match(TokenType::STRING)) {

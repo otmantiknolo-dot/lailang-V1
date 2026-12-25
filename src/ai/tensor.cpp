@@ -8,6 +8,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <shared_mutex>
 #include <numeric>
 #include <random>
 #include <sstream>
@@ -41,12 +42,12 @@ struct Tensor {
 
 using TensorPtr = std::shared_ptr<Tensor>;
 
-std::mutex g_t_mu;
+std::shared_mutex g_t_mu;  // shared for parallel tensor reads
 uint64_t g_next_tid = 1;
 std::map<std::string, TensorPtr> g_tensors;
 
 std::string store_tensor(TensorPtr t) {
-    std::lock_guard<std::mutex> lk(g_t_mu);
+    std::unique_lock<std::shared_mutex> lk(g_t_mu);
     std::string id = "T" + std::to_string(g_next_tid++);
     g_tensors[id] = std::move(t);
     return id;
@@ -55,7 +56,7 @@ std::string store_tensor(TensorPtr t) {
 TensorPtr get_tensor(const Value& v, int line) {
     if (!v.is_string()) throw RuntimeError("tensor: handle khasso ykon nas (e.g. 'T1')", line);
     const auto& id = std::get<std::string>(v.data);
-    std::lock_guard<std::mutex> lk(g_t_mu);
+    std::shared_lock<std::shared_mutex> lk(g_t_mu);
     auto it = g_tensors.find(id);
     if (it == g_tensors.end()) throw RuntimeError("tensor: handle ma kaynch: " + id, line);
     return it->second;
@@ -580,6 +581,116 @@ void register_tensor_stdlib(Environment& globals) {
             for (size_t j = 0; j < C; ++j) sum += std::exp(row[j] - mx);
             float log_prob = (row[target] - mx) - std::log(sum);
             return Value(static_cast<double>(-log_prob));
+        }
+    }));
+
+
+    // tensor_swiglu(gate, up) -> silu(gate) * up (same shape)
+    globals.set("tensor_swiglu", std::make_shared<NativeFunc>(NativeFunc{
+        "tensor_swiglu", 2,
+        [](Interpreter&, const std::vector<Value>& args, int line) -> Value {
+            auto g = get_tensor(args[0], line); auto u = get_tensor(args[1], line);
+            if (g->shape != u->shape) throw RuntimeError("tensor_swiglu: shapes ma mtwafqinch", line);
+            auto out = std::make_shared<Tensor>(); out->shape = g->shape; out->data.resize(g->data.size());
+            for (size_t i = 0; i < g->data.size(); ++i) {
+                float x = g->data[i];
+                out->data[i] = (x / (1.0f + std::exp(-x))) * u->data[i];
+            }
+            return Value(store_tensor(std::move(out)));
+        }
+    }));
+
+    // tensor_rope(x, pos_offset=0, base=10000) -> rotary position embedding, interleaved pairs
+    globals.set("tensor_rope", std::make_shared<NativeFunc>(NativeFunc{
+        "tensor_rope", -1,
+        [](Interpreter&, const std::vector<Value>& args, int line) -> Value {
+            if (args.empty() || args.size() > 3) throw RuntimeError("tensor_rope(x, pos_offset, base)", line);
+            auto a = get_tensor(args[0], line);
+            size_t R = a->rows(), C = a->cols();
+            if (C % 2 != 0) throw RuntimeError("tensor_rope: cols khashom ykono zawjiyin", line);
+            double pos0 = args.size() > 1 && args[1].is_number() ? std::get<double>(args[1].data) : 0.0;
+            double base = args.size() > 2 && args[2].is_number() ? std::get<double>(args[2].data) : 10000.0;
+            auto out = std::make_shared<Tensor>(); out->shape = a->shape; out->data = a->data;
+            for (size_t i = 0; i < R; ++i) {
+                double pos = pos0 + static_cast<double>(i);
+                for (size_t j = 0; j < C / 2; ++j) {
+                    double theta = pos / std::pow(base, 2.0 * static_cast<double>(j) / static_cast<double>(C));
+                    float cs = static_cast<float>(std::cos(theta)), sn = static_cast<float>(std::sin(theta));
+                    float x0 = a->data[i * C + 2 * j], x1 = a->data[i * C + 2 * j + 1];
+                    out->data[i * C + 2 * j] = x0 * cs - x1 * sn;
+                    out->data[i * C + 2 * j + 1] = x0 * sn + x1 * cs;
+                }
+            }
+            return Value(store_tensor(std::move(out)));
+        }
+    }));
+
+    // tensor_attention(q,k,v,n_heads,causal=0) -> multi-head scaled dot-product attention [seq,d]
+    globals.set("tensor_attention", std::make_shared<NativeFunc>(NativeFunc{
+        "tensor_attention", -1,
+        [](Interpreter&, const std::vector<Value>& args, int line) -> Value {
+            if (args.size() < 4 || args.size() > 5) throw RuntimeError("tensor_attention(q,k,v,n_heads,causal)", line);
+            auto q = get_tensor(args[0], line); auto k = get_tensor(args[1], line); auto v = get_tensor(args[2], line);
+            if (q->shape.size() != 2 || k->shape != q->shape || v->shape != q->shape)
+                throw RuntimeError("tensor_attention: q/k/v khashom ykono [seq,d] bhal bhal", line);
+            size_t S = q->shape[0], D = q->shape[1];
+            size_t H = args[3].is_number() ? static_cast<size_t>(std::get<double>(args[3].data)) : 0;
+            if (H == 0 || D % H != 0) throw RuntimeError("tensor_attention: n_heads ma kayqssemch d", line);
+            bool causal = args.size() > 4 && args[4].is_number() && std::get<double>(args[4].data) != 0.0;
+            size_t hd = D / H;
+            float scale = 1.0f / std::sqrt(static_cast<float>(hd));
+            auto out = std::make_shared<Tensor>(); out->shape = q->shape; out->data.assign(S * D, 0.0f);
+            std::vector<float> scores(S);
+            for (size_t h = 0; h < H; ++h) {
+                size_t off = h * hd;
+                for (size_t i = 0; i < S; ++i) {
+                    size_t lim = causal ? i + 1 : S;
+                    float mx = -1e30f;
+                    for (size_t j = 0; j < lim; ++j) {
+                        float dot = 0.0f;
+                        for (size_t d = 0; d < hd; ++d) dot += q->data[i * D + off + d] * k->data[j * D + off + d];
+                        scores[j] = dot * scale; mx = std::max(mx, scores[j]);
+                    }
+                    float sum = 0.0f;
+                    for (size_t j = 0; j < lim; ++j) { scores[j] = std::exp(scores[j] - mx); sum += scores[j]; }
+                    for (size_t j = 0; j < lim; ++j) {
+                        float w = scores[j] / sum;
+                        for (size_t d = 0; d < hd; ++d) out->data[i * D + off + d] += w * v->data[j * D + off + d];
+                    }
+                }
+            }
+            return Value(store_tensor(std::move(out)));
+        }
+    }));
+
+    // tensor_adamw(param,grad,m,v,lr,beta1,beta2,eps,wd,step) -> {param,m,v} handles
+    globals.set("tensor_adamw", std::make_shared<NativeFunc>(NativeFunc{
+        "tensor_adamw", -1,
+        [](Interpreter&, const std::vector<Value>& args, int line) -> Value {
+            if (args.size() < 5 || args.size() > 10) throw RuntimeError("tensor_adamw(param,grad,m,v,lr[,b1,b2,eps,wd,step])", line);
+            auto p = get_tensor(args[0], line); auto g = get_tensor(args[1], line);
+            auto m = get_tensor(args[2], line); auto v = get_tensor(args[3], line);
+            if (g->shape != p->shape || m->shape != p->shape || v->shape != p->shape)
+                throw RuntimeError("tensor_adamw: shapes ma mtwafqinch", line);
+            auto num = [&](size_t i, double dflt) { return args.size() > i && args[i].is_number() ? std::get<double>(args[i].data) : dflt; };
+            double lr = num(4, 0.001), b1 = num(5, 0.9), b2 = num(6, 0.999), eps = num(7, 1e-8), wd = num(8, 0.01), step = num(9, 1.0);
+            auto np = std::make_shared<Tensor>(); np->shape = p->shape; np->data.resize(p->data.size());
+            auto nm = std::make_shared<Tensor>(); nm->shape = p->shape; nm->data.resize(p->data.size());
+            auto nv = std::make_shared<Tensor>(); nv->shape = p->shape; nv->data.resize(p->data.size());
+            double bc1 = 1.0 - std::pow(b1, step), bc2 = 1.0 - std::pow(b2, step);
+            for (size_t i = 0; i < p->data.size(); ++i) {
+                double grad = g->data[i];
+                double mm = b1 * m->data[i] + (1 - b1) * grad;
+                double vv = b2 * v->data[i] + (1 - b2) * grad * grad;
+                nm->data[i] = static_cast<float>(mm); nv->data[i] = static_cast<float>(vv);
+                double upd = (mm / bc1) / (std::sqrt(vv / bc2) + eps);
+                np->data[i] = static_cast<float>(p->data[i] - lr * (upd + wd * p->data[i]));
+            }
+            auto dict = std::make_shared<DictPtr::element_type>();
+            (*dict)["param"] = Value(store_tensor(std::move(np)));
+            (*dict)["m"] = Value(store_tensor(std::move(nm)));
+            (*dict)["v"] = Value(store_tensor(std::move(nv)));
+            return Value(dict);
         }
     }));
 

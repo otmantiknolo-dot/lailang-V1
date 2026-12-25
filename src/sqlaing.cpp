@@ -105,7 +105,8 @@ struct MiniJson {
         }
         size_t st = i; if (s[i] == '-') i++;
         while (i < s.size() && (std::isdigit(static_cast<unsigned char>(s[i])) || s[i] == '.')) i++;
-        return i == st ? Value() : Value(std::stod(s.substr(st, i - st)));
+        if (i == st) return Value();
+        try { return Value(std::stod(s.substr(st, i - st))); } catch (...) { return Value(s); }
     }
 };
 

@@ -7,6 +7,17 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#if defined(__unix__) || defined(__APPLE__)
+#include <cerrno>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#elif defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#endif
 
 namespace lailang {
 
@@ -185,6 +196,74 @@ std::string write_sketch(const std::string& lai_path) {
     return sdir.string();
 }
 
+
+// Run a program with an argv array -- never through a shell, so board /
+// port / path values containing quotes or ';' are inert single arguments.
+// Child inherits stdout/stderr (same visibility as the old std::system).
+// Returns true only on exit code 0.
+bool run_argv(const std::vector<std::string>& argv) {
+    if (argv.empty()) return false;
+#if defined(__EMSCRIPTEN__)
+    (void)argv;
+    return false;
+#elif defined(__unix__) || defined(__APPLE__)
+    pid_t pid = fork();
+    if (pid < 0) return false;
+    if (pid == 0) {
+        std::vector<char*> cargs;
+        cargs.reserve(argv.size() + 1);
+        for (const auto& a : argv) cargs.push_back(const_cast<char*>(a.c_str()));
+        cargs.push_back(nullptr);
+        execvp(cargs[0], cargs.data());
+        _exit(127);
+    }
+    int status = 0;
+    while (waitpid(pid, &status, 0) < 0) {
+        // retry on EINTR; any other error means we cannot confirm success
+        if (errno != EINTR) return false;
+    }
+    return WIFEXITED(status) && WEXITSTATUS(status) == 0;
+#elif defined(_WIN32)
+    // CreateProcess with each argument quoted per Windows rules.
+    auto quote = [](const std::string& a) {
+        if (!a.empty() && a.find_first_of(" \t\"") == std::string::npos) return a;
+        std::string out = "\"";
+        size_t bs = 0;
+        for (char c : a) {
+            if (c == '\\') { bs++; continue; }
+            if (c == '"') out.append(bs * 2 + 1, '\\');
+            else out.append(bs, '\\');
+            bs = 0;
+            out += c;
+        }
+        out.append(bs * 2, '\\');
+        return out + "\"";
+    };
+    std::string cmdline;
+    for (size_t i = 0; i < argv.size(); ++i) {
+        if (i) cmdline += ' ';
+        cmdline += quote(argv[i]);
+    }
+    STARTUPINFOA si{};
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi{};
+    std::vector<char> buf(cmdline.begin(), cmdline.end());
+    buf.push_back('\0');
+    if (!CreateProcessA(nullptr, buf.data(), nullptr, nullptr, TRUE, 0,
+                        nullptr, nullptr, &si, &pi))
+        return false;
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    DWORD code = 1;
+    GetExitCodeProcess(pi.hProcess, &code);
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    return code == 0;
+#else
+    (void)argv;
+    return false;
+#endif
+}
+
 }  // namespace
 
 std::string arduino_transpile_source(const std::string& src) {
@@ -212,7 +291,7 @@ void register_arduino_stdlib(Environment& globals) {
 #ifdef __EMSCRIPTEN__
             (void)fqbn; (void)sdir; return Value(false);
 #else
-            return Value(std::system(("arduino-cli compile --fqbn \"" + fqbn + "\" \"" + sdir + "\"").c_str()) == 0);
+            return Value(run_argv({"arduino-cli", "compile", "--fqbn", fqbn, sdir}));
 #endif
         }
     }));
@@ -225,7 +304,8 @@ void register_arduino_stdlib(Environment& globals) {
 #ifdef __EMSCRIPTEN__
             (void)fqbn; (void)port; (void)sdir; return Value(false);
 #else
-            return Value(std::system(("arduino-cli compile --fqbn \"" + fqbn + "\" \"" + sdir + "\" && arduino-cli upload -p \"" + port + "\" --fqbn \"" + fqbn + "\" \"" + sdir + "\"").c_str()) == 0);
+            return Value(run_argv({"arduino-cli", "compile", "--fqbn", fqbn, sdir}) &&
+                         run_argv({"arduino-cli", "upload", "-p", port, "--fqbn", fqbn, sdir}));
 #endif
         }
     }));
@@ -234,7 +314,7 @@ void register_arduino_stdlib(Environment& globals) {
 #ifdef __EMSCRIPTEN__
             return Value(false);
 #else
-            return Value(std::system("arduino-cli board list") == 0);
+            return Value(run_argv({"arduino-cli", "board", "list"}));
 #endif
         }
     }));

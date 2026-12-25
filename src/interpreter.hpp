@@ -130,7 +130,8 @@ private:
 public:
     void set_global(const std::string& name, const Value& val) { globals_->set(name, val); }
     const std::shared_ptr<Environment>& globals() const { return globals_; }
-    Value call_value(const Value& callee, const std::vector<Value>& args, int line);
+    Value call_value(const Value& callee, const std::vector<Value>& args, int line,
+                     const std::vector<std::pair<std::string, Value>>& kwargs = {});
 private:
 };
 

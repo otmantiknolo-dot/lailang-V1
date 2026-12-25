@@ -6,6 +6,7 @@
 #include <fstream>
 #include <iomanip>
 #include <map>
+#include <csignal>
 #include <mutex>
 #include <sstream>
 #include <string>
@@ -14,6 +15,7 @@
 #if defined(__unix__) || defined(__APPLE__)
 #include <errno.h>
 #include <fcntl.h>
+#include <poll.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -67,14 +69,17 @@ Value make_http_response(int status, const std::string& body, const std::string&
     return Value(dict);
 }
 
+}  // namespace
+
 #if defined(__unix__) || defined(__APPLE__)
 // Safe execvp("curl", ...) with zero shell injection; passes body via stdin.
-Value perform_http_curl(const std::string& method,
+Value lailang_http_curl_request(const std::string& method,
                         const std::string& url,
                         const std::string& body,
                         const DictPtr& headers,
                         int timeout_sec,
-                        int line) {
+                        int line,
+                        bool force_body) {
     if (url.rfind("http://", 0) != 0 && url.rfind("https://", 0) != 0) {
         throw RuntimeError("http: URL khasso ybda b http:// wla https://", line);
     }
@@ -111,7 +116,7 @@ Value perform_http_curl(const std::string& method,
         }
     }
 
-    if (!body.empty()) {
+    if (!body.empty() || force_body) {
         args.push_back("--data-binary");
         args.push_back("@-");
     }
@@ -119,6 +124,7 @@ Value perform_http_curl(const std::string& method,
     static const std::string kMarker = "\n__LAILANG_HTTP_STATUS__:";
     args.push_back("-w");
     args.push_back(kMarker + "%{http_code}");
+    args.push_back("--");  // url can never be read as a curl option
     args.push_back(url);
 
     pid_t pid = fork();
@@ -149,26 +155,41 @@ Value perform_http_curl(const std::string& method,
     close(out_pipe[1]);
     close(err_pipe[1]);
 
-    if (!body.empty()) {
-        size_t written = 0;
-        while (written < body.size()) {
-            ssize_t n = write(in_pipe[1], body.data() + written, body.size() - written);
-            if (n <= 0) {
-                if (n < 0 && errno == EINTR) continue;
-                break;
+    // Interleave stdin/stdout/stderr with poll(): writing a large body
+    // before reading would deadlock once a pipe buffer fills.
+    std::signal(SIGPIPE, SIG_IGN);
+    std::string out_buf, err_buf;
+    size_t written = 0;
+    int in_fd = in_pipe[1], out_fd = out_pipe[0], err_fd = err_pipe[0];
+    if (body.empty() && !force_body) { close(in_fd); in_fd = -1; }
+    for (int fd : {in_fd, out_fd, err_fd})
+        if (fd >= 0) fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) | O_NONBLOCK);
+    char tmp[4096];
+    while (in_fd >= 0 || out_fd >= 0 || err_fd >= 0) {
+        struct pollfd pfds[3] = {{in_fd, POLLOUT, 0}, {out_fd, POLLIN, 0}, {err_fd, POLLIN, 0}};
+        if (poll(pfds, 3, -1) < 0) {
+            if (errno == EINTR) continue;
+            break;
+        }
+        if (in_fd >= 0 && pfds[0].revents) {
+            if (written < body.size()) {
+                ssize_t n = write(in_fd, body.data() + written, body.size() - written);
+                if (n > 0) written += static_cast<size_t>(n);
+                else if (n < 0 && errno != EAGAIN && errno != EINTR) { close(in_fd); in_fd = -1; }
             }
-            written += static_cast<size_t>(n);
+            if (in_fd >= 0 && written >= body.size()) { close(in_fd); in_fd = -1; }
+        }
+        for (int k = 1; k <= 2; ++k) {
+            int& fd = (k == 1 ? out_fd : err_fd);
+            if (fd < 0 || !pfds[k].revents) continue;
+            ssize_t n = read(fd, tmp, sizeof(tmp));
+            if (n > 0) (k == 1 ? out_buf : err_buf).append(tmp, static_cast<size_t>(n));
+            else if (n == 0 || (errno != EAGAIN && errno != EINTR)) { close(fd); fd = -1; }
         }
     }
-    close(in_pipe[1]);
-
-    std::string out_buf, err_buf;
-    char tmp[4096];
-    ssize_t n;
-    while ((n = read(out_pipe[0], tmp, sizeof(tmp))) > 0) out_buf.append(tmp, static_cast<size_t>(n));
-    close(out_pipe[0]);
-    while ((n = read(err_pipe[0], tmp, sizeof(tmp))) > 0) err_buf.append(tmp, static_cast<size_t>(n));
-    close(err_pipe[0]);
+    if (in_fd >= 0) close(in_fd);
+    if (out_fd >= 0) close(out_fd);
+    if (err_fd >= 0) close(err_fd);
 
     int wstatus = 0;
     waitpid(pid, &wstatus, 0);
@@ -193,13 +214,11 @@ Value perform_http_curl(const std::string& method,
     return make_http_response(http_status, resp_body, trim(err_buf));
 }
 #else
-Value perform_http_curl(const std::string&, const std::string&, const std::string&,
-                        const DictPtr&, int, int line) {
+Value lailang_http_curl_request(const std::string&, const std::string&, const std::string&,
+                        const DictPtr&, int, int line, bool) {
     throw RuntimeError("http client ma md3omch f had l-platform", line);
 }
 #endif
-
-}  // namespace
 
 void register_http_client_stdlib(Environment& globals) {
     // url_encode(nas) -> encoded string
@@ -299,7 +318,7 @@ void register_http_client_stdlib(Environment& globals) {
             if (args.size() >= 5 && args[4].is_number()) {
                 timeout = static_cast<int>(std::get<double>(args[4].data));
             }
-            return perform_http_curl(method, url, body, headers, timeout, line);
+            return lailang_http_curl_request(method, url, body, headers, timeout, line);
         }
     }));
 
@@ -315,7 +334,7 @@ void register_http_client_stdlib(Environment& globals) {
                 if (!args[1].is_dict()) throw RuntimeError("http_get: headers khasha qamous {}", line);
                 headers = std::get<DictPtr>(args[1].data);
             }
-            return perform_http_curl("GET", std::get<std::string>(args[0].data), "", headers, 30, line);
+            return lailang_http_curl_request("GET", std::get<std::string>(args[0].data), "", headers, 30, line);
         }
     }));
 
@@ -331,7 +350,7 @@ void register_http_client_stdlib(Environment& globals) {
                 if (!args[2].is_dict()) throw RuntimeError("http_post: headers khasha qamous {}", line);
                 headers = std::get<DictPtr>(args[2].data);
             }
-            return perform_http_curl("POST", std::get<std::string>(args[0].data), args[1].to_string(), headers, 30, line);
+            return lailang_http_curl_request("POST", std::get<std::string>(args[0].data), args[1].to_string(), headers, 30, line);
         }
     }));
 
@@ -347,7 +366,7 @@ void register_http_client_stdlib(Environment& globals) {
                 if (!args[2].is_dict()) throw RuntimeError("http_put: headers khasha qamous {}", line);
                 headers = std::get<DictPtr>(args[2].data);
             }
-            return perform_http_curl("PUT", std::get<std::string>(args[0].data), args[1].to_string(), headers, 30, line);
+            return lailang_http_curl_request("PUT", std::get<std::string>(args[0].data), args[1].to_string(), headers, 30, line);
         }
     }));
 
@@ -363,7 +382,7 @@ void register_http_client_stdlib(Environment& globals) {
                 if (!args[1].is_dict()) throw RuntimeError("http_delete: headers khasha qamous {}", line);
                 headers = std::get<DictPtr>(args[1].data);
             }
-            return perform_http_curl("DELETE", std::get<std::string>(args[0].data), "", headers, 30, line);
+            return lailang_http_curl_request("DELETE", std::get<std::string>(args[0].data), "", headers, 30, line);
         }
     }));
 }

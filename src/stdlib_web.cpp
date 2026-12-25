@@ -1,22 +1,25 @@
 #include "stdlib_web.hpp"
+#include "stdlib_http_client.hpp"
 #include <arpa/inet.h>
 #include <chrono>
 #include <csignal>
 #include <cctype>
 #include <ctime>
 #include <array>
+#include <atomic>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <mutex>
-#include <netdb.h>
 #include <netinet/in.h>
 #include <random>
 #include <sstream>
 #include <sys/socket.h>
 #include <sys/time.h>
+#include <sys/wait.h>
 #include <thread>
 #include <unistd.h>
 
@@ -43,14 +46,24 @@ std::string url_decode(const std::string& in) {
 
 std::string json_escape(const std::string& s) {
     std::string out = "\"";
-    for (char c : s) {
+    for (unsigned char c : s) {
         switch (c) {
             case '"': out += "\\\""; break;
             case '\\': out += "\\\\"; break;
+            case '\b': out += "\\b"; break;
+            case '\f': out += "\\f"; break;
             case '\n': out += "\\n"; break;
             case '\r': out += "\\r"; break;
             case '\t': out += "\\t"; break;
-            default: out += c; break;
+            default:
+                if (c < 0x20) {
+                    char buf[8];
+                    std::snprintf(buf, sizeof(buf), "\\u%04x", c);
+                    out += buf;
+                } else {
+                    out += static_cast<char>(c);  // UTF-8 bytes pass through
+                }
+                break;
         }
     }
     out += "\"";
@@ -60,7 +73,11 @@ std::string json_escape(const std::string& s) {
 std::string to_json(const Value& v) {
     if (v.is_none()) return "null";
     if (v.is_bool()) return std::get<bool>(v.data) ? "true" : "false";
-    if (v.is_number()) return v.to_string();
+    if (v.is_number()) {
+        double d = std::get<double>(v.data);
+        if (!std::isfinite(d)) return "null";  // JSON has no NaN/Infinity
+        return v.to_string();
+    }
     if (v.is_string()) return json_escape(std::get<std::string>(v.data));
     if (v.is_list()) {
         std::string out = "[";
@@ -103,31 +120,116 @@ struct JsonParser {
         if (c == 't' && s.compare(i, 4, "true") == 0) { i += 4; return Value(true); }
         if (c == 'f' && s.compare(i, 5, "false") == 0) { i += 5; return Value(false); }
         if (c == 'n' && s.compare(i, 4, "null") == 0) { i += 4; return Value(); }
-        if (c == '-' || std::isdigit(static_cast<unsigned char>(c))) {
-            size_t start = i;
-            if (s[i] == '-') i++;
-            while (i < s.size() && (std::isdigit(static_cast<unsigned char>(s[i])) || s[i] == '.')) i++;
-            return Value(std::stod(s.substr(start, i - start)));
-        }
+        if (c == '-' || std::isdigit(static_cast<unsigned char>(c))) return parse_num();
         throw RuntimeError("JSON ghir sahih", line);
     }
 
+    // JSON number: -?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?
+    Value parse_num() {
+        size_t start = i;
+        auto digit = [&] { return i < s.size() && std::isdigit(static_cast<unsigned char>(s[i])); };
+        if (i < s.size() && s[i] == '-') i++;
+        if (!digit()) throw RuntimeError("JSON raqm ghir sahih", line);
+        if (s[i] == '0') i++;
+        else while (digit()) i++;
+        if (i < s.size() && s[i] == '.') {
+            i++;
+            if (!digit()) throw RuntimeError("JSON raqm ghir sahih: khas arqam ba3d '.'", line);
+            while (digit()) i++;
+        }
+        if (i < s.size() && (s[i] == 'e' || s[i] == 'E')) {
+            i++;
+            if (i < s.size() && (s[i] == '+' || s[i] == '-')) i++;
+            if (!digit()) throw RuntimeError("JSON raqm ghir sahih: khas arqam ba3d 'e'", line);
+            while (digit()) i++;
+        }
+        std::string text = s.substr(start, i - start);
+        try {
+            size_t used = 0;
+            double d = std::stod(text, &used);
+            if (used != text.size()) throw RuntimeError("JSON raqm ghir sahih: " + text, line);
+            return Value(d);
+        } catch (const RuntimeError&) {
+            throw;
+        } catch (const std::exception&) {
+            // e.g. std::out_of_range for 1e999 -- a JSON error, not a crash
+            throw RuntimeError("JSON raqm kharej nitaq: " + text, line);
+        }
+    }
+
+    unsigned parse_hex4() {
+        if (i + 4 > s.size()) throw RuntimeError("JSON \\u khasaha 4 hex digits", line);
+        unsigned v = 0;
+        for (int k = 0; k < 4; ++k) {
+            char h = s[i++];
+            v <<= 4;
+            if (h >= '0' && h <= '9') v |= static_cast<unsigned>(h - '0');
+            else if (h >= 'a' && h <= 'f') v |= static_cast<unsigned>(h - 'a' + 10);
+            else if (h >= 'A' && h <= 'F') v |= static_cast<unsigned>(h - 'A' + 10);
+            else throw RuntimeError("JSON \\u fiha hex ghir sahih", line);
+        }
+        return v;
+    }
+
+    static void append_utf8(std::string& out, unsigned cp) {
+        if (cp < 0x80) {
+            out += static_cast<char>(cp);
+        } else if (cp < 0x800) {
+            out += static_cast<char>(0xC0 | (cp >> 6));
+            out += static_cast<char>(0x80 | (cp & 0x3F));
+        } else if (cp < 0x10000) {
+            out += static_cast<char>(0xE0 | (cp >> 12));
+            out += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));
+            out += static_cast<char>(0x80 | (cp & 0x3F));
+        } else {
+            out += static_cast<char>(0xF0 | (cp >> 18));
+            out += static_cast<char>(0x80 | ((cp >> 12) & 0x3F));
+            out += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));
+            out += static_cast<char>(0x80 | (cp & 0x3F));
+        }
+    }
+
     std::string parse_str() {
-        i++;
+        i++;  // opening quote
         std::string out;
         while (i < s.size() && s[i] != '"') {
-            if (s[i] == '\\' && i + 1 < s.size()) {
-                i++;
-                char e = s[i++];
-                if (e == 'n') out += '\n';
-                else if (e == 't') out += '\t';
-                else out += e;
-            } else {
-                out += s[i++];
+            unsigned char c = static_cast<unsigned char>(s[i]);
+            if (c < 0x20) throw RuntimeError("JSON string fiha control character bla escape", line);
+            if (s[i] != '\\') { out += s[i++]; continue; }
+            i++;
+            if (i >= s.size()) break;
+            char e = s[i++];
+            switch (e) {
+                case '"': out += '"'; break;
+                case '\\': out += '\\'; break;
+                case '/': out += '/'; break;
+                case 'b': out += '\b'; break;
+                case 'f': out += '\f'; break;
+                case 'n': out += '\n'; break;
+                case 'r': out += '\r'; break;
+                case 't': out += '\t'; break;
+                case 'u': {
+                    unsigned cp = parse_hex4();
+                    if (cp >= 0xD800 && cp <= 0xDBFF) {  // high surrogate
+                        if (i + 2 > s.size() || s[i] != '\\' || s[i + 1] != 'u')
+                            throw RuntimeError("JSON \\u surrogate ma kammelch", line);
+                        i += 2;
+                        unsigned lo = parse_hex4();
+                        if (lo < 0xDC00 || lo > 0xDFFF)
+                            throw RuntimeError("JSON \\u surrogate ghir sahih", line);
+                        cp = 0x10000 + ((cp - 0xD800) << 10) + (lo - 0xDC00);
+                    } else if (cp >= 0xDC00 && cp <= 0xDFFF) {
+                        throw RuntimeError("JSON \\u surrogate ghir sahih", line);
+                    }
+                    append_utf8(out, cp);
+                    break;
+                }
+                default:
+                    throw RuntimeError(std::string("JSON escape ghir sahih: \\") + e, line);
             }
         }
         if (i >= s.size()) throw RuntimeError("JSON string ma msdodach", line);
-        i++;
+        i++;  // closing quote
         return out;
     }
 
@@ -169,121 +271,41 @@ struct JsonParser {
 };
 
 
+// http_get/http_post here and http_request & co in stdlib_http_client.cpp
+// all go through the one shell-free curl path (fork/execvp argv, body on
+// stdin). This wrapper only preserves this module's historical return
+// shape {status, body} and its Content-Type argument.
 Value do_http_request(const std::string& method, const std::string& url,
                       const std::string& req_body, const std::string& ctype, int line) {
-    if (url.rfind("https://", 0) == 0) {
-        auto shell_escape = [](const std::string& s) {
-            std::string out = "'";
-            for (char c : s) {
-                if (c == '\'') out += "'\\''";
-                else out += c;
-            }
-            out += "'";
-            return out;
-        };
-        std::string cmd = "curl -sS -w '\n%{http_code}' -X " + method;
-        if (!req_body.empty() || method == "POST") {
-            cmd += " -H " + shell_escape("Content-Type: " + ctype) + " --data-raw " + shell_escape(req_body);
-        }
-        cmd += " " + shell_escape(url) + " 2>&1";
-        FILE* pipe = popen(cmd.c_str(), "r");
-        if (!pipe) throw RuntimeError("Ma qdernach nchaghlo curl l https://", line);
-        std::string full;
-        std::array<char, 4096> buf{};
-        while (fgets(buf.data(), static_cast<int>(buf.size()), pipe) != nullptr) {
-            full += buf.data();
-        }
-        int rc = pclose(pipe);
-        int status = (rc == 0) ? 200 : 0;
-        std::string body = full;
-        auto nl = full.rfind('\n');
-        if (nl != std::string::npos) {
-            std::string code_str = full.substr(nl + 1);
-            if (!code_str.empty() && std::isdigit(static_cast<unsigned char>(code_str[0]))) {
-                status = std::atoi(code_str.c_str());
-                body = full.substr(0, nl);
-            }
-        }
-        auto out = std::make_shared<std::unordered_map<std::string, Value>>();
-        (*out)["status"] = Value(static_cast<double>(status));
-        (*out)["body"] = Value(body);
-        return Value(out);
-    }
-    if (url.rfind("http://", 0) != 0) {
+    if (url.rfind("http://", 0) != 0 && url.rfind("https://", 0) != 0) {
         throw RuntimeError("URL khaso ybda b http:// aw https://", line);
     }
-    std::string rest = url.substr(7);
-    std::string host_port = rest;
-    std::string path = "/";
-    auto slash = rest.find('/');
-    if (slash != std::string::npos) {
-        host_port = rest.substr(0, slash);
-        path = rest.substr(slash);
+    bool send_body = !req_body.empty() || method == "POST";
+    DictPtr headers = nullptr;
+    if (send_body && !ctype.empty()) {
+        headers = std::make_shared<DictPtr::element_type>();
+        (*headers)["Content-Type"] = Value(ctype);
     }
-    std::string host = host_port;
-    std::string port = "80";
-    auto colon = host_port.find(':');
-    if (colon != std::string::npos) {
-        host = host_port.substr(0, colon);
-        port = host_port.substr(colon + 1);
+    Value res = lailang_http_curl_request(method, url, req_body, headers, 30, line, send_body);
+    const auto& mp = *std::get<DictPtr>(res.data);
+    std::string body = mp.at("body").to_string();
+    double status = std::get<double>(mp.at("status").data);
+    if (status == 0 && body.empty() && mp.count("error")) {
+        body = mp.at("error").to_string();  // old https path merged curl stderr into body
     }
-
-    struct addrinfo hints{}, *res = nullptr;
-    hints.ai_family = AF_UNSPEC;
-    hints.ai_socktype = SOCK_STREAM;
-    if (getaddrinfo(host.c_str(), port.c_str(), &hints, &res) != 0 || !res) {
-        throw RuntimeError("Ma qdernach nlqaw host: " + host, line);
-    }
-    int fd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
-    if (fd < 0) {
-        freeaddrinfo(res);
-        throw RuntimeError("Ma qdernach nhel socket l: " + host, line);
-    }
-    if (connect(fd, res->ai_addr, res->ai_addrlen) < 0) {
-        close(fd);
-        freeaddrinfo(res);
-        throw RuntimeError("Ma qdernach ntaslo b: " + host_port, line);
-    }
-    freeaddrinfo(res);
-
-    std::ostringstream req;
-    req << method << " " << path << " HTTP/1.1\r\n"
-        << "Host: " << host_port << "\r\n"
-        << "User-Agent: Lailang/3.0\r\n"
-        << "Connection: close\r\n";
-    if (!req_body.empty() || method == "POST") {
-        req << "Content-Type: " << ctype << "\r\n"
-            << "Content-Length: " << req_body.size() << "\r\n";
-    }
-    req << "\r\n" << req_body;
-    std::string rstr = req.str();
-    send(fd, rstr.data(), rstr.size(), 0);
-
-    std::string raw;
-    char buf[4096];
-    ssize_t n;
-    while ((n = recv(fd, buf, sizeof(buf), 0)) > 0) {
-        raw.append(buf, static_cast<size_t>(n));
-    }
-    close(fd);
-
-    int status = 0;
-    auto sp1 = raw.find(' ');
-    if (sp1 != std::string::npos) {
-        status = std::atoi(raw.c_str() + sp1 + 1);
-    }
-    std::string resp_body;
-    auto hdr_end = raw.find("\r\n\r\n");
-    if (hdr_end != std::string::npos) {
-        resp_body = raw.substr(hdr_end + 4);
-    }
-    auto out = std::make_shared<std::unordered_map<std::string, Value>>();
-    (*out)["status"] = Value(static_cast<double>(status));
-    (*out)["body"] = Value(resp_body);
+    auto out = std::make_shared<DictPtr::element_type>();
+    (*out)["status"] = Value(status);
+    (*out)["body"] = Value(body);
     return Value(out);
 }
 
 }  // namespace
+
+namespace {
+std::atomic<bool> g_allow_shell{false};
+}  // namespace
+
+void lailang_set_allow_shell(bool allow) { g_allow_shell.store(allow); }
 
 void register_web_builtins(Environment& globals, Interpreter& /*interp*/) {
     globals.set("qra_milaf", std::make_shared<NativeFunc>(NativeFunc{
@@ -322,7 +344,10 @@ void register_web_builtins(Environment& globals, Interpreter& /*interp*/) {
             if (!args[0].is_string()) throw RuntimeError("nas_l_json() khasoha nas JSON", line);
             const auto& s = std::get<std::string>(args[0].data);
             JsonParser p{s, 0, line};
-            return p.parse_val();
+            Value v = p.parse_val();
+            p.skip_ws();
+            if (p.i != s.size()) throw RuntimeError("JSON fih zayid ba3d l-qima", line);
+            return v;
         }
     }));
 
@@ -657,6 +682,12 @@ void register_web_builtins(Environment& globals, Interpreter& /*interp*/) {
         "amri", 1,
         [](Interpreter&, const std::vector<Value>& args, int line) -> Value {
             if (!args[0].is_string()) throw RuntimeError("amri(cmd) khasha nas", line);
+            if (!g_allow_shell.load()) {
+                throw RuntimeError(
+                    "amri() mamno3a b default l-aman, hit katnaffed amr shell. "
+                    "Ila bghiti tsta3melha, chaghel lailang b --allow-shell "
+                    "(ghir ila wathaq f l-code li kaykhdem)", line);
+            }
             std::string cmd = std::get<std::string>(args[0].data) + " 2>&1";
             FILE* pipe = popen(cmd.c_str(), "r");
             if (!pipe) throw RuntimeError("Ma qdernach nchaghlo amr: " + cmd, line);

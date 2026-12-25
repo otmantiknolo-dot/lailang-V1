@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <limits>
@@ -16,9 +17,19 @@
 #include <iostream>
 #include <cstdio>
 #include <cstdlib>
+#include <fcntl.h>
 #include <termios.h>
 #include <unistd.h>
 #include <sys/select.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#endif
+#if defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#include <shellapi.h>
 #endif
 
 #if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
@@ -245,13 +256,44 @@ void register_gfx_gpu_stdlib(Environment& globals) {
         for (size_t i=0; i<rA; ++i) { auto r=std::make_shared<std::vector<Value>>(); r->reserve(cB); for (size_t j=0; j<cB; ++j) r->emplace_back(fC[i*cB+j]); C->emplace_back(r); }
         return Value(C);
     }}));
-    globals.set("win_show", std::make_shared<NativeFunc>(NativeFunc{"win_show", 2, [](Interpreter&, const std::vector<Value>& a, int) -> Value {
+    globals.set("win_show", std::make_shared<NativeFunc>(NativeFunc{"win_show", 2, [](Interpreter&, const std::vector<Value>& a, int line) -> Value {
+        if (!a[1].is_string()) throw RuntimeError("win_show(canvas, png_path) khasha nas l png_path", line);
         std::string p = std::get<std::string>(a[1].data);
-#ifdef _WIN32
-        return Value(std::system(("cmd /c start \"\" \"" + p + "\"").c_str()) == 0);
+        std::error_code ec;
+        if (!std::filesystem::is_regular_file(p, ec)) return Value(false);
+#if defined(_WIN32)
+        // Path is a separate ShellExecute parameter, never shell-parsed.
+        HINSTANCE rc = ShellExecuteA(nullptr, "open", p.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+        return Value(reinterpret_cast<INT_PTR>(rc) > 32);
+#elif defined(__EMSCRIPTEN__)
+        return Value(true);
 #else
         const char* disp = std::getenv("DISPLAY");
-        if (disp && *disp) return Value(std::system(("xdg-open \"" + p + "\" >/dev/null 2>&1 &").c_str()) == 0);
+        if (!disp || !*disp) return Value(true);
+        // fork/execvp argv, double-forked so we neither block nor leave a
+        // zombie; a path with quotes/';' is one inert argument.
+        pid_t pid = fork();
+        if (pid < 0) return Value(false);
+        if (pid == 0) {
+            if (fork() != 0) _exit(0);
+            setsid();
+            int devnull = open("/dev/null", O_WRONLY);
+            if (devnull >= 0) {
+                dup2(devnull, STDOUT_FILENO);
+                dup2(devnull, STDERR_FILENO);
+                if (devnull > STDERR_FILENO) close(devnull);
+            }
+#if defined(__APPLE__)
+            execlp("open", "open", p.c_str(), static_cast<char*>(nullptr));
+#else
+            execlp("xdg-open", "xdg-open", p.c_str(), static_cast<char*>(nullptr));
+#endif
+            _exit(127);
+        }
+        int status = 0;
+        while (waitpid(pid, &status, 0) < 0) {
+            if (errno != EINTR) break;
+        }
         return Value(true);
 #endif
     }}));
