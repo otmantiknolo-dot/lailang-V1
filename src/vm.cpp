@@ -355,7 +355,24 @@ public:
             return;
         }
         if (auto* s = dynamic_cast<const ImportStmt*>(stmt)) {  // jib
-            fail("jib (import dyal maktaba '" + s->module_name + "')", s->line);
+            if (!module_level) {
+                // Function-local import binds into the activation env in
+                // the interpreter; tree-walk those functions instead.
+                fail("jib dakhil wadifa", s->line);
+                return;
+            }
+            if (s->items.size() >= kNoName) { fail("bzaf dyal 3anasir f jib", s->line); return; }
+            // Known bound names get module-var slots so later reads see
+            // the imported values; plain `jib mod` fields are bound into
+            // globals at runtime and read via OP_LOAD_GLOBAL.
+            register_module_var(s->module_name, s->line);
+            if (!s->alias.empty()) register_module_var(s->alias, s->line);
+            for (const auto& item : s->items) register_module_var(item, s->line);
+            emit_op(OpCode::OP_IMPORT, s->line);
+            emit_u16(add_name(s->module_name, s->line), s->line);
+            emit_u16(s->alias.empty() ? kNoName : add_name(s->alias, s->line), s->line);
+            emit_u16(static_cast<uint16_t>(s->items.size()), s->line);
+            for (const auto& item : s->items) emit_u16(add_name(item, s->line), s->line);
             return;
         }
         fail("ta3lima ma mde3omach f VM", stmt->line);
@@ -670,6 +687,32 @@ Value run_vm_impl(Interpreter& interp, const BytecodeChunk& chunk,
                     case OpCode::OP_RAISE: {
                         Value msg = pop(line);
                         throw RuntimeError(msg.to_string(), line);
+                    }
+                    case OpCode::OP_IMPORT: {
+                        uint16_t mod_idx = r16();
+                        uint16_t alias_idx = r16();
+                        uint16_t item_count = r16();
+                        std::vector<std::string> items;
+                        items.reserve(item_count);
+                        for (uint16_t i = 0; i < item_count; ++i)
+                            items.push_back(chunk.names[r16()]);
+                        if (!closure)
+                            throw RuntimeError("VM: jib bla bi2a (bug)", line);
+                        sync_module_vars();
+                        auto bindings = interp.import_bindings(
+                            chunk.names[mod_idx],
+                            alias_idx == kNoName ? std::string() : chunk.names[alias_idx],
+                            items, line, closure);
+                        // Mirror bindings into module-var slots so compiled
+                        // reads (OP_LOAD_LOCAL) see imported values, and a
+                        // plain import overwriting an earlier local wins.
+                        for (const auto& [name, val] : bindings)
+                            for (const auto& mv : chunk.module_vars)
+                                if (mv.second == name) {
+                                    locals[mv.first] = val;
+                                    local_set[mv.first] = 1;
+                                }
+                        break;
                     }
                     case OpCode::OP_SETUP_TRY: {
                         uint16_t err_slot = r16();

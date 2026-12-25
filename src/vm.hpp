@@ -50,7 +50,9 @@ enum class OpCode : uint8_t {
     OP_FOR_ITER_INIT,   // u16 iter_temp, idx_temp; pop iterable
     OP_FOR_ITER_NEXT,   // u16 var, iter_temp, idx_temp, name|0xFFFF; i32 exit off
     OP_SETUP_TRY,       // u16 err_slot|0xFFFF; u16 err_name|0xFFFF; i32 handler off
-    OP_POP_TRY
+    OP_POP_TRY,
+    OP_IMPORT           // u16 module, u16 alias|0xFFFF, u16 item count,
+                        // then item count * u16 item names (jib / mn..jib)
 };
 // Operand notes:
 //  OP_LOAD_LOCAL: u16 slot, u16 name. If the slot was never stored to in

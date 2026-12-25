@@ -1,0 +1,21 @@
+# jib/import parity: plain, mn..jib, alias, security lib, nested import
+jib vm_mod
+ta2akkod(jma3(5) == 15, "plain jib function")
+ta2akkod(vm_mod.PI > 3.14, "plain jib module object")
+
+mn vm_mod jib Hisab
+h = Hisab(21)
+ta2akkod(h.da3ef() == 42, "mn..jib class")
+
+jib vm_mod bhal vm
+ta2akkod(vm.jma3(1, 2) == 3, "alias jib")
+
+jib himaya
+ta2akkod(tol(sawb_kalimat_sirr(16)) == 16, "security lib import")
+
+dalla hesab():
+    jib vm_mod
+    rja3 jma3(2, 3)
+ta2akkod(hesab() == 5, "nested import in function")
+
+tba3("test_vm_import OK")

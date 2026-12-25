@@ -181,7 +181,7 @@ salam("Youssef")
 salam(ism="Sara", tahiya="Marhba")
 ```
 
-Run it: `lailang script.lai` · bytecode VM: `lailang --vm script.lai`
+Run it: `lailang script.lai` (bytecode VM by default, imports included) · tree-walk interpreter: `lailang --no-vm script.lai`
 (imports still use the interpreter) · shell builtin `amri()` is disabled by
 default for safety; enable explicitly with `lailang --allow-shell script.lai`.
 

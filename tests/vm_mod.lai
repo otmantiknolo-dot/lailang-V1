@@ -1,0 +1,11 @@
+# Fixture module for test_vm_import.lai (imported via jib, not run directly)
+PI = 3.14159
+
+dalla jma3(a, b=10):
+    rja3 a + b
+
+klas Hisab:
+    dalla init(self, x):
+        self.x = x
+    dalla da3ef(self):
+        rja3 self.x * 2

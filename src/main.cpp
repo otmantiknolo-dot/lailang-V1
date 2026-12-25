@@ -108,7 +108,7 @@ int run_command_argv(const std::vector<std::string>& argv) {
 }
 
 struct CliOptions {
-    bool use_vm = false;       // --vm (default: interpreter)
+    bool use_vm = true;        // VM default; --no-vm = interpreter
     bool allow_shell = false;  // --allow-shell (enables amri())
     std::vector<std::string> positional;
 };
@@ -150,27 +150,30 @@ void run_source(const std::string& source, lailang::Interpreter& interp, const s
     interp.execute(stmts, base_dir);
 }
 
-// Compile the whole program to bytecode and run it on the VM.
-// Unsupported constructs (e.g. jib/import) raise a clear RuntimeError
-// suggesting the interpreter; they never crash or silently mis-run.
-void run_source_vm(const std::string& source, lailang::Interpreter& interp) {
+// Compile the whole program to bytecode and run it on the VM (default).
+// A construct the VM cannot compile falls back to the tree-walk
+// interpreter with a clear note on stderr; it never crashes or mis-runs.
+void run_source_vm(const std::string& source, lailang::Interpreter& interp,
+                   const std::string& base_dir = ".") {
     lailang::Lexer lexer(source); auto tokens = lexer.tokenize();
     lailang::Parser parser(std::move(tokens)); auto stmts = parser.parse();
     std::string reason; int err_line = 0;
     auto chunk = lailang::compile_program_to_bytecode(stmts, &reason, &err_line);
     if (!chunk) {
-        throw lailang::RuntimeError(
-            "VM ma katde3emch had l-haja: " + reason +
-            ". Sta3mel l-mofassir (chaghel bla --vm, aw b --no-vm).",
-            err_line);
+        std::cerr << "[VM] Had l-barnamaj fih haja ma mde3omach f VM (" << reason
+                  << (err_line > 0 ? ", satr " + std::to_string(err_line) : "")
+                  << "); ghadi ykhdem b l-mofassir.\n";
+        interp.execute(stmts, base_dir);
+        return;
     }
+    interp.set_current_dir(base_dir);
     // stmts must stay alive while running: chunks reference AST nodes.
     lailang::run_bytecode_vm(interp, *chunk, {}, interp.globals(), 0);
 }
 
 void run_repl(bool use_vm) {
     std::cout << "Lailang 8.0.0 (Apex Production Edition) — Kteb 'khroj' bach tkhroj.\n";
-    lailang::Interpreter interp; std::string line;
+    lailang::Interpreter interp; interp.set_use_vm(use_vm); std::string line;
     while (true) {
         std::cout << "lai> "; if (!std::getline(std::cin, line)) break;
         if (line == "khroj" || line == "exit") break;
@@ -305,10 +308,10 @@ void print_help() {
         "  lailang arduino <sketch.lai> [-o sketch.ino] [--board uno]\n"
         "  lailang            (REPL; --vm kaykhdem hta hna)\n"
         "\nIkhtiyarat (ymkn ykono f ay blasa, qbel aw b3d l-milaf):\n"
-        "  --vm           Chaghel l-barnamaj kamel 3la l-Bytecode VM (asra3 f l-halaqat).\n"
-        "                 Ila l-barnamaj sta3mel haja ma mde3omach f VM (bhal jib/import),\n"
-        "                 ghadi ykhrj khata wadih kayqtareh l-mofassir.\n"
-        "  --no-vm        Sta3mel l-mofassir (howa l-ikhtiyar l-asli / default).\n"
+        "  --vm           Chaghel l-barnamaj kamel 3la l-Bytecode VM (howa l-default,\n"
+        "                 asra3 f l-halaqat, w kayde3em jib/import dyal maktabat).\n"
+        "                 Ila sta3mel haja ma mde3omach, kayrja3 l-mofassir b tanbih.\n"
+        "  --no-vm        Sta3mel l-mofassir (tree-walk) blast l-VM.\n"
         "  --allow-shell  Smeh l amri(cmd) bach ychaghel awamir shell. Bla had l-flag,\n"
         "                 amri() mhabssa (blocked) w kat3ti khata. M3a 'build', l-binary\n"
         "                 li ghadi ytsayeb ghadi ykon fih amri msmouha hta howa.\n";
@@ -325,10 +328,6 @@ int main(int argc, char* argv[]) {
     if (arg1 == "--version" || arg1 == "-v") { std::cout << "Lailang 8.0.0 (Apex Production Edition: Build + Tawazi + Bytecode VM + 3D/GPU/SQL)\n"; return 0; }
     if (arg1 == "--help" || arg1 == "-h") { print_help(); return 0; }
     if (arg1 == "arduino" || arg1 == "build" || arg1 == "pack" || arg1 == "test") {
-        if (opts.use_vm) {
-            std::cerr << "[Khata] --vm kaykhdem ghir m3a tachghil milaf .lai aw REPL, machi m3a '" << arg1 << "'\n";
-            return 1;
-        }
         if (arg1 == "arduino") return cmd_arduino(opts.positional);
         if (arg1 == "build") {
             if (opts.positional.size() < 2) { std::cerr << "Isti3mal: lailang build [--allow-shell] <file.lai> [-o out]\n"; return 1; }
@@ -356,9 +355,11 @@ int main(int argc, char* argv[]) {
         catch (const std::exception& e) { std::cerr << "[Khata] " << e.what() << "\n"; return 1; }
     }
     lailang::Interpreter interp;
+    interp.set_use_vm(opts.use_vm);
     try {
-        if (opts.use_vm) run_source_vm(source, interp);
-        else run_source(source, interp, fp.has_parent_path() ? fp.parent_path().string() : ".");
+        std::string base_dir = fp.has_parent_path() ? fp.parent_path().string() : ".";
+        if (opts.use_vm) run_source_vm(source, interp, base_dir);
+        else run_source(source, interp, base_dir);
     }
     catch (const lailang::RuntimeError& e) { print_diagnostic(arg1, source, e.what(), e.line, e.trace); return 1; }
     catch (const std::exception& e) { std::cerr << "[Khata] " << e.what() << "\n"; return 1; }

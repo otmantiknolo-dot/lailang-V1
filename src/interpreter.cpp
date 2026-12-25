@@ -463,6 +463,124 @@ void Interpreter::exec_block(const std::vector<StmtPtr>& stmts, std::shared_ptr<
     env_ = previous;
 }
 
+std::vector<std::pair<std::string, Value>> Interpreter::import_bindings(
+        const std::string& module_name, const std::string& alias,
+        const std::vector<std::string>& items, int line,
+        const std::shared_ptr<Environment>& env) {
+    namespace fs = std::filesystem;
+    std::vector<std::pair<std::string, Value>> bindings;
+    auto bind = [&](const std::string& name, const Value& v) {
+        env->set(name, v);
+        bindings.emplace_back(name, v);
+    };
+    std::string rel_laic = module_name + ".laic";
+    std::string rel = module_name + ".lai";
+    std::vector<fs::path> candidates = {
+        fs::path(current_dir_) / rel_laic,
+        fs::path(current_dir_) / "libs" / rel_laic,
+        fs::path("libs") / rel_laic,
+        fs::path(current_dir_) / rel,
+        fs::path(current_dir_) / "libs" / rel,
+        fs::path("libs") / rel
+    };
+    if (!extra_libs_dir_.empty()) {
+        candidates.push_back(extra_libs_dir_ + "/" + rel_laic);
+        candidates.push_back(extra_libs_dir_ + "/" + rel);
+    }
+    if (const char* home = std::getenv("HOME")) {
+        candidates.push_back(fs::path(home) / ".lailang" / "libs" / rel_laic);
+        candidates.push_back(fs::path(home) / ".lailang" / "libs" / rel);
+    }
+    fs::path found_path;
+    for (const auto& c : candidates) {
+        if (fs::exists(c)) { found_path = fs::canonical(c); break; }
+    }
+    if (found_path.empty()) {
+        std::vector<std::string> known_modules;
+        std::vector<fs::path> search_dirs = {
+            fs::path(current_dir_), fs::path(current_dir_) / "libs", fs::path("libs")};
+        if (!extra_libs_dir_.empty()) search_dirs.push_back(extra_libs_dir_);
+        if (const char* home = std::getenv("HOME"))
+            search_dirs.push_back(fs::path(home) / ".lailang" / "libs");
+        for (const auto& dir : search_dirs) {
+            std::error_code ec;
+            for (const auto& entry : fs::directory_iterator(dir, ec)) {
+                std::string ext = entry.path().extension().string();
+                if (ext == ".lai" || ext == ".laic")
+                    known_modules.push_back(entry.path().stem().string());
+            }
+        }
+        throw RuntimeError("Ma lqinach l-maktaba '" + rel + "'" +
+                               suggest_suffix(module_name, known_modules) +
+                               " (qalabna f ., ./libs, ~/.lailang/libs)",
+                           line);
+    }
+    std::string cache_key = found_path.string();
+    std::shared_ptr<LailangInstance> mod_inst;
+    if (module_cache_.count(cache_key)) {
+        mod_inst = std::get<std::shared_ptr<LailangInstance>>(module_cache_[cache_key].data);
+    } else if (modules_loading_.count(cache_key)) {
+        mod_inst = modules_loading_[cache_key];  // circular: partial module
+    } else {
+        std::ifstream file(found_path, std::ios::binary);
+        std::ostringstream ss;
+        ss << file.rdbuf();
+        std::string mod_src = ss.str();
+        if (laic_is_packed(mod_src)) mod_src = laic_decode(mod_src);
+        Lexer lexer(mod_src);
+        Parser parser(lexer.tokenize());
+        auto stmts = parser.parse();
+        auto mod_env = std::make_shared<Environment>(globals_);
+        tracked_envs_.push_back(mod_env);
+        auto mod_obj = std::make_shared<LailangClass>();
+        mod_obj->name = module_name;
+        mod_inst = std::make_shared<LailangInstance>();
+        mod_inst->klass = mod_obj;
+        modules_loading_[cache_key] = mod_inst;
+        std::string prev_dir = current_dir_;
+        current_dir_ = found_path.parent_path().string();
+        try {
+            bool ran_vm = false;
+            if (use_vm_) {
+                if (auto chunk = compile_program_to_bytecode(stmts)) {
+                    run_bytecode_vm(*this, *chunk, {}, mod_env, 0);
+                    ran_vm = true;
+                }
+            }
+            if (!ran_vm) exec_block(stmts, mod_env);
+        } catch (...) {
+            current_dir_ = prev_dir;
+            modules_loading_.erase(cache_key);
+            throw;
+        }
+        current_dir_ = prev_dir;
+        modules_loading_.erase(cache_key);
+        imported_asts_.push_back(std::move(stmts));
+        mod_inst->fields = mod_env->entries();
+        module_cache_[cache_key] = Value(mod_inst);
+    }
+    if (!items.empty()) {
+        for (const auto& item : items) {
+            auto it = mod_inst->fields.find(item);
+            if (it == mod_inst->fields.end()) {
+                std::vector<std::string> known_items;
+                for (const auto& kv : mod_inst->fields) known_items.push_back(kv.first);
+                throw RuntimeError("L-3onsor '" + item + "' ma kaynch f maktabat '" +
+                                       module_name + "'" +
+                                       suggest_suffix(item, known_items),
+                                   line);
+            }
+            bind(item, it->second);
+        }
+    } else if (!alias.empty()) {
+        bind(alias, Value(mod_inst));
+    } else {
+        for (const auto& [k, v] : mod_inst->fields) bind(k, v);
+        if (!mod_inst->fields.count(module_name)) bind(module_name, Value(mod_inst));
+    }
+    return bindings;
+}
+
 void Interpreter::exec_stmt(const Stmt* stmt) {
     if (auto* s = dynamic_cast<const ExprStmt*>(stmt)) {
         eval_expr(s->expr.get());
@@ -635,111 +753,7 @@ void Interpreter::exec_stmt(const Stmt* stmt) {
         throw RuntimeError(msg.to_string(), s->line);
     }
     if (auto* s = dynamic_cast<const ImportStmt*>(stmt)) {
-        namespace fs = std::filesystem;
-        std::string rel_laic = s->module_name + ".laic";
-        std::string rel = s->module_name + ".lai";
-        std::vector<fs::path> candidates = {
-            fs::path(current_dir_) / rel_laic,
-            fs::path(current_dir_) / "libs" / rel_laic,
-            fs::path("libs") / rel_laic,
-            fs::path(current_dir_) / rel,
-            fs::path(current_dir_) / "libs" / rel,
-            fs::path("libs") / rel
-        };
-        if (!extra_libs_dir_.empty()) {
-            candidates.push_back(extra_libs_dir_ + "/" + rel + ".laic");
-            candidates.push_back(extra_libs_dir_ + "/" + rel + ".lai");
-        }
-        if (const char* home = std::getenv("HOME")) {
-            candidates.push_back(fs::path(home) / ".lailang" / "libs" / rel_laic);
-            candidates.push_back(fs::path(home) / ".lailang" / "libs" / rel);
-        }
-
-        fs::path found_path;
-        for (const auto& c : candidates) {
-            if (fs::exists(c)) { found_path = fs::canonical(c); break; }
-        }
-        if (found_path.empty()) {
-            std::vector<std::string> known_modules;
-            std::vector<fs::path> search_dirs = {
-                fs::path(current_dir_), fs::path(current_dir_) / "libs", fs::path("libs")};
-            if (!extra_libs_dir_.empty()) search_dirs.push_back(extra_libs_dir_);
-            if (const char* home = std::getenv("HOME"))
-                search_dirs.push_back(fs::path(home) / ".lailang" / "libs");
-            for (const auto& dir : search_dirs) {
-                std::error_code ec;
-                for (const auto& entry : fs::directory_iterator(dir, ec)) {
-                    std::string ext = entry.path().extension().string();
-                    if (ext == ".lai" || ext == ".laic")
-                        known_modules.push_back(entry.path().stem().string());
-                }
-            }
-            throw RuntimeError("Ma lqinach l-maktaba '" + rel + "'" +
-                                   suggest_suffix(s->module_name, known_modules) +
-                                   " (qalabna f ., ./libs, ~/.lailang/libs)",
-                               s->line);
-        }
-
-        std::string cache_key = found_path.string();
-        std::shared_ptr<LailangInstance> mod_inst;
-        if (module_cache_.count(cache_key)) {
-            mod_inst = std::get<std::shared_ptr<LailangInstance>>(module_cache_[cache_key].data);
-        } else {
-            std::ifstream file(found_path, std::ios::binary);
-            std::ostringstream ss;
-            ss << file.rdbuf();
-            std::string mod_src = ss.str();
-            if (laic_is_packed(mod_src)) {
-                mod_src = laic_decode(mod_src);
-            }
-            Lexer lexer(mod_src);
-            Parser parser(lexer.tokenize());
-            auto stmts = parser.parse();
-
-            auto mod_env = std::make_shared<Environment>(globals_);
-            tracked_envs_.push_back(mod_env);
-            std::string prev_dir = current_dir_;
-            current_dir_ = found_path.parent_path().string();
-            try {
-                exec_block(stmts, mod_env);
-            } catch (...) {
-                current_dir_ = prev_dir;
-                throw;
-            }
-            current_dir_ = prev_dir;
-            imported_asts_.push_back(std::move(stmts));
-
-            auto mod_obj = std::make_shared<LailangClass>();
-            mod_obj->name = s->module_name;
-            mod_inst = std::make_shared<LailangInstance>();
-            mod_inst->klass = mod_obj;
-            mod_inst->fields = mod_env->entries();
-            module_cache_[cache_key] = Value(mod_inst);
-        }
-
-        if (!s->items.empty()) {
-            for (const auto& item : s->items) {
-                auto it = mod_inst->fields.find(item);
-                if (it == mod_inst->fields.end()) {
-                    std::vector<std::string> known_items;
-                    for (const auto& kv : mod_inst->fields) known_items.push_back(kv.first);
-                    throw RuntimeError("L-3onsor '" + item + "' ma kaynch f maktabat '" +
-                                           s->module_name + "'" +
-                                           suggest_suffix(item, known_items),
-                                       s->line);
-                }
-                env_->set(item, it->second);
-            }
-        } else if (!s->alias.empty()) {
-            env_->set(s->alias, Value(mod_inst));
-        } else {
-            for (const auto& [k, v] : mod_inst->fields) {
-                env_->set(k, v);
-            }
-            if (!mod_inst->fields.count(s->module_name)) {
-                env_->set(s->module_name, Value(mod_inst));
-            }
-        }
+        import_bindings(s->module_name, s->alias, s->items, s->line, env_);
         return;
     }
 }

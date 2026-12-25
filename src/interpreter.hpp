@@ -100,6 +100,19 @@ public:
     void set_extra_libs_dir(const std::string& dir) { extra_libs_dir_ = dir; }
 
     void execute(const std::vector<StmtPtr>& statements, const std::string& base_dir = ".");
+    // Bytecode VM is the default execution path; --no-vm turns it off.
+    // Modules imported with jib run on the VM too when this is on.
+    void set_use_vm(bool v) { use_vm_ = v; }
+    bool use_vm() const { return use_vm_; }
+    void set_current_dir(const std::string& dir) { current_dir_ = dir; }
+    // Resolve + load a module (jib), bind names into `env` exactly like the
+    // interpreter's ImportStmt, and return the bindings made. Shared by the
+    // tree-walk interpreter and the VM's OP_IMPORT so both agree on search
+    // paths, caching, circular imports and Darija error suggestions.
+    std::vector<std::pair<std::string, Value>> import_bindings(
+        const std::string& module_name, const std::string& alias,
+        const std::vector<std::string>& items, int line,
+        const std::shared_ptr<Environment>& env);
     Value invoke_callback(const Value& callee, const std::vector<Value>& args, int line);
 
 private:
@@ -111,6 +124,11 @@ private:
     std::string current_dir_ = ".";
     std::vector<std::vector<StmtPtr>> imported_asts_;
     std::unordered_map<std::string, Value> module_cache_;
+    // Modules currently being loaded (circular imports): path -> instance
+    // whose fields are refreshed as loading progresses, so a cycle gets a
+    // partially-initialised module instead of infinite recursion.
+    std::unordered_map<std::string, std::shared_ptr<LailangInstance>> modules_loading_;
+    bool use_vm_ = true;
     OutputCallback output_cb_;
     InputCallback input_cb_;
     std::atomic<bool>* stop_flag_ = nullptr;
