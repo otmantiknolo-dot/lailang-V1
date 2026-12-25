@@ -4,7 +4,9 @@
 #include <condition_variable>
 #include <cstdint>
 #include <cmath>
+#include <cerrno>
 #include <cstring>
+#include <fcntl.h>
 #include <fstream>
 #ifndef __EMSCRIPTEN__
 #include <dlfcn.h>
@@ -18,6 +20,7 @@
 #include <regex>
 #include <sstream>
 #include <string>
+#include <sys/select.h>
 #include <sys/socket.h>
 #include <thread>
 #include <unistd.h>
@@ -152,20 +155,83 @@ void register_core_pro_stdlib(Environment& globals) {
         std::shared_ptr<Channel> ch; { std::lock_guard<std::mutex> lk(g_conc_mtx); auto it = g_channels.find(std::get<std::string>(a[0].data)); if (it == g_channels.end()) throw RuntimeError("Qanat ma kaynach", l); ch = it->second; }
         std::unique_lock<std::mutex> clk(ch->mtx); ch->cv.wait(clk, [&]() { return !ch->q.empty(); }); Value v = std::move(ch->q.front()); ch->q.pop(); return v;
     }}));
-    globals.set("tcp_connect", std::make_shared<NativeFunc>(NativeFunc{"tcp_connect", 2, [](Interpreter&, const std::vector<Value>& a, int l) -> Value {
+    // tcp_connect(host, port[, timeout_ms]) — timeout optional (default blocking)
+    globals.set("tcp_connect", std::make_shared<NativeFunc>(NativeFunc{"tcp_connect", -1, [](Interpreter&, const std::vector<Value>& a, int l) -> Value {
+        if (a.size() < 2 || a.size() > 3 || !a[0].is_string() || !a[1].is_number())
+            throw RuntimeError("tcp_connect(host, port[, timeout_ms])", l);
         std::string host = std::get<std::string>(a[0].data), port = std::to_string(static_cast<int>(std::get<double>(a[1].data)));
+        int timeout_ms = (a.size() == 3 && a[2].is_number()) ? static_cast<int>(std::get<double>(a[2].data)) : 0;
         struct addrinfo hints{}, *res = nullptr; hints.ai_family = AF_UNSPEC; hints.ai_socktype = SOCK_STREAM;
         if (getaddrinfo(host.c_str(), port.c_str(), &hints, &res) != 0 || !res) throw RuntimeError("Ma ymknch ittisal b " + host, l);
-        int fd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
-        if (fd < 0 || connect(fd, res->ai_addr, res->ai_addrlen) < 0) { if (fd >= 0) close(fd); freeaddrinfo(res); throw RuntimeError("Fchel TCP", l); }
-        freeaddrinfo(res); std::lock_guard<std::mutex> lk(g_conc_mtx); std::string sid = "sock_" + std::to_string(g_next_conc_id++); g_sockets[sid] = fd; return Value(sid);
+        int fd = -1; bool ok = false;
+        for (struct addrinfo* rp = res; rp && !ok; rp = rp->ai_next) {
+            fd = socket(rp->ai_family, rp->ai_socktype, rp->ai_protocol);
+            if (fd < 0) continue;
+            if (timeout_ms > 0) {
+                int flags = fcntl(fd, F_GETFL, 0);
+                fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+                int rc = connect(fd, rp->ai_addr, rp->ai_addrlen);
+                if (rc == 0) ok = true;
+                else if (errno == EINPROGRESS) {
+                    fd_set wf; FD_ZERO(&wf); FD_SET(fd, &wf);
+                    struct timeval tv{timeout_ms / 1000, (timeout_ms % 1000) * 1000};
+                    if (select(fd + 1, nullptr, &wf, nullptr, &tv) > 0) {
+                        int err = 0; socklen_t elen = sizeof(err);
+                        if (getsockopt(fd, SOL_SOCKET, SO_ERROR, &err, &elen) == 0 && err == 0) ok = true;
+                    }
+                }
+                fcntl(fd, F_SETFL, flags);
+            } else {
+                ok = connect(fd, rp->ai_addr, rp->ai_addrlen) == 0;
+            }
+            if (!ok) { close(fd); fd = -1; }
+        }
+        freeaddrinfo(res);
+        if (!ok) throw RuntimeError("Fchel TCP", l);
+        std::lock_guard<std::mutex> lk(g_conc_mtx); std::string sid = "sock_" + std::to_string(g_next_conc_id++); g_sockets[sid] = fd; return Value(sid);
+    }}));
+    // tcp_listen(port) -> server socket id (binds 0.0.0.0, SO_REUSEADDR)
+    globals.set("tcp_listen", std::make_shared<NativeFunc>(NativeFunc{"tcp_listen", 1, [](Interpreter&, const std::vector<Value>& a, int l) -> Value {
+        if (!a[0].is_number()) throw RuntimeError("tcp_listen(port) khasha raqm", l);
+        int port = static_cast<int>(std::get<double>(a[0].data));
+        int fd = socket(AF_INET, SOCK_STREAM, 0);
+        if (fd < 0) throw RuntimeError("Fchel tcp_listen: socket", l);
+        int one = 1; setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
+        struct sockaddr_in addr{}; addr.sin_family = AF_INET; addr.sin_addr.s_addr = INADDR_ANY;
+        addr.sin_port = htons(static_cast<uint16_t>(port));
+        if (bind(fd, reinterpret_cast<struct sockaddr*>(&addr), sizeof(addr)) < 0 || listen(fd, 16) < 0) {
+            close(fd); throw RuntimeError("Fchel tcp_listen 3la port " + std::to_string(port), l);
+        }
+        std::lock_guard<std::mutex> lk(g_conc_mtx); std::string sid = "sock_" + std::to_string(g_next_conc_id++); g_sockets[sid] = fd; return Value(sid);
+    }}));
+    // tcp_accept(server_id[, timeout_ms]) -> client socket id, "" on timeout
+    globals.set("tcp_accept", std::make_shared<NativeFunc>(NativeFunc{"tcp_accept", -1, [](Interpreter&, const std::vector<Value>& a, int l) -> Value {
+        if (a.empty() || a.size() > 2 || !a[0].is_string()) throw RuntimeError("tcp_accept(server_id[, timeout_ms])", l);
+        int sfd = -1; { std::lock_guard<std::mutex> lk(g_conc_mtx); auto it = g_sockets.find(std::get<std::string>(a[0].data)); if (it == g_sockets.end()) throw RuntimeError("Socket ma kaynch", l); sfd = it->second; }
+        int timeout_ms = (a.size() == 2 && a[1].is_number()) ? static_cast<int>(std::get<double>(a[1].data)) : 0;
+        if (timeout_ms > 0) {
+            fd_set rf; FD_ZERO(&rf); FD_SET(sfd, &rf);
+            struct timeval tv{timeout_ms / 1000, (timeout_ms % 1000) * 1000};
+            if (select(sfd + 1, &rf, nullptr, nullptr, &tv) <= 0) return Value(std::string(""));
+        }
+        int cfd = accept(sfd, nullptr, nullptr);
+        if (cfd < 0) throw RuntimeError("Fchel tcp_accept", l);
+        std::lock_guard<std::mutex> lk(g_conc_mtx); std::string sid = "sock_" + std::to_string(g_next_conc_id++); g_sockets[sid] = cfd; return Value(sid);
     }}));
     globals.set("tcp_send", std::make_shared<NativeFunc>(NativeFunc{"tcp_send", 2, [](Interpreter&, const std::vector<Value>& a, int l) -> Value {
         int fd = -1; { std::lock_guard<std::mutex> lk(g_conc_mtx); auto it = g_sockets.find(std::get<std::string>(a[0].data)); if (it == g_sockets.end()) throw RuntimeError("Socket ma kaynch", l); fd = it->second; }
         const std::string& d = std::get<std::string>(a[1].data); return Value(static_cast<double>(send(fd, d.data(), d.size(), 0)));
     }}));
-    globals.set("tcp_recv", std::make_shared<NativeFunc>(NativeFunc{"tcp_recv", 2, [](Interpreter&, const std::vector<Value>& a, int l) -> Value {
+    // tcp_recv(id, max_bytes[, timeout_ms]) — "" on timeout/close
+    globals.set("tcp_recv", std::make_shared<NativeFunc>(NativeFunc{"tcp_recv", -1, [](Interpreter&, const std::vector<Value>& a, int l) -> Value {
+        if (a.size() < 2 || a.size() > 3) throw RuntimeError("tcp_recv(id, max_bytes[, timeout_ms])", l);
         int fd = -1; { std::lock_guard<std::mutex> lk(g_conc_mtx); auto it = g_sockets.find(std::get<std::string>(a[0].data)); if (it == g_sockets.end()) throw RuntimeError("Socket ma kaynch", l); fd = it->second; }
+        int timeout_ms = (a.size() == 3 && a[2].is_number()) ? static_cast<int>(std::get<double>(a[2].data)) : 0;
+        if (timeout_ms > 0) {
+            fd_set rf; FD_ZERO(&rf); FD_SET(fd, &rf);
+            struct timeval tv{timeout_ms / 1000, (timeout_ms % 1000) * 1000};
+            if (select(fd + 1, &rf, nullptr, nullptr, &tv) <= 0) return Value(std::string(""));
+        }
         size_t mb = static_cast<size_t>(std::max(1.0, std::get<double>(a[1].data))); std::string buf(mb, '\0');
         ssize_t n = recv(fd, buf.data(), mb, 0); if (n <= 0) return Value(std::string("")); buf.resize(static_cast<size_t>(n)); return Value(buf);
     }}));

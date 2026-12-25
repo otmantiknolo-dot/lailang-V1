@@ -1,0 +1,32 @@
+# ============================================================
+# 01 - Ala Hisab (Calculatrice) b Lailang
+# Kifach tcheghlo:  lailang examples/01_ala_hisab.lai
+# ============================================================
+
+# Dalla kat-hseb bin joj arqam 3la hsab l-3amaliya
+dalla hisab(a, amaliya, b):
+    ila amaliya == "+":
+        rja3 a + b
+    awla amaliya == "-":
+        rja3 a - b
+    awla amaliya == "*":
+        rja3 a * b
+    awla amaliya == "/":
+        ila b == 0:
+            rja3 "Khata: ma ymknch tqsem 3la 0"
+        rja3 a / b
+    wla:
+        rja3 "3amaliya ma m3rofach: " + amaliya
+
+tba3("=== Ala Hisab Lailang ===")
+tba3("10 + 5  = " + nas(hisab(10, "+", 5)))
+tba3("10 - 5  = " + nas(hisab(10, "-", 5)))
+tba3("10 * 5  = " + nas(hisab(10, "*", 5)))
+tba3("10 / 4  = " + nas(hisab(10, "/", 4)))
+tba3("10 / 0  = " + nas(hisab(10, "/", 0)))
+
+# Halaqa: جدول الضرب ديال 7
+tba3("")
+tba3("Jadwal darb 7:")
+kol i f hata(1, 11):
+    tba3("7 x " + nas(i) + " = " + nas(hisab(7, "*", i)))

@@ -1,0 +1,41 @@
+# ============================================================
+# fakkh.lai - Honeypot (Lailang Security Pack)
+# Manfad wahmi kayjbed mohawalat dokhol w kayssajjelha f log,
+# bach t3ref chkoun kayjarreb ydkhol l chabaka dyalk.
+# Ma kaynffed walo, ghir kayssajjel.
+#
+#   jib fakkh
+#   fakkh_bda(2323, 10, 60000, "fakkh.log")
+# ============================================================
+
+# Bda fakkh: max_ittisal = chhal ittisal nsajjlo, timeout_ms l kol intidar
+dalla fakkh_bda(port, max_ittisal, timeout_ms, log_path):
+    srv = tcp_listen(port)
+    tba3("[fakkh] Kantsenna 3la port " + nas(port) + " (log: " + log_path + ")")
+    adad = 0
+    madam adad < max_ittisal:
+        c = tcp_accept(srv, timeout_ms)
+        ila c == "":
+            hbas
+        adad = adad + 1
+        # Banner wahmi bhal Telnet, bach njm3o chno ghadi ykteb l-mohajim
+        jareb:
+            tcp_send(c, "login: ")
+        khata e:
+            doz
+        data = ""
+        jareb:
+            data = tcp_recv(c, 1024, 1500)
+        khata e:
+            doz
+        data = baddel_nas(baddel_nas(data, "\n", " "), "\r", "")
+        satr_log = "waqt=" + nas(waqt()) + " port=" + nas(port) + " data=" + data + "\n"
+        tba3("[fakkh] Mohawala #" + nas(adad) + ": " + data)
+        log_qdim = ""
+        ila kayn_milaf(log_path):
+            log_qdim = qra_milaf(log_path)
+        ktb_milaf(log_path, log_qdim + satr_log)
+        tcp_close(c)
+    tcp_close(srv)
+    tba3("[fakkh] Sala. Mohawalat msajjala: " + nas(adad))
+    rja3 adad

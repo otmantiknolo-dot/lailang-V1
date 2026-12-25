@@ -1,0 +1,96 @@
+# ============================================================
+# chabaka.lai - Maktabat chabakat (Lailang Security Pack)
+# Fhs l-manafid w l-khadamat 3la ajhiza w chabakat dyalk,
+# wla li 3ndek idn rasmi bach tfhs-hom. (Authorized use only)
+#
+#   jib chabaka
+#   natija = msah_machhour("127.0.0.1")
+#   tba3_natijat_msah(natija)
+# ============================================================
+
+# Manfad -> smiyat l-khidma l-machhoura
+khadamat_chabaka = {
+    "21": "FTP", "22": "SSH", "23": "Telnet", "25": "SMTP",
+    "53": "DNS", "80": "HTTP", "110": "POP3", "135": "RPC",
+    "139": "NetBIOS", "143": "IMAP", "443": "HTTPS", "445": "SMB",
+    "993": "IMAPS", "995": "POP3S", "3306": "MySQL", "3389": "RDP",
+    "5432": "PostgreSQL", "5900": "VNC", "6379": "Redis",
+    "8080": "HTTP-Alt", "8443": "HTTPS-Alt", "27017": "MongoDB"
+}
+
+dalla smiyat_khidma(port):
+    ila kayn(khadamat_chabaka, nas(port)):
+        rja3 khadamat_chabaka[nas(port)]
+    rja3 "ma m3roufach"
+
+dalla manafid_machhoura():
+    rja3 [21, 22, 23, 25, 53, 80, 110, 135, 139, 143, 443, 445,
+          993, 995, 3306, 3389, 5432, 5900, 6379, 8080, 8443, 27017]
+
+# Wach l-manfad maftouh? timeout_ms: chhal ntsenna (ms)
+dalla fahs_manfad(host, port, timeout_ms):
+    jareb:
+        s = tcp_connect(host, port, timeout_ms)
+        tcp_close(s)
+        rja3 sah
+    khata e:
+        rja3 ghalat
+
+# Jib l-banner (awal satr kayrslo l-server), wla "" ila ma kaynch
+dalla jib_banner(host, port):
+    jareb:
+        s = tcp_connect(host, port, 1500)
+        banner = tcp_recv(s, 512, 700)
+        ila banner == "":
+            # Server sakt: jarreb talab HTTP khfif bach yjawb
+            tcp_send(s, "HEAD / HTTP/1.0\r\nHost: " + host + "\r\n\r\n")
+            banner = tcp_recv(s, 512, 700)
+        tcp_close(s)
+        ila banner == "":
+            rja3 ""
+        satr = qsam(banner, "\n")[0]
+        rja3 baddel_nas(satr, "\r", "")
+    khata e:
+        rja3 ""
+
+# Msah lista dyal manafid: rja3 lista dyal {port, khidma, maftouh, banner}
+dalla msah_manafid(host, ports, timeout_ms):
+    natija = []
+    kol port fi ports:
+        maftouh = fahs_manfad(host, port, timeout_ms)
+        banner = ""
+        ila maftouh:
+            banner = jib_banner(host, port)
+        zid(natija, {"port": port, "khidma": smiyat_khidma(port),
+                     "maftouh": maftouh, "banner": banner})
+    rja3 natija
+
+# Msah l-manafid l-machhoura kamlin (timeout 400ms l kol wahed)
+dalla msah_machhour(host):
+    rja3 msah_manafid(host, manafid_machhoura(), 400)
+
+# Ghir l-manafid l-maftouha mn natijat msah
+dalla manafid_maftouha(natija):
+    maftouhin = []
+    kol r fi natija:
+        ila r["maftouh"]:
+            zid(maftouhin, r)
+    rja3 maftouhin
+
+dalla tba3_natijat_msah(natija):
+    maftouhin = manafid_maftouha(natija)
+    tba3("Manafid maftouha: " + nas(tol(maftouhin)) + " / " + nas(tol(natija)))
+    kol r fi maftouhin:
+        satr = "  [" + nas(r["port"]) + "] " + r["khidma"]
+        ila r["banner"] != "":
+            satr = satr + "  <- " + r["banner"]
+        tba3(satr)
+
+# Fhs HTTPS: wach chahada salha w server kayjawb?
+# rja3 {url, status, ok}
+dalla fahs_https(url):
+    jareb:
+        jawb = http_get(url)
+        rja3 {"url": url, "status": jawb["status"], "ok": jawb["ok"]}
+    khata e:
+        rja3 {"url": url, "status": 0, "ok": ghalat}

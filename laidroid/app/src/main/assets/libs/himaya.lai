@@ -1,0 +1,129 @@
+# ============================================================
+# himaya.lai - Taqwiyat aman anzhima (Lailang Security Pack)
+# Siyasat kalimat sirr, tokens amina, salamat milafat (baseline),
+# hadd mohawalat dokhol (rate limit), w TOTP 2FA.
+#
+#   jib himaya
+#   tba3(siyasat_kalimat_sirr("Kalima#Qwiya2026"))
+# ============================================================
+
+jib toghrat
+
+# --- Kalimat sirr ---
+dalla siyasat_kalimat_sirr(pw):
+    quwwa = quwwat_kalimat_sirr(pw)
+    sahih = quwwa["noqta"] >= 65 w tol(pw) >= 10
+    rja3 {"sahih": sahih, "noqta": quwwa["noqta"],
+          "mostawa": quwwa["mostawa"], "machakil": quwwa["machakil"]}
+
+# Sawb kalimat sirr qwiya achwa2iya (tol = adad horouf)
+dalla sawb_kalimat_sirr(tol_pw):
+    horouf = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!@#$%&*"
+    pw = ""
+    kol i fi hata(tol_pw):
+        pw = pw + horouf[achwa2i(0, tol(horouf) - 1)]
+    rja3 pw
+
+# Token amin (hex) l sessions / API keys
+dalla token_amin(adad_bytes):
+    rja3 achwa2i_amin(adad_bytes)
+
+# --- Salamat milafat (file integrity baseline) ---
+dalla basmat_milafat(paths):
+    basma = {}
+    kol path fi paths:
+        jareb:
+            basma[path] = sha256_file(path)
+        khata e:
+            basma[path] = "MA_KAYNCH"
+    rja3 basma
+
+dalla hfed_baseline(paths, milaf_baseline):
+    basma = basmat_milafat(paths)
+    ktb_milaf(milaf_baseline, json_l_nas(basma))
+    rja3 basma
+
+# Rja3 lista dyal milafat tbaddlo wla ghbro mn baseline
+dalla tahqqaq_baseline(milaf_baseline):
+    qdima = nas_l_json(qra_milaf(milaf_baseline))
+    tbaddlo = []
+    kol path fi qdima:
+        haliya = "MA_KAYNCH"
+        jareb:
+            haliya = sha256_file(path)
+        khata e:
+            doz
+        ila haliya != qdima[path]:
+            zid(tbaddlo, {"path": path, "qdima": qdima[path], "haliya": haliya})
+    rja3 tbaddlo
+
+# --- Hadd mohawalat dokhol (rate limit / lockout) ---
+mohawalat_himaya = {}
+hadd_mohawalat = 5
+
+dalla msmooh_b_dokhol(mostakhdim):
+    ila kayn(mohawalat_himaya, mostakhdim):
+        rja3 mohawalat_himaya[mostakhdim] < hadd_mohawalat
+    rja3 sah
+
+# Sajjel mohawala: najah = sah/ghalat. Rja3 {msmooh, baqi}
+dalla sajjel_mohawala(mostakhdim, najah):
+    ila najah:
+        mohawalat_himaya[mostakhdim] = 0
+        rja3 {"msmooh": sah, "baqi": hadd_mohawalat}
+    adad = 0
+    ila kayn(mohawalat_himaya, mostakhdim):
+        adad = mohawalat_himaya[mostakhdim]
+    adad = adad + 1
+    mohawalat_himaya[mostakhdim] = adad
+    rja3 {"msmooh": adad < hadd_mohawalat, "baqi": hadd_mohawalat - adad}
+
+# --- TOTP 2FA (RFC 6238 style, HMAC-SHA256) ---
+# Hawwel raqm l hex b tol mo3ayyan (bach nsawbo counter 8 bytes)
+dalla raqm_l_hex(raqm, tol_hex):
+    horouf_hex = "0123456789abcdef"
+    natija = ""
+    n = raqm
+    kol i fi hata(tol_hex):
+        baqi = n % 16
+        natija = horouf_hex[baqi] + natija
+        n = (n - baqi) / 16
+    rja3 natija
+
+dalla hex_l_raqm(hex_nas):
+    horouf_hex = "0123456789abcdef"
+    natija = 0
+    kol i fi hata(tol(hex_nas)):
+        qima = 0
+        kol j fi hata(16):
+            ila horouf_hex[j] == sghir_harf(hex_nas[i]):
+                qima = j
+        natija = natija * 16 + qima
+    rja3 natija
+
+# Code TOTP 6 arqam l waqt mo3ayyan (timestamp b tawani)
+dalla totp_code(sirr, timestamp):
+    counter = (timestamp - timestamp % 30) / 30
+    counter_bytes = hex_bytes(raqm_l_hex(counter, 16))
+    mac = hmac_sha256(sirr, counter_bytes)
+    offset = hex_l_raqm(mac[tol(mac) - 1])
+    juz2 = ""
+    kol i fi hata(8):
+        juz2 = juz2 + mac[offset * 2 + i]
+    code = hex_l_raqm(juz2) % 1000000
+    code_nas = nas(code)
+    madam tol(code_nas) < 6:
+        code_nas = "0" + code_nas
+    rja3 code_nas
+
+dalla totp_daba(sirr):
+    rja3 totp_code(sirr, waqt())
+
+# Ta2akked mn code (kayqbel tani code dyal 30s li fat w li jay)
+dalla tahqqaq_totp(sirr, code):
+    daba = waqt()
+    ila constant_eq(totp_code(sirr, daba), code):
+        rja3 sah
+    ila constant_eq(totp_code(sirr, daba - 30), code):
+        rja3 sah
+    rja3 constant_eq(totp_code(sirr, daba + 30), code)

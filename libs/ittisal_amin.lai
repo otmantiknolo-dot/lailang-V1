@@ -1,0 +1,83 @@
+# ============================================================
+# ittisal_amin.lai - Ittisal 3aksi amin (Lailang Security Pack)
+# Wakil (agent) bayen w b idn sahb l-jihaz kaytasel b server
+# dyalk, kaytsadaq b token (HMAC), w kaytbadlo rasa2il
+# mchaffra (ChaCha20-Poly1305). Ghir awamir masmoha:
+# ping / status / report. MA KAYNCH tanfid awamir shell.
+#
+#   jib ittisal_amin
+#   # f server:  khadim_ittisal(9999, "token-sirri", "ping", 10000)
+#   # f jihaz:   wakil_ittisal("127.0.0.1", 9999, "token-sirri", "pc-dar")
+# ============================================================
+
+awamir_masmoha = ["ping", "status", "report"]
+
+dalla jawb_wakil(amr, ism_wakil):
+    ila amr == "ping":
+        rja3 "pong mn " + ism_wakil
+    awla amr == "status":
+        rja3 "khdam | wakil=" + ism_wakil + " | waqt=" + nas(waqt())
+    awla amr == "report":
+        rja3 "taqrir " + ism_wakil + ": kolchi mzyan, token sahih, tachfir khdam"
+    rja3 "amr mamno3: " + amr
+
+# Wakil: kaytasel b server, kaytsadaq, kaynffed amr masmooh wahed
+dalla wakil_ittisal(host, port, token, ism_wakil):
+    s = tcp_connect(host, port, 5000)
+    risala = tcp_recv(s, 1024, 5000)
+    ajza2 = qsam(baddel_nas(risala, "\n", ""), " ")
+    ila tol(ajza2) < 2 aw ajza2[0] != "NONCE":
+        tcp_close(s)
+        rja3 {"ok": ghalat, "khata": "server ma rselch nonce"}
+    nonce = ajza2[1]
+    tawqi3 = hmac_sha256(token, nonce + ":" + ism_wakil)
+    tcp_send(s, "AUTH " + ism_wakil + " " + tawqi3 + "\n")
+    risala2 = baddel_nas(tcp_recv(s, 4096, 5000), "\n", "")
+    ila risala2 == "MAMNO3":
+        tcp_close(s)
+        rja3 {"ok": ghalat, "khata": "token ghalat, server rfd l-ittisal"}
+    jareb:
+        amr = fekk_chifra(risala2, token)
+    khata e:
+        tcp_close(s)
+        rja3 {"ok": ghalat, "khata": "ma ymknch nfekk tachfir l-amr"}
+    jawb = jawb_wakil(amr, ism_wakil)
+    tcp_send(s, chaffer(jawb, token) + "\n")
+    tcp_close(s)
+    rja3 {"ok": sah, "amr": amr, "jawb": jawb}
+
+# Khadim (server): kaytsenna wakil wahed, kayta2akked mn token,
+# kayrsel amr masmooh mchaffer, w kayqra jawb mchaffer.
+dalla khadim_ittisal(port, token, amr, timeout_ms):
+    ila machi kayn(awamir_masmoha, amr):
+        rja3 {"ok": ghalat, "khata": "amr mamno3: " + amr + " (masmooh: ping/status/report)"}
+    srv = tcp_listen(port)
+    c = tcp_accept(srv, timeout_ms)
+    ila c == "":
+        tcp_close(srv)
+        rja3 {"ok": ghalat, "khata": "ma ja hata wakil f l-waqt"}
+    nonce = achwa2i_amin(16)
+    tcp_send(c, "NONCE " + nonce + "\n")
+    risala = baddel_nas(tcp_recv(c, 4096, 5000), "\n", "")
+    ajza2 = qsam(risala, " ")
+    ila tol(ajza2) < 3 aw ajza2[0] != "AUTH":
+        tcp_send(c, "MAMNO3\n")
+        tcp_close(c)
+        tcp_close(srv)
+        rja3 {"ok": ghalat, "khata": "tasdiq machi sahih"}
+    ism_wakil = ajza2[1]
+    montadar = hmac_sha256(token, nonce + ":" + ism_wakil)
+    ila machi constant_eq(montadar, ajza2[2]):
+        tcp_send(c, "MAMNO3\n")
+        tcp_close(c)
+        tcp_close(srv)
+        rja3 {"ok": ghalat, "khata": "token ghalat mn " + ism_wakil}
+    tcp_send(c, chaffer(amr, token) + "\n")
+    jawb_mchaffer = baddel_nas(tcp_recv(c, 4096, 5000), "\n", "")
+    tcp_close(c)
+    tcp_close(srv)
+    jareb:
+        jawb = fekk_chifra(jawb_mchaffer, token)
+    khata e:
+        rja3 {"ok": ghalat, "khata": "jawb machi mchaffer b token sahih"}
+    rja3 {"ok": sah, "wakil": ism_wakil, "amr": amr, "jawb": jawb}

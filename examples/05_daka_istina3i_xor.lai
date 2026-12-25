@@ -1,0 +1,23 @@
+# ============================================================
+# 05 - Daka Istina3i: chabaka 3asabiya kat-t3allem XOR
+# Kifach tcheghlo:  lailang examples/05_daka_istina3i_xor.lai
+# ============================================================
+
+# نموذج: 2 دخول -> 8 مخفي -> 1 خروج
+model = ai_namodaj([2, 8, 1], "tanh")
+
+# بيانات التدريب: XOR
+X = [[0, 0], [0, 1], [1, 0], [1, 1]]
+Y = [[0], [1], [1], [0]]
+
+stats = ai_darreb(model, X, Y, 600, 0.03)
+tba3("Tadrib sala. Loss: " + nas(stats["loss"]))
+
+tba3("")
+tba3("Tawaqqu3at (khassha tkon qriba l 0 wla 1):")
+kol i f hata(0, 4):
+    natija = ai_tawaqqa3(model, X[i])
+    tba3(nas(X[i]) + " -> " + nas(natija) + "  (sahih: " + nas(Y[i][0]) + ")")
+
+tba3("")
+tba3("Diqqa (MSE, sghir = ahsan): " + nas(ai_diqqa(model, X, Y)))

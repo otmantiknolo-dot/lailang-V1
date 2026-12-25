@@ -1,0 +1,29 @@
+# ============================================================
+# 04 - Risala Sirriya: tachfir ChaCha20-Poly1305
+# Kifach tcheghlo:  lailang examples/04_risala_sirriya.lai
+# ============================================================
+
+miftah = "miftah-sirri-dyal-lailang-2026"
+risala = "Salam! Had risala sirriya men Lailang."
+
+# نشفر الرسالة
+chifra = chaffer(risala, miftah)
+tba3("Risala asliya : " + risala)
+tba3("Risala mchaffra: " + chifra)
+
+# نفك التشفير بنفس المفتاح
+mfkooka = fekk_chifra(chifra, miftah)
+tba3("Men ba3d l-fakk: " + mfkooka)
+tba3("Wach rj3at kif kant? " + nas(mfkooka == risala))
+
+# مفتاح غلط = خطأ (الحماية خدامة)
+tba3("")
+jareb:
+    fekk_chifra(chifra, "miftah-ghalat")
+    tba3("Khata: ma khassch ykhdem!")
+khata err:
+    tba3("Miftah ghalat trfad, kif ma khaso ykon.")
+
+# بصمة SHA-256
+tba3("")
+tba3("SHA-256 dyal 'lailang': " + sha256("lailang"))

@@ -1,5 +1,6 @@
 #pragma once
 #include "ast.hpp"
+#include "suggest.hpp"
 #include "value.hpp"
 #include <memory>
 #include <stdexcept>
@@ -48,16 +49,22 @@ public:
     }
 
     Value get(const std::string& name, int line) const {
-        if (!parent_ || use_map_) {
-            auto it = values_.find(name);
-            if (it != values_.end()) return it->second;
-        } else {
-            for (const auto& kv : locals_) {
-                if (kv.first == name) return kv.second;
+        std::vector<std::string> known;
+        for (const Environment* env = this; env; env = env->parent_.get()) {
+            if (!env->parent_ || env->use_map_) {
+                auto it = env->values_.find(name);
+                if (it != env->values_.end()) return it->second;
+                for (const auto& kv : env->values_) known.push_back(kv.first);
+            } else {
+                for (const auto& kv : env->locals_) {
+                    if (kv.first == name) return kv.second;
+                    known.push_back(kv.first);
+                }
             }
         }
-        if (parent_) return parent_->get(name, line);
-        throw RuntimeError("Motaghayir '" + name + "' ma m3rrafch", line);
+        throw RuntimeError("Motaghayir '" + name + "' ma m3rrafch" +
+                               suggest_suffix(name, known),
+                           line);
     }
 
     std::unordered_map<std::string, Value> entries() const {

@@ -1,0 +1,56 @@
+# ============================================================
+# Poubelle Intelligente b Lailang (hawia dyal zbel dakiya)
+# Hawwelha l C:  lailang arduino sketches/poubelle_intelligente.lai -o poubelle.ino
+# Wla ftah LaidSketch, kteb, w klik 3la Verify / Hawwel l C.
+#
+# L-mokawinat:
+#   - HC-SR04 (capteur masafa): trig = 12, echo = 11  (fouq l-ghta)
+#   - Servo SG90: pin 9  (kayhel w kayssed l-ghta)
+#   - LED hamra: pin 8   (katsh3el mli l-poubelle 3amra)
+#   - Buzzer: pin 7      (kayssaffar mli 3amra)
+#   - LCD I2C 16x2: 0x27 (kaywri l-hala)
+# ============================================================
+
+trig = 12
+echo = 11
+led_hamra = 8
+buzzer = 7
+ghta_msdoud = 0
+ghta_mahlol = 90
+masafat_l_yed = 20
+
+dalla ibda():
+    # ibda() = setup()
+    pin_mode(trig, "khrej")
+    pin_mode(echo, "dkhel")
+    pin_mode(led_hamra, "khrej")
+    pin_mode(buzzer, "khrej")
+    servo_rbet(servo_ghta, 9)
+    servo_zawiya(servo_ghta, ghta_msdoud)
+    lcd_bda(0x27, 16, 2)
+    serial_bda(9600)
+    lcd_kteb("Poubelle Lailang")
+    tba3("Poubelle intelligente jahiza!")
+
+dalla dawr():
+    # dawr() = loop()
+    # Qis l-masafa bin l-capteur w ay haja fouq l-ghta
+    masafa_cm = masafa(trig, echo)
+    tba3("Masafa: " + nas(masafa_cm) + " cm")
+    ila masafa_cm > 0 w masafa_cm < masafat_l_yed:
+        # Kayna yed qriba: hel l-ghta
+        lcd_msa7()
+        lcd_mawd3(0, 0)
+        lcd_kteb("Marhba! Helina")
+        servo_zawiya(servo_ghta, ghta_mahlol)
+        kteb_raqmi(led_hamra, "tfi")
+        tsenna(3000)
+        # Sedd l-ghta
+        servo_zawiya(servo_ghta, ghta_msdoud)
+        lcd_msa7()
+        lcd_mawd3(0, 0)
+        lcd_kteb("Poubelle Lailang")
+    wla:
+        # Walo qrib: khalli l-ghta msdoud
+        servo_zawiya(servo_ghta, ghta_msdoud)
+    tsenna(200)

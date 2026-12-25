@@ -1,0 +1,115 @@
+# ============================================================
+# antivirus.lai - Modad virusat (Lailang Security Pack)
+# Fhs milafat b basmat SHA-256 (tawqi3at) + anmat machbouha
+# (heuristic) + entropy, w hajr l-milafat l-khatira.
+#
+#   jib antivirus
+#   natija = fahs_dossier("/tmp/test")
+#   taqrir_antivirus(natija)
+# ============================================================
+
+# Basmat SHA-256 dyal milafat khatira m3roufa -> smiya
+# (EICAR howa milaf test rasmi dyal antivirus, machi virus haqiqi)
+tawqi3at_antivirus = {
+    "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f": "EICAR-Test-File"
+}
+
+# Anmat nas machbouha (detection strings ghir l-l-kachf)
+anmat_machbouha = ["eicar-standard-antivirus-test-file",
+                   "eval(base64_decode", "powershell -enc",
+                   "powershell -e ", "wscript.shell",
+                   "document.write(unescape", "fromcharcode",
+                   "cmd.exe /c", "/bin/sh -i", "nc -e ",
+                   "bash -i >&", "invoke-expression",
+                   "downloadstring", "certutil -urlcache"]
+
+# Fhs milaf wahed: rja3 {path, hash, halat, asbab}
+# halat: "nqi" (clean) / "machbouh" (suspicious) / "khatir" (dangerous)
+dalla fahs_milaf_av(path):
+    asbab = []
+    hash_milaf = sha256_file(path)
+    ila kayn(tawqi3at_antivirus, hash_milaf):
+        zid(asbab, "tawqi3 m3rouf: " + tawqi3at_antivirus[hash_milaf])
+        rja3 {"path": path, "hash": hash_milaf, "halat": "khatir", "asbab": asbab}
+    mohtawa = bytes_qra(path)
+    sghir = sghir_harf(mohtawa)
+    kol namat fi anmat_machbouha:
+        ila kayn(sghir, namat):
+            zid(asbab, "namat machbouh: " + namat)
+    ila tol(mohtawa) > 512 w entropy(mohtawa) > 7.2:
+        zid(asbab, "entropy 3alya (" + nas(entropy(mohtawa)) + "): ymkn mohtawa mchaffer/madghout")
+    halat = "nqi"
+    ila tol(asbab) >= 2:
+        halat = "khatir"
+    awla tol(asbab) == 1:
+        halat = "machbouh"
+    rja3 {"path": path, "hash": hash_milaf, "halat": halat, "asbab": asbab}
+
+# Fhs dossier (kaydkhol l dossiers l-dakhel tani)
+dalla fahs_dossier_av(dossier):
+    natija = []
+    jareb:
+        asma2 = list_milafat(dossier)
+    khata e:
+        rja3 natija
+    kol ism fi asma2:
+        path = dossier + "/" + ism
+        dakhel = list_milafat(path)
+        ila tol(dakhel) > 0:
+            # dossier dakheli: kmmel l-fhs fih
+            kol r fi fahs_dossier_av(path):
+                zid(natija, r)
+        wla:
+            jareb:
+                zid(natija, fahs_milaf_av(path))
+            khata e:
+                doz
+    rja3 natija
+
+# Fhs lista dyal paths
+dalla fahs_lista_av(paths):
+    natija = []
+    kol path fi paths:
+        jareb:
+            zid(natija, fahs_milaf_av(path))
+        khata e:
+            zid(natija, {"path": path, "hash": "", "halat": "khata",
+                         "asbab": ["ma ymknch nqrah"]})
+    rja3 natija
+
+# Hajr milaf khatir: nsekho l dossier hajr b .quarantine,
+# w nbeddlo l-asli b nas (bach ma ybqach ytkhdem), w nsajjlo f log.
+dalla hajr_milaf(path, dossier_hajr):
+    khlaq_dossier(dossier_hajr)
+    ajza2 = qsam(path, "/")
+    ism = ajza2[tol(ajza2) - 1]
+    wijha = dossier_hajr + "/" + ism + ".quarantine"
+    mohtawa = bytes_qra(path)
+    bytes_kteb(wijha, mohtawa)
+    ktb_milaf(path, "[MHJOUR] Had l-milaf thajr b antivirus Lailang. L-asli f: " + wijha + "\n")
+    log_path = dossier_hajr + "/hajr.log"
+    log_qdim = ""
+    ila kayn_milaf(log_path):
+        log_qdim = qra_milaf(log_path)
+    ktb_milaf(log_path, log_qdim + path + " -> " + wijha + " sha256=" + sha256(mohtawa) + "\n")
+    rja3 wijha
+
+dalla taqrir_antivirus(natija):
+    nqi = 0
+    machbouh = 0
+    khatir = 0
+    tba3("=== Taqrir antivirus ===")
+    kol r fi natija:
+        ila r["halat"] == "nqi":
+            nqi = nqi + 1
+        awla r["halat"] == "machbouh":
+            machbouh = machbouh + 1
+            tba3("  [machbouh] " + r["path"] + ": " + lasaq(r["asbab"], ", "))
+        awla r["halat"] == "khatir":
+            khatir = khatir + 1
+            tba3("  [KHATIR] " + r["path"] + ": " + lasaq(r["asbab"], ", "))
+        wla:
+            tba3("  [khata] " + r["path"])
+    tba3("Milafat: " + nas(tol(natija)) + " | nqi: " + nas(nqi) +
+         " | machbouh: " + nas(machbouh) + " | khatir: " + nas(khatir))
+    rja3 {"nqi": nqi, "machbouh": machbouh, "khatir": khatir}

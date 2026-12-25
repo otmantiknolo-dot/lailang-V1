@@ -1,296 +1,448 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>LAILANG IDE // editor.html</title>
-  <style>
-    :root {
-      --bg: #04060c;
-      --panel: #080d18;
-      --line: rgba(0,229,255,.22);
-      --neon: #00ffa3;
-      --cyan: #00e5ff;
-      --pink: #ff2e93;
-      --amber: #ffd166;
-      --text: #e6f4ff;
-      --muted: #7088a8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      height: 100%; background: var(--bg); color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      overflow: hidden;
-    }
-    .app { display: flex; flex-direction: column; height: 100vh; }
-    .topbar {
-      height: 52px; background: var(--panel); border-bottom: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 14px; gap: 10px;
-      box-shadow: 0 2px 24px rgba(0,229,255,.08);
-    }
-    .left, .right { display: flex; align-items: center; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); font-weight: 900; font-size: 13.5px; letter-spacing: .08em; }
-    .logo {
-      width: 28px; height: 28px; display: grid; place-items: center;
-      background: linear-gradient(135deg, var(--neon), var(--cyan)); color: #02090c; font-weight: 900; font-size: 12px;
-      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
-      box-shadow: 0 0 14px rgba(0,255,163,.55);
-    }
-    .badge {
-      font-size: 10.5px; padding: 4px 10px; letter-spacing: .08em; font-weight: 800;
-      color: var(--amber); border: 1px solid rgba(255,209,102,.45); background: rgba(255,209,102,.08);
-    }
-    .badge.ready { color: var(--neon); border-color: rgba(0,255,163,.5); background: rgba(0,255,163,.1); box-shadow: 0 0 12px rgba(0,255,163,.25); }
-    .btn {
-      padding: 7px 13px; font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: .08em;
-      text-transform: uppercase; cursor: pointer; text-decoration: none;
-      background: rgba(0,229,255,.08); color: var(--cyan); border: 1px solid rgba(0,229,255,.45);
-    }
-    .btn:hover { background: rgba(0,229,255,.18); }
-    .btn-run {
-      background: linear-gradient(90deg, var(--neon), var(--cyan));
-      color: #02110b; border: 0; box-shadow: 0 0 18px rgba(0,255,163,.45);
-    }
-    .btn-run:hover { filter: brightness(1.08); }
-    .work { flex: 1; display: flex; min-height: 0; }
-    .side {
-      width: 220px; background: var(--panel); border-right: 1px solid var(--line);
-      display: flex; flex-direction: column; min-height: 0;
-    }
-    .side-h {
-      padding: 10px 12px; font-size: 10.5px; letter-spacing: .14em; color: var(--cyan);
-      display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line);
-    }
-    .files { flex: 1; overflow-y: auto; padding: 8px; }
-    .fi {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 10px; font-size: 12px; color: var(--muted); cursor: pointer;
-      border: 1px solid transparent; margin-bottom: 4px;
-    }
-    .fi:hover { color: var(--text); border-color: rgba(0,229,255,.25); background: rgba(0,229,255,.05); }
-    .fi.active { color: var(--neon); border-color: rgba(0,255,163,.55); background: rgba(0,255,163,.09); font-weight: 800; }
-    .fdel { color: var(--pink); opacity: 0; padding: 0 4px; }
-    .fi:hover .fdel { opacity: 1; }
-    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-    .tabbar {
-      height: 36px; background: #060a14; border-bottom: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 11.5px;
-    }
-    .tabbar .fn { color: var(--neon); font-weight: 800; }
-    .ewrap { flex: 1; display: flex; min-height: 0; position: relative; background: var(--bg); overflow: hidden; }
-    .gutter {
-      width: 48px; padding: 14px 10px 14px 0; text-align: right; font-size: 13px; line-height: 1.62;
-      color: #3a5270; border-right: 1px solid var(--line); user-select: none; overflow: hidden; white-space: pre;
-    }
-    .carea { position: relative; flex: 1; min-width: 0; overflow: hidden; }
-    .hl, .inp {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      padding: 14px 16px; border: 0; outline: 0; resize: none;
-      font-family: inherit; font-size: 13px; line-height: 1.62; tab-size: 4;
-      white-space: pre; overflow: auto;
-    }
-    .hl { pointer-events: none; color: var(--text); }
-    .inp { color: transparent; background: transparent; caret-color: var(--neon); -webkit-text-fill-color: transparent; }
-    .tk-k { color: var(--pink); font-weight: 700; }
-    .tk-b { color: var(--cyan); }
-    .tk-s { color: var(--neon); }
-    .tk-c { color: #546e8a; font-style: italic; }
-    .tk-n { color: var(--amber); }
-    .con {
-      height: 210px; background: #03050a; border-top: 1px solid var(--line);
-      display: flex; flex-direction: column;
-    }
-    .con-h {
-      height: 34px; background: var(--panel); border-bottom: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 11px; color: var(--cyan);
-    }
-    .con-out {
-      flex: 1; padding: 10px 14px; overflow-y: auto; white-space: pre-wrap;
-      font-size: 12.5px; line-height: 1.55; color: #d6fff0;
-    }
-    .cmd-row {
-      height: 38px; border-top: 1px solid var(--line); background: var(--panel);
-      display: flex; align-items: center; padding: 0 10px; gap: 6px;
-    }
-    .cmd-row span { color: var(--neon); font-weight: 900; }
-    .cmd-row input {
-      flex: 1; background: transparent; border: 0; outline: 0; color: var(--text); font-family: inherit; font-size: 12.5px;
-    }
-    @media (max-width: 720px) { .side { width: 130px; } .con { height: 175px; } }
-  </style>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Laidroid Web IDE — Lailang</title>
+<meta name="description" content="برمج بالدارجة في المتصفح بلا تثبيت — محرر لايلانغ الزجاجي"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--txt:#f2f7ff;--mut:#b9c8e4;--glass:rgba(255,255,255,.10);--glass2:rgba(255,255,255,.16);--bord:rgba(255,255,255,.28);--card:rgba(13,18,38,.55);--code-bg:rgba(8,12,28,.78);--shadow:0 18px 50px rgba(0,0,0,.35)}
+html[data-theme=light]{--txt:#16213d;--mut:#4a5a7d;--glass:rgba(255,255,255,.45);--glass2:rgba(255,255,255,.65);--bord:rgba(255,255,255,.75);--card:rgba(255,255,255,.42);--code-bg:rgba(16,22,44,.92);--shadow:0 18px 50px rgba(70,90,160,.25)}
+body{font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--txt);min-height:100vh;overflow-x:hidden;background:#141433}
+html[data-theme=light] body{background:#dfe9ff}
+.blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(140deg,#101736,#1b1040 55%,#062b33)}
+html[data-theme=light] .blobs{background:linear-gradient(140deg,#cfe4ff,#e6dcff 55%,#c9f5e8)}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75}
+.b1{width:480px;height:480px;background:#00c98a;top:-160px;inset-inline-start:-120px}
+.b2{width:420px;height:420px;background:#0091ff;top:-120px;inset-inline-end:-100px}
+.b3{width:520px;height:520px;background:#8b3dff;bottom:-240px;left:32%}
+.b4{width:300px;height:300px;background:#ff5ea8;bottom:-80px;inset-inline-end:6%}
+.glass{background:var(--glass);border:1px solid var(--bord);border-radius:22px;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.35)}
+header{position:sticky;top:10px;z-index:30;margin:10px 14px 0;padding:10px 16px;display:flex;align-items:center;gap:12px;border-radius:20px}
+.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:17px;color:#fff;background:linear-gradient(135deg,#00e59b,#00b7ff 55%,#8b3dff);box-shadow:0 8px 24px rgba(0,200,160,.5)}
+.brand b{font-size:19px;display:block}.brand span{font-size:12px;color:var(--mut)}
+.spacer{flex:1}
+.pill{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(255,209,102,.18);border:1px solid rgba(255,209,102,.55);color:#ffd166}
+.pill.ready{background:rgba(0,229,155,.18);border-color:rgba(0,229,155,.6);color:#3dffa8}
+html[data-theme=light] .pill{color:#8a5a00}html[data-theme=light] .pill.ready{color:#007a4d}
+.icon-btn{width:42px;height:42px;border-radius:14px;border:1px solid var(--bord);background:var(--glass2);color:var(--txt);cursor:pointer;font-size:18px;display:grid;place-items:center}
+select.icon-btn{width:auto;padding:0 10px;font-size:13px;font-weight:700}
+select.icon-btn option{color:#111}
+.layout{display:flex;gap:14px;padding:14px;max-width:1500px;margin:auto;align-items:flex-start}
+nav.side{width:210px;flex:none;padding:12px;position:sticky;top:86px;display:flex;flex-direction:column;gap:6px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:16px;border:1px solid transparent;background:transparent;color:var(--txt);cursor:pointer;font-size:15px;font-weight:700;text-align:start;width:100%}
+.nav-item:hover{background:var(--glass2)}
+.nav-item.on{background:var(--glass2);border-color:var(--bord);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.ic{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.ic svg{width:19px;height:19px}
+.g-green{background:linear-gradient(135deg,#00e59b,#00a86b)}.g-blue{background:linear-gradient(135deg,#00c2ff,#0066ff)}
+.g-purple{background:linear-gradient(135deg,#b45cff,#6a2bff)}.g-orange{background:linear-gradient(135deg,#ffb03a,#ff6a00)}
+.g-pink{background:linear-gradient(135deg,#ff7ac2,#ff2e93)}.g-red{background:linear-gradient(135deg,#ff7a6b,#e51f2f)}
+.g-teal{background:linear-gradient(135deg,#2ee6c8,#0097a7)}.g-yellow{background:linear-gradient(135deg,#ffe259,#ff9a3d)}
+main{flex:1;min-width:0}
+.view{display:none}.view.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.hero{padding:26px;margin-bottom:14px}
+.hero h1{font-size:clamp(24px,4vw,38px);line-height:1.35}
+.hero h1 .grad{background:linear-gradient(90deg,#00e59b,#00c2ff,#b45cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);margin-top:8px;font-size:16px;line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.card{padding:18px;cursor:pointer;transition:transform .2s}
+.card:hover{transform:translateY(-4px)}
+.card h3{margin:12px 0 6px;font-size:17px}.card p{color:var(--mut);font-size:13.5px;line-height:1.7}
+.card .ic{width:48px;height:48px;border-radius:15px}.card .ic svg{width:26px;height:26px}
+h2.sec{margin:22px 4px 12px;font-size:21px}
+.run-btn{border:0;cursor:pointer;color:#fff;font-weight:900;font-size:16px;padding:12px 30px;border-radius:999px;background:linear-gradient(90deg,#00c98a,#00b7ff);box-shadow:0 10px 28px rgba(0,190,150,.55)}
+.run-btn:hover{filter:brightness(1.1)}
+.btn{border:1px solid var(--bord);background:var(--glass2);color:var(--txt);cursor:pointer;font-weight:800;font-size:13px;padding:9px 15px;border-radius:999px;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{filter:brightness(1.15)}
+.btn .ic{width:24px;height:24px;border-radius:8px}.btn .ic svg{width:14px;height:14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;margin-bottom:12px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;padding:10px 12px 0}
+.tab{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:13px 13px 0 0;background:var(--glass);border:1px solid var(--bord);border-bottom:0;cursor:pointer;font-family:ui-monospace,Consolas,monospace;font-size:13px;direction:ltr}
+.tab.on{background:var(--code-bg);color:#fff;font-weight:800}
+.tab .x{opacity:.6;padding:0 2px}.tab .x:hover{opacity:1;color:#ff7a9c}
+.editor-card{border-radius:0 0 22px 22px;overflow:hidden;padding:0}
+.ewrap{display:flex;height:min(52vh,520px);min-height:300px;background:var(--code-bg);direction:ltr}
+.gutter{width:52px;flex:none;padding:16px 12px 16px 0;text-align:right;font:13.5px/1.65 ui-monospace,Consolas,monospace;color:#5f76a3;overflow:hidden;white-space:pre;user-select:none;border-right:1px solid rgba(255,255,255,.1)}
+.carea{position:relative;flex:1;min-width:0}
+.hl,.inp{position:absolute;inset:0;width:100%;height:100%;padding:16px;border:0;outline:0;resize:none;font:13.5px/1.65 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;tab-size:4}
+.hl{pointer-events:none;color:#e8f2ff}
+.inp{color:transparent;background:transparent;caret-color:#00ffa3;-webkit-text-fill-color:transparent}
+.tk-k{color:#ff5ea8;font-weight:700}.tk-b{color:#3fd2ff}.tk-s{color:#3dffa8}.tk-c{color:#7286ab;font-style:italic}.tk-n{color:#ffd166}
+.symbar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;background:var(--glass);direction:ltr}
+.sym{border:1px solid var(--bord);background:var(--glass2);color:var(--txt);border-radius:10px;padding:7px 13px;font-family:ui-monospace,monospace;font-size:14px;cursor:pointer}
+.out-card{margin-top:14px;padding:0;overflow:hidden}
+.out-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--bord)}
+.out-h b{font-size:15px}.out-h .st{color:var(--mut);font-size:12.5px}
+#out{padding:16px;min-height:110px;max-height:300px;overflow:auto;white-space:pre-wrap;font:13.5px/1.7 ui-monospace,Consolas,monospace;direction:ltr;text-align:left}
+.cmd-row{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--bord);direction:ltr}
+.cmd-row span{color:#00e59b;font-weight:900;font-family:monospace}
+.cmd-row input{flex:1;background:transparent;border:0;outline:0;color:var(--txt);font:13.5px ui-monospace,monospace}
+.file-row{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.file-row b{font-family:ui-monospace,monospace;direction:ltr}
+.file-row small{color:var(--mut);display:block;margin-top:2px}
+.lesson pre,.snip pre{background:var(--code-bg);color:#e8f2ff;border-radius:14px;padding:14px;overflow:auto;font:13px/1.65 ui-monospace,monospace;direction:ltr;text-align:left;margin:12px 0}
+nav.bottom{display:none}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;z-index:60;padding:12px 22px;border-radius:999px;font-weight:800;transition:.3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:820px){
+ nav.side{display:none}
+ .layout{padding:10px 10px 96px}
+ nav.bottom{display:flex;position:fixed;bottom:10px;left:10px;right:10px;z-index:40;padding:8px;gap:2px;border-radius:24px}
+ nav.bottom .nav-item{flex-direction:column;gap:3px;font-size:11px;padding:8px 2px;border-radius:17px;align-items:center}
+ nav.bottom .ic{width:32px;height:32px}
+ .brand span{display:none}.pill{display:none}
+}
+</style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div class="left">
-        <a class="brand" href="index.html"><span class="logo">L&gt;</span><span>CYBER IDE</span></a>
-        <span id="wBadge" class="badge">INIT WASM...</span>
-      </div>
-      <div class="right">
-        <a class="btn" href="index.html">HOME</a>
-        <button class="btn btn-run" onclick="runActive()">RUN &gt;&gt;</button>
-      </div>
-    </div>
+<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+<header class="glass">
+  <div class="logo">&lt;/&gt;</div>
+  <div class="brand"><b>Laidroid Web IDE</b><span data-i="tagline">برمج بالدارجة، بلا تثبيت</span></div>
+  <div class="spacer"></div>
+  <span id="wBadge" class="pill">WASM…</span>
+  <select id="langSel" class="icon-btn" aria-label="Language">
+    <option value="darija">الدارجة</option><option value="ar">العربية</option>
+    <option value="fr">Français</option><option value="en">English</option>
+  </select>
+  <button class="icon-btn" id="themeBtn" title="Theme">◐</button>
+  <a class="icon-btn" href="index.html" title="Site" style="text-decoration:none">⌂</a>
+</header>
+<div class="layout">
+  <nav class="side glass" id="sideNav"></nav>
+  <main id="main"></main>
+</div>
+<nav class="bottom glass" id="bottomNav"></nav>
+<div class="toast glass" id="toast"></div>
+<input type="file" id="importFile" accept=".lai,.txt,.js,.html,.css,.py" hidden/>
+<script>
+const ICONS={
+home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>',
+folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+code:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>',
+grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>',
+more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
+term:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m5 7 5 5-5 5M12 19h7"/></svg>',
+book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h14"/></svg>',
+shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+chip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>',
+db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>',
+lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+brain:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8 7l7.5.7M7 8.5 8.4 15.5M16.5 10.3 11 16.5"/></svg>',
+calc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>',
+dice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/></svg>',
+save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 3h12l4 4v14H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg>',
+share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg>',
+copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>',
+spark:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>'};
+const ic=(n,g)=>`<span class="ic ${g}">${ICONS[n]}</span>`;
 
-    <div class="work">
-      <aside class="side">
-        <div class="side-h">
-          <span>// FILES</span>
-          <button class="btn" style="padding:2px 7px;font-size:10px;" onclick="newFile()">+ NEW</button>
-        </div>
-        <div id="flist" class="files"></div>
-      </aside>
+const I18N={
+darija:{tagline:'برمج بالدارجة، بلا تثبيت',home:'الرئيسية',projects:'المشاريع',editor:'المحرر',examples:'الأمثلة',more:'المزيد',
+heroT:'برمج <span class="grad">بلغتك</span> في المتصفح',heroP:'لايلانغ كتخدم هنا مباشرة بمحرك WASM. كتب الكود، ضغط تشغيل، وشوف النتيجة في الحين.',
+newP:'مشروع جديد',newPd:'ملف لايلانغ جديد من الصفر',openE:'شوف الأمثلة',openEd:'مشاريع جاهزة تجربها وتعدلها',
+lessons:'الدروس',lessonsd:'تعلم خطوة بخطوة من الصفر',terminal:'التيرمينال',terminald:'أوامر لايلانغ مباشرة',
+security:'مكتبات الأمن',securityd:'شبكات، ثغرات، أنتي فيروس',arduino:'أردوينو',arduinod:'حوّل كود لايلانغ لـ C',
+recent:'آخر الملفات',run:'تشغيل',output:'النتيجة',ready:'واجد',copy:'نسخ',clear:'مسح',share:'مشاركة',export:'تصدير',import:'استيراد',
+newFile:'ملف جديد',snippets:'مقاطع جاهزة',tryIt:'جرّبها في المحرر',settings:'الإعدادات',theme:'المظهر',font:'حجم الخط',
+copied:'تنسخ ✅',saved:'تحفظ ✅',wait:'المحرك كيتحمل… صبر شوية',examplesT:'أمثلة جاهزة',lessonsT:'دروس لايلانغ',moreT:'المزيد',projectsT:'مشاريعي',
+cmdPh:'tba3(1+2) | ls | help | clear'},
+ar:{tagline:'برمج بلغتك، دون تثبيت',home:'الرئيسية',projects:'المشاريع',editor:'المحرر',examples:'الأمثلة',more:'المزيد',
+heroT:'برمج <span class="grad">بلغتك</span> في المتصفح',heroP:'تعمل لايلانغ هنا مباشرة بمحرك WASM. اكتب الكود واضغط تشغيل وشاهد النتيجة فورا.',
+newP:'مشروع جديد',newPd:'ملف لايلانغ جديد من الصفر',openE:'تصفح الأمثلة',openEd:'مشاريع جاهزة للتجربة والتعديل',
+lessons:'الدروس',lessonsd:'تعلم خطوة بخطوة من الصفر',terminal:'الطرفية',terminald:'أوامر لايلانغ مباشرة',
+security:'مكتبات الأمن',securityd:'شبكات وثغرات ومكافحة فيروسات',arduino:'أردوينو',arduinod:'حوّل كود لايلانغ إلى C',
+recent:'آخر الملفات',run:'تشغيل',output:'النتيجة',ready:'جاهز',copy:'نسخ',clear:'مسح',share:'مشاركة',export:'تصدير',import:'استيراد',
+newFile:'ملف جديد',snippets:'مقاطع جاهزة',tryIt:'جرّبها في المحرر',settings:'الإعدادات',theme:'المظهر',font:'حجم الخط',
+copied:'تم النسخ ✅',saved:'تم الحفظ ✅',wait:'المحرك يتحمل… انتظر قليلا',examplesT:'أمثلة جاهزة',lessonsT:'دروس لايلانغ',moreT:'المزيد',projectsT:'مشاريعي',
+cmdPh:'tba3(1+2) | ls | help | clear'},
+fr:{tagline:'Code en darija, sans installation',home:'Accueil',projects:'Projets',editor:'Éditeur',examples:'Exemples',more:'Plus',
+heroT:'Code <span class="grad">dans ta langue</span> au navigateur',heroP:'Lailang tourne ici avec le moteur WASM. Écris, lance, vois le résultat.',
+newP:'Nouveau projet',newPd:'Un fichier Lailang vierge',openE:'Voir les exemples',openEd:'Des projets prêts à tester',
+lessons:'Leçons',lessonsd:'Apprends pas à pas',terminal:'Terminal',terminald:'Commandes Lailang directes',
+security:'Librairies sécurité',securityd:'Réseau, failles, antivirus',arduino:'Arduino',arduinod:'Convertis Lailang en C',
+recent:'Fichiers récents',run:'Lancer',output:'Résultat',ready:'Prêt',copy:'Copier',clear:'Effacer',share:'Partager',export:'Exporter',import:'Importer',
+newFile:'Nouveau fichier',snippets:'Snippets',tryIt:'Essayer',settings:'Réglages',theme:'Thème',font:'Taille du code',
+copied:'Copié ✅',saved:'Enregistré ✅',wait:'Moteur en chargement…',examplesT:'Exemples prêts',lessonsT:'Leçons Lailang',moreT:'Plus',projectsT:'Mes projets',
+cmdPh:'tba3(1+2) | ls | help | clear'},
+en:{tagline:'Code in Darija, no install',home:'Home',projects:'Projects',editor:'Editor',examples:'Examples',more:'More',
+heroT:'Code <span class="grad">in your language</span> in the browser',heroP:'Lailang runs here on the WASM engine. Write code, hit run, see the result instantly.',
+newP:'New project',newPd:'A fresh Lailang file',openE:'Browse examples',openEd:'Ready projects to try and edit',
+lessons:'Lessons',lessonsd:'Learn step by step from zero',terminal:'Terminal',terminald:'Direct Lailang commands',
+security:'Security libraries',securityd:'Networks, vulnerabilities, antivirus',arduino:'Arduino',arduinod:'Convert Lailang to C',
+recent:'Recent files',run:'Run',output:'Output',ready:'Ready',copy:'Copy',clear:'Clear',share:'Share',export:'Export',import:'Import',
+newFile:'New file',snippets:'Snippets',tryIt:'Try in editor',settings:'Settings',theme:'Theme',font:'Code font size',
+copied:'Copied ✅',saved:'Saved ✅',wait:'Engine loading… one moment',examplesT:'Ready examples',lessonsT:'Lailang lessons',moreT:'More',projectsT:'My projects',
+cmdPh:'tba3(1+2) | ls | help | clear'}};
+let lang=localStorage.getItem('lai_web_lang')||'darija';
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.darija[k]||k;
 
-      <div class="main">
-        <div class="tabbar">
-          <span class="fn" id="aname">main.lai</span>
-          <span style="color:var(--muted);font-size:10.5px;">CTRL+ENTER: RUN // TAB: 4 SPACES</span>
-        </div>
+/* ---- preserved sample files (same as old editor) ---- */
+const DEFS={
+'main.lai':`# LAILANG 8.0 // CYBER RUNTIME\ntba3("SYSTEM ONLINE: LAILANG 8.0")\n\nklas Agent:\n    dalla init(self, ism, score):\n        self.ism = ism\n        self.score = score\n    dalla report(self):\n        ila self.score >= 50:\n            rja3 self.ism + " => ACTIVE (" + nas(self.score) + ")"\n        rja3 self.ism + " => OFFLINE"\n\na = Agent("APEX-01", 99)\ntba3(a.report())\n`,
+'ai_xor.lai':`# NATIVE NEURAL NETWORK (XOR)\nm = ai_namodaj([2, 8, 1], "tanh")\nX = [[0,0],[0,1],[1,0],[1,1]]\nY = [[0],[1],[1],[0]]\nres = ai_darreb(m, X, Y, 600, 0.05)\ntba3("TRAIN:", res)\ntba3("PRED [1,0]:", ai_tawaqqa3(m, [1, 0]))\ntba3("PRED [0,0]:", ai_tawaqqa3(m, [0, 0]))\n`,
+'sqlaing.lai':`# EMBEDDED SQLAING DATABASE\ndb = sqlaing_ftah(":memory:")\nsqlaing_table(db, "nodes")\nsqlaing_zid(db, "nodes", {"id_name": "N1", "power": 98})\nsqlaing_zid(db, "nodes", {"id_name": "N2", "power": 87})\ntba3(json_l_nas(sqlaing_jib(db, "nodes", {})))\n`,
+'crypto.lai':`# CRYPTO + REGEX\nmsg = "CYBER LAILANG 2026"\nenc = b64_encode(msg)\ntba3("B64:", enc)\ntba3("DEC:", b64_decode(enc))\ntba3("SHA256:", sha256(msg))\ntba3("NUMS:", regex_find("[0-9]+", msg))\n`};
 
-        <div class="ewrap">
-          <div id="gut" class="gutter">1</div>
-          <div class="carea">
-            <pre id="hl" class="hl"></pre>
-            <textarea id="code" class="inp" spellcheck="false"></textarea>
-          </div>
-        </div>
+const EXAMPLES=[
+{n:'salam.lai',icon:'spark',g:'g-green',t:'الطباعة والمتغيرات',d:'الحلقة 1: tba3 والصناديق',code:`# الحلقة 1: الطباعة والمتغيرات\ntba3("Salam! Ana Lailang")\nism = "Youssef"\nomr = 20\nmdina = "Marrakech"\ntba3("Ismi " + ism)\ntba3("Omri " + nas(omr))\ntba3("Saken f " + mdina)\n`},
+{n:'chorout.lai',icon:'dice',g:'g-orange',t:'الشروط',d:'الحلقة 2: ila / awla / wla',code:`# الحلقة 2: الشروط\nnoqta = 14\nila noqta >= 10:\n    tba3("Najah! Bravo Sara")\nwla:\n    tba3("Ma najahch, zid hawel")\n`},
+{n:'khammen.lai',icon:'dice',g:'g-purple',t:'خمّن الرقم',d:'الحلقة 3: madam + achwa2i',code:`# الحلقة 3: خمّن الرقم\nsirri = achwa2i(1, 10)\nmohawala = 0\ntakhmin = 0\nmadam takhmin != sirri:\n    mohawala = mohawala + 1\n    takhmin = mohawala\n    ila takhmin < sirri:\n        tba3(nas(takhmin) + " sghir...")\ntba3("Lqitih! Raqm sirri: " + nas(sirri))\ntba3("Mohawalat: " + nas(mohawala))\n`},
+{n:'01_ala_hisab.lai',icon:'calc',g:'g-blue',t:'آلة حاسبة',d:'دوال + جدول الضرب',code:`dalla hisab(a, amaliya, b):\n    ila amaliya == "+":\n        rja3 a + b\n    awla amaliya == "*":\n        rja3 a * b\n    wla:\n        rja3 a / b\n\ntba3("10 + 5 = " + nas(hisab(10, "+", 5)))\ntba3("10 * 5 = " + nas(hisab(10, "*", 5)))\ntba3("10 / 4 = " + nas(hisab(10, "/", 4)))\nkol i f hata(1, 6):\n    tba3("7 x " + nas(i) + " = " + nas(7 * i))\n`},
+{n:'02_todo_sqlaing.lai',icon:'db',g:'g-teal',t:'قائمة مهام SQLAING',d:'قاعدة بيانات مدمجة',code:`db = sqlaing_ftah(":memory:")\nsqlaing_table(db, "maham")\nsqlaing_zid(db, "maham", {"smiya": "Nkammel projet Lailang", "sala": ghalat})\nsqlaing_zid(db, "maham", {"smiya": "Nsawb video jdid", "sala": sah})\nkol mohima f sqlaing_jib(db, "maham", {}):\n    ila mohima["sala"]:\n        tba3("[x] " + mohima["smiya"])\n    wla:\n        tba3("[ ] " + mohima["smiya"])\n`},
+{n:'03_server_web.lai',icon:'globe',g:'g-blue',t:'سيرفر ويب',d:'يخدم في التطبيق/الحاسوب، هنا غير شوف الكود',code:`# سيرفر ويب: كيخدم بـ lailang في الحاسوب ولا التطبيق\ndalla handler(req):\n    ila req["path"] == "/":\n        rja3 {"status": 200, "type": "text/html", "body": "<h1>Salam men Lailang!</h1>"}\n    rja3 {"status": 404, "type": "text/plain", "body": "404"}\n\ntba3("Server: http://localhost:8080")\n# http_server(8080, handler)\n`},
+{n:'04_risala_sirriya.lai',icon:'lock',g:'g-pink',t:'رسالة سرية',d:'تشفير ChaCha20-Poly1305',code:`miftah = "miftah-sirri-dyal-lailang-2026"\nrisala = "Salam! Had risala sirriya men Lailang."\nchifra = chaffer(risala, miftah)\ntba3("Mchaffra: " + chifra)\ntba3("Mfkooka: " + fekk_chifra(chifra, miftah))\ntba3("SHA256: " + sha256("lailang"))\n`},
+{n:'05_daka_istina3i_xor.lai',icon:'brain',g:'g-purple',t:'ذكاء اصطناعي XOR',d:'شبكة عصبية كتتعلم',code:`model = ai_namodaj([2, 8, 1], "tanh")\nX = [[0,0],[0,1],[1,0],[1,1]]\nY = [[0],[1],[1],[0]]\nstats = ai_darreb(model, X, Y, 600, 0.03)\ntba3("Loss: " + nas(stats["loss"]))\nkol i f hata(0, 4):\n    tba3(nas(X[i]) + " -> " + nas(ai_tawaqqa3(model, X[i])))\n`},
+{n:'06_arduino_blink.lai',icon:'chip',g:'g-red',t:'أردوينو Blink',d:'كيتحول لـ C بـ lailang arduino',code:`# أردوينو: حوّلو بـ lailang arduino sketch.lai\npin = 13\narduino_pin_mode(pin, "OUTPUT")\ndalla loop():\n    arduino_digital_write(pin, 1)\n    arduino_delay(1000)\n    arduino_digital_write(pin, 0)\n    arduino_delay(1000)\ntba3("Sketch jahiz l tahwil l C")\n`}];
 
-        <div class="con">
-          <div class="con-h">
-            <span id="st">TERMINAL // READY</span>
-            <div style="display:flex;gap:6px;">
-              <button class="btn" style="padding:2px 8px;font-size:10px;" onclick="copyOut()">COPY</button>
-              <button class="btn" style="padding:2px 8px;font-size:10px;" onclick="clearOut()">CLEAR</button>
-            </div>
-          </div>
-          <div id="out" class="con-out">// Lailang 8.0 Cyber IDE online. Press RUN or Ctrl+Enter.</div>
-          <div class="cmd-row">
-            <span>&gt;</span>
-            <input id="cmd" type="text" placeholder="tba3(1+2) | ls | clear | help" />
-            <button class="btn" style="padding:3px 10px;font-size:10px;" onclick="runCmd()">EXEC</button>
-          </div>
-        </div>
-      </div>
-    </div>
+const LESSONS=[
+{t:'1. الطباعة والمتغيرات',d:'tba3 كيطبع في الشاشة، والمتغير صندوق فيه قيمة. nas كتحوّل الرقم لنص.',code:EXAMPLES[0].code},
+{t:'2. الشروط ila / awla / wla',d:'البرنامج كيختار على حساب الشرط. المسافة في الأول مهمة بزاف.',code:EXAMPLES[1].code},
+{t:'3. الحلقات madam و kol',d:'madam كتعاود حتى يتحقق الشرط، و kol كتدور على لائحة.',code:EXAMPLES[2].code},
+{t:'4. الدوال dalla',d:'الدالة صندوق كود كتعاود تستعملو. rja3 كترجع النتيجة.',code:EXAMPLES[3].code}];
+
+const SNIPPETS=[
+{t:'tba3 — طباعة',code:'tba3("Salam!")\n'},
+{t:'ila — شرط',code:'ila x > 10:\n    tba3("Kbir")\nwla:\n    tba3("Sghir")\n'},
+{t:'kol — حلقة',code:'kol i f hata(1, 6):\n    tba3(nas(i))\n'},
+{t:'dalla — دالة',code:'dalla jma3(a, b):\n    rja3 a + b\n\ntba3(nas(jma3(3, 4)))\n'},
+{t:'klas — كلاس',code:'klas Shakhs:\n    dalla init(self, ism):\n        self.ism = ism\n    dalla salam(self):\n        rja3 "Salam ana " + self.ism\n\np = Shakhs("Sara")\ntba3(p.salam())\n'},
+{t:'jareb/khata — أخطاء',code:'jareb:\n    tba3(nas(10 / 0))\nkhata err:\n    tba3("Wqa3 khata: " + nas(err))\n'}];
+
+/* ---- state (same localStorage keys as old editor) ---- */
+let files=JSON.parse(localStorage.getItem('lai_cyber_files')||'null')||{...DEFS};
+let active=localStorage.getItem('lai_cyber_active')||Object.keys(files)[0];
+if(!files[active])active=Object.keys(files)[0];
+let view='editor', fontSize=+(localStorage.getItem('lai_web_font')||13.5);
+const save=()=>{localStorage.setItem('lai_cyber_files',JSON.stringify(files));localStorage.setItem('lai_cyber_active',active);};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const $=id=>document.getElementById(id);
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200);}
+
+/* ---- theme: follows system + toggle ---- */
+function applyTheme(m){ // auto|dark|light
+  const dark=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  localStorage.setItem('lai_web_theme',m);
+}
+applyTheme(localStorage.getItem('lai_web_theme')||'auto');
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{
+  if((localStorage.getItem('lai_web_theme')||'auto')==='auto')applyTheme('auto');});
+$('themeBtn').onclick=()=>{
+  const cur=localStorage.getItem('lai_web_theme')||'auto';
+  const next=cur==='auto'?'dark':cur==='dark'?'light':'auto';
+  applyTheme(next);toast('◐ '+next);};
+
+/* ---- language ---- */
+function applyLang(){
+  document.documentElement.lang=lang==='fr'?'fr':lang==='en'?'en':'ar';
+  document.documentElement.dir=(lang==='fr'||lang==='en')?'ltr':'rtl';
+  document.querySelector('[data-i=tagline]').textContent=t('tagline');
+  $('langSel').value=lang; render();
+}
+$('langSel').onchange=e=>{lang=e.target.value;localStorage.setItem('lai_web_lang',lang);applyLang();};
+
+/* ---- navigation ---- */
+const NAV=[['home','home','g-green'],['projects','folder','g-blue'],['editor','code','g-purple'],['examples','grid','g-orange'],['more','more','g-pink']];
+function renderNav(){
+  const h=NAV.map(([v,i,g])=>`<button class="nav-item ${view===v?'on':''}" onclick="go('${v}')">${ic(i,g)}<span>${t(v)}</span></button>`).join('');
+  $('sideNav').innerHTML=h;$('bottomNav').innerHTML=h;
+}
+function go(v){view=v;render();window.scrollTo({top:0,behavior:'smooth'});}
+
+/* ---- views ---- */
+function card(icon,g,title,desc,onclick){
+  return `<div class="card glass" onclick="${onclick}">${ic(icon,g)}<h3>${title}</h3><p>${desc}</p></div>`;}
+function homeView(){
+  return `<section class="hero glass"><h1>${t('heroT')}</h1><p>${t('heroP')}</p>
+  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+    <button class="run-btn" onclick="go('editor')">▶ ${t('editor')}</button>
+    <button class="btn" onclick="newFile()">${ic('plus','g-green')}${t('newP')}</button></div></section>
+  <div class="grid">
+    ${card('plus','g-green',t('newP'),t('newPd'),'newFile()')}
+    ${card('grid','g-orange',t('openE'),t('openEd'),"go('examples')")}
+    ${card('book','g-yellow',t('lessons'),t('lessonsd'),"go('more')")}
+    ${card('term','g-purple',t('terminal'),t('terminald'),"go('editor');setTimeout(()=>document.getElementById('cmd').focus(),80)")}
+    ${card('shield','g-red',t('security'),t('securityd'),"openExample(6)")}
+    ${card('chip','g-teal',t('arduino'),t('arduinod'),"openExample(8)")}
   </div>
+  <h2 class="sec">${t('recent')}</h2>${fileRows()}`;
+}
+function fileRows(){
+  return Object.keys(files).sort().map(n=>`<div class="file-row glass" onclick="openF('${n.replace(/'/g,"\\'")}');go('editor')">
+    ${ic('code','g-purple')}<div style="flex:1"><b>${esc(n)}</b><small>${(files[n]||'').split('\n').length} lines</small></div>
+    ${Object.keys(files).length>1?`<button class="btn" onclick="event.stopPropagation();delFile('${n.replace(/'/g,"\\'")}')">✕</button>`:''}
+  </div>`).join('');
+}
+function projectsView(){
+  return `<h2 class="sec">${t('projectsT')}</h2>
+  <div class="toolbar glass">
+    <button class="btn" onclick="newFile()">${ic('plus','g-green')}${t('newFile')}</button>
+    <button class="btn" onclick="document.getElementById('importFile').click()">${ic('folder','g-blue')}${t('import')}</button>
+    <button class="btn" onclick="exportFile()">${ic('save','g-orange')}${t('export')}</button>
+  </div>${fileRows()}`;
+}
+function examplesView(){
+  return `<h2 class="sec">${t('examplesT')}</h2><div class="grid">`+
+   EXAMPLES.map((e,i)=>card(e.icon,e.g,e.t,e.d,`openExample(${i})`)).join('')+`</div>`;
+}
+function moreView(){
+  return `<h2 class="sec">${t('lessonsT')}</h2>`+
+   LESSONS.map((l,i)=>`<div class="card glass lesson" style="margin-bottom:14px;cursor:default">
+     <h3 style="margin-top:0">${l.t}</h3><p>${l.d}</p><pre>${esc(l.code)}</pre>
+     <button class="run-btn" onclick="openLesson(${i})">▶ ${t('tryIt')}</button></div>`).join('')+
+   `<h2 class="sec">${t('snippets')}</h2><div class="grid">`+
+   SNIPPETS.map((s,i)=>`<div class="card glass snip" onclick="insertSnippet(${i})"><h3 style="margin-top:0">${s.t}</h3><pre>${esc(s.code)}</pre></div>`).join('')+
+   `</div><h2 class="sec">${t('settings')}</h2><div class="card glass" style="cursor:default">
+     <p><b>${t('theme')}</b>: <button class="btn" onclick="document.getElementById('themeBtn').click()">◐ auto / dark / light</button></p>
+     <p style="margin-top:14px"><b>${t('font')}</b>: <input type="range" min="12" max="19" step="0.5" value="${fontSize}"
+       oninput="fontSize=+this.value;localStorage.setItem('lai_web_font',fontSize);applyFont()"></p></div>`;
+}
+function editorView(){
+  const tabs=Object.keys(files).sort().map(n=>`<div class="tab ${n===active?'on':''}" onclick="openF('${n.replace(/'/g,"\\'")}')">
+    <span>${esc(n)}</span>${Object.keys(files).length>1?`<span class="x" onclick="event.stopPropagation();delFile('${n.replace(/'/g,"\\'")}')">✕</span>`:''}</div>`).join('');
+  const syms=['tba3("")','ila :','awla :','wla:','madam ','kol ','dalla ','rja3 ','nas()','()','[]','{}','" "','# ','==','>=','+','-','*','/','    '];
+  return `<div class="toolbar glass">
+    <button class="run-btn" onclick="runActive()">▶ ${t('run')}</button>
+    <button class="btn" onclick="newFile()">${ic('plus','g-green')}${t('newFile')}</button>
+    <button class="btn" onclick="document.getElementById('importFile').click()">${ic('folder','g-blue')}${t('import')}</button>
+    <button class="btn" onclick="exportFile()">${ic('save','g-orange')}${t('export')}</button>
+    <button class="btn" onclick="copyCode()">${ic('copy','g-teal')}${t('copy')}</button>
+    <button class="btn" onclick="shareCode()">${ic('share','g-pink')}${t('share')}</button>
+    <button class="btn" onclick="go('more')">${ic('spark','g-purple')}${t('snippets')}</button>
+  </div>
+  <div class="glass editor-card"><div class="tabs">${tabs}</div>
+    <div class="ewrap"><div id="gut" class="gutter">1</div>
+      <div class="carea"><pre id="hl" class="hl"></pre>
+      <textarea id="code" class="inp" spellcheck="false" aria-label="code"></textarea></div></div>
+    <div class="symbar">${syms.map(s=>`<button class="sym" onclick="insertText(this.dataset.s)" data-s="${esc(s).replace(/"/g,'&quot;')}">${esc(s.trim()||'⇥')}</button>`).join('')}</div>
+  </div>
+  <div class="glass out-card">
+    <div class="out-h">${ic('term','g-purple')}<b>${t('output')} / ${t('terminal')}</b><span class="st" id="st">${t('ready')}</span>
+      <span class="spacer"></span>
+      <button class="btn" onclick="copyOut()">${t('copy')}</button>
+      <button class="btn" onclick="clearOut()">${t('clear')}</button></div>
+    <div id="out">// Lailang 8.0 — ${t('run')} ▶ / Ctrl+Enter</div>
+    <div class="cmd-row"><span>&gt;</span><input id="cmd" placeholder="${t('cmdPh')}"/>
+      <button class="btn" onclick="runCmd()">EXEC</button></div>
+  </div>`;
+}
+function render(){
+  renderNav();
+  $('main').innerHTML=view==='home'?homeView():view==='projects'?projectsView():
+    view==='examples'?examplesView():view==='more'?moreView():editorView();
+  if(view==='editor')initEditor();
+}
 
-  <script>
-    const DEFS = {
-      'main.lai': `# LAILANG 8.0 // CYBER RUNTIME\ntba3("SYSTEM ONLINE: LAILANG 8.0")\n\nklas Agent:\n    dalla init(self, ism, score):\n        self.ism = ism\n        self.score = score\n    dalla report(self):\n        ila self.score >= 50:\n            rja3 self.ism + " => ACTIVE (" + nas(self.score) + ")"\n        rja3 self.ism + " => OFFLINE"\n\na = Agent("APEX-01", 99)\ntba3(a.report())\n`,
-      'ai_xor.lai': `# NATIVE NEURAL NETWORK (XOR)\nm = ai_namodaj([2, 8, 1], "tanh")\nX = [[0,0],[0,1],[1,0],[1,1]]\nY = [[0],[1],[1],[0]]\nres = ai_darreb(m, X, Y, 600, 0.05)\ntba3("TRAIN:", res)\ntba3("PRED [1,0]:", ai_tawaqqa3(m, [1, 0]))\ntba3("PRED [0,0]:", ai_tawaqqa3(m, [0, 0]))\n`,
-      'sqlaing.lai': `# EMBEDDED SQLAING DATABASE\ndb = sqlaing_ftah(":memory:")\nsqlaing_table(db, "nodes")\nsqlaing_zid(db, "nodes", {"id_name": "N1", "power": 98})\nsqlaing_zid(db, "nodes", {"id_name": "N2", "power": 87})\ntba3(json_l_nas(sqlaing_jib(db, "nodes", {})))\n`,
-      'crypto.lai': `# CRYPTO + REGEX\nmsg = "CYBER LAILANG 2026"\nenc = b64_encode(msg)\ntba3("B64:", enc)\ntba3("DEC:", b64_decode(enc))\ntba3("SHA256:", sha256(msg))\ntba3("NUMS:", regex_find("[0-9]+", msg))\n`
-    };
-    let files = JSON.parse(localStorage.getItem('lai_cyber_files') || 'null') || { ...DEFS };
-    let active = localStorage.getItem('lai_cyber_active') || Object.keys(files)[0];
-    if (!files[active]) active = Object.keys(files)[0];
+/* ---- editor ---- */
+const hi=src=>{
+  let h=esc(src);
+  h=h.replace(/(#[^\n]*)/g,'<span class="tk-c">$1</span>');
+  h=h.replace(/("[^"\n]*")/g,'<span class="tk-s">$1</span>');
+  h=h.replace(/\b(ila|awla|wla_ila|wla|madam|kol|f|dalla|rja3|klas|sah|ghalat|walo|w|aw|machi|jib|hbas|kml|jareb|khata|doz|armi|init|self|if|else|while|for|def|return|class|true|false|none|si|sinon|tantque|pour|fonction|retour|vrai|faux)\b/g,'<span class="tk-k">$1</span>');
+  h=h.replace(/\b(tba3|print|ecrire|ktb|nas|str|texte|raqm|tol|zid|hata|sha256|chaffer|fekk_chifra|b64_encode|b64_decode|json_l_nas|nas_l_json|regex_find|regex_match|regex_replace|tarikh|waqt|achwa2i|achwa2i_amin|ai_namodaj|ai_darreb|ai_tawaqqa3|ai_hfed|ai_jib|ai_diqqa|sqlaing_ftah|sqlaing_table|sqlaing_zid|sqlaing_jib|sqlaing_baddel|sqlaing_msah|sqlaing_sql|http_server|http_get|arduino_ino)\b/g,'<span class="tk-b">$1</span>');
+  h=h.replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="tk-n">$1</span>');
+  return h+'\n';
+};
+function applyFont(){document.querySelectorAll('.hl,.inp,.gutter').forEach(e=>e.style.fontSize=fontSize+'px');}
+function sync(){
+  const c=$('code');if(!c)return;
+  $('hl').innerHTML=hi(c.value);
+  $('gut').textContent=Array.from({length:c.value.split('\n').length},(_,i)=>i+1).join('\n');
+  files[active]=c.value;save();
+}
+function initEditor(){
+  const c=$('code');c.value=files[active]||'';applyFont();sync();
+  c.addEventListener('input',sync);
+  c.addEventListener('scroll',()=>{$('hl').scrollTop=c.scrollTop;$('hl').scrollLeft=c.scrollLeft;$('gut').scrollTop=c.scrollTop;});
+  c.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runActive();return;}
+    if(e.key==='Tab'){e.preventDefault();insertText('    ');return;}
+    if(e.key==='Enter'){
+      const s=c.selectionStart,ls=c.value.lastIndexOf('\n',s-1)+1,line=c.value.slice(ls,s);
+      const lead=(line.match(/^\s*/)||[''])[0],extra=line.trimEnd().endsWith(':')?'    ':'';
+      if(lead||extra){e.preventDefault();insertText('\n'+lead+extra);}
+    }});
+  $('cmd').addEventListener('keydown',e=>{if(e.key==='Enter')runCmd();});
+}
+function insertText(s){
+  if(view!=='editor'){go('editor');setTimeout(()=>insertText(s),60);return;}
+  const c=$('code'),a=c.selectionStart;
+  c.value=c.value.slice(0,a)+s+c.value.slice(c.selectionEnd);
+  c.selectionStart=c.selectionEnd=a+s.length;c.focus();sync();
+}
+function openF(n){active=n;save();if(view==='editor')render();}
+function delFile(n){delete files[n];if(active===n)active=Object.keys(files)[0];save();render();}
+function newFile(){
+  const n=(prompt('Filename:','script.lai')||'').trim();if(!n)return;
+  if(!files[n])files[n]='# '+n+'\ntba3("Salam men Lailang!")\n';
+  active=n;save();go('editor');
+}
+function openExample(i){const e=EXAMPLES[i];files[e.n]=e.code;active=e.n;save();go('editor');}
+function openLesson(i){const n='dars'+(i+1)+'.lai';files[n]=LESSONS[i].code;active=n;save();go('editor');}
+function insertSnippet(i){go('editor');setTimeout(()=>insertText(SNIPPETS[i].code),60);}
+function exportFile(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([files[active]||''],{type:'text/plain'}));
+  a.download=active;a.click();URL.revokeObjectURL(a.href);toast(t('saved'));
+}
+$('importFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(txt=>{files[f.name]=txt;active=f.name;save();go('editor');toast(t('saved'));});
+  e.target.value='';
+});
+function copyCode(){navigator.clipboard.writeText(files[active]||'');toast(t('copied'));}
+async function shareCode(){
+  const txt=files[active]||'';
+  if(navigator.share){try{await navigator.share({title:active,text:txt});return;}catch(e){}}
+  navigator.clipboard.writeText(txt);toast(t('copied'));
+}
 
-    const codeEl = document.getElementById('code');
-    const hlEl = document.getElementById('hl');
-    const gutEl = document.getElementById('gut');
-    const outEl = document.getElementById('out');
-    const stEl = document.getElementById('st');
-    const flEl = document.getElementById('flist');
-    const anEl = document.getElementById('aname');
-    const cmdEl = document.getElementById('cmd');
-
-    const save = () => {
-      localStorage.setItem('lai_cyber_files', JSON.stringify(files));
-      localStorage.setItem('lai_cyber_active', active);
-    };
-    const esc = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    const hi = (src) => {
-      let h = esc(src);
-      h = h.replace(/(#[^\n]*)/g, '<span class="tk-c">$1</span>');
-      h = h.replace(/("[^"\n]*")/g, '<span class="tk-s">$1</span>');
-      h = h.replace(/\b(ila|awla|wla_ila|wla|madam|kol|f|dalla|rja3|klas|sah|ghalat|walo|w|aw|machi|jib|hbas|kml|jareb|khata|doz|armi|init|self)\b/g, '<span class="tk-k">$1</span>');
-      h = h.replace(/\b(tba3|ktb|nas|raqm|tol|zid|hata|sha256|b64_encode|b64_decode|json_l_nas|nas_l_json|regex_find|regex_match|regex_replace|tarikh|waqt|achwa2i|ai_namodaj|ai_darreb|ai_tawaqqa3|ai_hfed|ai_jib|ai_diqqa|sqlaing_ftah|sqlaing_table|sqlaing_zid|sqlaing_jib|sqlaing_baddel|sqlaing_msah|sqlaing_sql|arduino_ino)\b/g, '<span class="tk-b">$1</span>');
-      h = h.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tk-n">$1</span>');
-      return h + '\n';
-    };
-    const sync = () => {
-      hlEl.innerHTML = hi(codeEl.value);
-      gutEl.textContent = Array.from({ length: codeEl.value.split('\n').length }, (_, i) => i + 1).join('\n');
-      files[active] = codeEl.value;
-      save();
-    };
-    const renderFiles = () => {
-      flEl.innerHTML = '';
-      Object.keys(files).sort().forEach(n => {
-        const d = document.createElement('div');
-        d.className = 'fi' + (n === active ? ' active' : '');
-        const sp = document.createElement('span'); sp.textContent = n; sp.style.flex = '1'; sp.onclick = () => openF(n);
-        d.appendChild(sp);
-        if (Object.keys(files).length > 1) {
-          const x = document.createElement('span'); x.className = 'fdel'; x.textContent = 'x';
-          x.onclick = (e) => { e.stopPropagation(); delete files[n]; if (active === n) active = Object.keys(files)[0]; save(); openF(active); };
-          d.appendChild(x);
-        }
-        flEl.appendChild(d);
-      });
-    };
-    const openF = (n) => { active = n; anEl.textContent = n; codeEl.value = files[n] || ''; sync(); renderFiles(); };
-    const newFile = () => {
-      const n = (prompt('Filename:', 'script.lai') || '').trim();
-      if (!n) return;
-      if (!files[n]) files[n] = '# ' + n + '\ntba3("OK: ' + n + '")\n';
-      openF(n);
-    };
-    const log = (t) => { outEl.textContent += (outEl.textContent ? '\n' : '') + t; outEl.scrollTop = outEl.scrollHeight; };
-    const clearOut = () => { outEl.textContent = ''; stEl.textContent = 'CLEARED'; };
-    const copyOut = () => { navigator.clipboard.writeText(outEl.textContent); stEl.textContent = 'COPIED'; };
-    const exec = (src, label) => {
-      if (!window.lailangWasmReady || !window.Module || !window.Module.ccall) {
-        log('[WAIT] WASM loading...'); return;
-      }
-      const t0 = performance.now();
-      try {
-        const r = window.Module.ccall('lailang_wasm_run', 'string', ['string'], [src]);
-        stEl.textContent = 'EXEC OK // ' + (performance.now() - t0).toFixed(2) + ' ms';
-        log('> ' + label + '\n' + (r && r.length ? r : '(no output)'));
-      } catch (e) { stEl.textContent = 'ERROR'; log('[ERR] ' + e); }
-    };
-    const runActive = () => exec(codeEl.value, active);
-    const runCmd = () => {
-      const c = cmdEl.value.trim(); if (!c) return; cmdEl.value = '';
-      if (c === 'clear') return clearOut();
-      if (c === 'help') return log('help | clear | ls | any Lailang command like tba3(1+2)');
-      if (c === 'ls') return log('> ls\n' + Object.keys(files).sort().join('\n'));
-      exec(c, 'console');
-    };
-    codeEl.addEventListener('input', sync);
-    codeEl.addEventListener('scroll', () => { hlEl.scrollTop = codeEl.scrollTop; hlEl.scrollLeft = codeEl.scrollLeft; gutEl.scrollTop = codeEl.scrollTop; });
-    codeEl.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runActive(); return; }
-      if (e.key === 'Tab') {
-        e.preventDefault(); const s = codeEl.selectionStart, en = codeEl.selectionEnd;
-        codeEl.value = codeEl.value.slice(0, s) + '    ' + codeEl.value.slice(en);
-        codeEl.selectionStart = codeEl.selectionEnd = s + 4; sync(); return;
-      }
-      if (e.key === 'Enter') {
-        const s = codeEl.selectionStart; const ls = codeEl.value.lastIndexOf('\n', s - 1) + 1;
-        const line = codeEl.value.slice(ls, s); const lead = (line.match(/^\s*/) || [''])[0];
-        const extra = line.trimEnd().endsWith(':') ? '    ' : '';
-        if (lead || extra) {
-          e.preventDefault(); const ins = '\n' + lead + extra;
-          codeEl.value = codeEl.value.slice(0, s) + ins + codeEl.value.slice(codeEl.selectionEnd);
-          codeEl.selectionStart = codeEl.selectionEnd = s + ins.length; sync();
-        }
-      }
-    });
-    cmdEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') runCmd(); });
-
-    window.lailangWasmReady = false;
-    window.Module = {
-      locateFile: (p) => 'wasm/' + p + '?v=3',
-      onRuntimeInitialized: () => {
-        window.lailangWasmReady = true;
-        const b = document.getElementById('wBadge');
-        b.textContent = 'WASM ONLINE'; b.classList.add('ready');
-      }
-    };
-    openF(active);
-  </script>
-  <script async src="wasm/lailang.js?v=3"></script>
+/* ---- WASM runner (exact same API as old editor) ---- */
+function log(txt){const o=$('out');if(!o)return;o.textContent+=(o.textContent?'\n':'')+txt;o.scrollTop=o.scrollHeight;}
+function clearOut(){const o=$('out');if(o)o.textContent='';const s=$('st');if(s)s.textContent=t('ready');}
+function copyOut(){navigator.clipboard.writeText($('out').textContent);toast(t('copied'));}
+function exec(src,label){
+  if(view!=='editor')go('editor');
+  if(!window.lailangWasmReady||!window.Module||!window.Module.ccall){log('[WAIT] '+t('wait'));return;}
+  const t0=performance.now();
+  try{
+    const r=window.Module.ccall('lailang_wasm_run','string',['string'],[src]);
+    const s=$('st');if(s)s.textContent='EXEC OK // '+(performance.now()-t0).toFixed(2)+' ms';
+    log('> '+label+'\n'+(r&&r.length?r:'(no output)'));
+  }catch(e){const s=$('st');if(s)s.textContent='ERROR';log('[ERR] '+e);}
+}
+function runActive(){const c=$('code');exec(c?c.value:files[active],active);}
+function runCmd(){
+  const el=$('cmd'),c=el.value.trim();if(!c)return;el.value='';
+  if(c==='clear')return clearOut();
+  if(c==='help')return log('help | clear | ls | version | lailang <file> | tba3(1+2)');
+  if(c==='ls')return log('> ls\n'+Object.keys(files).sort().join('\n'));
+  if(c==='version'||c==='lailang --version')return log('Lailang 8.0.0 (Apex Production Edition) — WASM Web IDE');
+  if(c.startsWith('lailang ')){
+    const n=c.slice(8).trim();
+    if(files[n])return exec(files[n],n);
+    return log('[ERR] ma lqinach: '+n+' — jareb ls');
+  }
+  exec(c,'console');
+}
+window.lailangWasmReady=false;
+window.Module={
+  locateFile:p=>'wasm/'+p+'?v=3',
+  onRuntimeInitialized:()=>{
+    window.lailangWasmReady=true;
+    const b=$('wBadge');b.textContent='WASM ONLINE';b.classList.add('ready');
+  }
+};
+applyLang();
+</script>
+<script async src="wasm/lailang.js?v=3"></script>
 </body>
 </html>

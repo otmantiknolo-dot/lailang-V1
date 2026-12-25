@@ -1,0 +1,31 @@
+# ============================================================
+# 06 - Arduino Blink maktoub b Lailang
+# Hawwlo l C:   lailang arduino examples/06_arduino_blink.lai -o blink.ino
+# Wla ftah laidsketch/ (desktop IDE) w kteb w hawwel b click wahed.
+# ============================================================
+
+led = 13
+boton = 2
+
+# ibda() = setup() : kat-khdem merra waheda f l-bidaya
+dalla ibda():
+    pin_mode(led, "khrej")
+    pin_mode(boton, "dkhel_pullup")
+    serial_bda(9600)
+    tba3("Lailang Arduino jahiz!")
+
+dalla dawr():
+    # dawr() = loop() : kat-t3awed dima
+    ila qra_raqmi(boton) == 0:
+        # البوطون مضغوط: شعل LED بسرعة
+        kteb_raqmi(led, "ch3el")
+        tsenna(100)
+        kteb_raqmi(led, "tfi")
+        tsenna(100)
+    wla:
+        # عادي: وميض كل ثانية
+        kteb_raqmi(led, "ch3el")
+        tba3("LED ch3el")
+        tsenna(1000)
+        kteb_raqmi(led, "tfi")
+        tsenna(1000)

@@ -1,0 +1,188 @@
+# ============================================================
+# toghrat.lai - Taqyim toghrat (Lailang Security Pack)
+# Kayhelll natijat msah l-manafid, kayfhs headers dyal mawqi3k,
+# quwwat kalimat sirr, w madkhalat machbouha (SQLi/XSS).
+# Sta3mlo ghir 3la anzhima dyalk wla li 3ndek idn tfhs-hom.
+#
+#   jib chabaka
+#   jib toghrat
+#   taqrir_toghrat(msah_machhour("127.0.0.1"))
+# ============================================================
+
+jib chabaka
+
+# Manfad -> {khatoura, nasiha}  (khatoura: harja/3alya/motawassita/qalila)
+khatar_manafid = {
+    "23": {"khatoura": "harja", "nasiha": "Telnet kayrsel kalimat sirr bla tachfir. Hbso w sta3mel SSH."},
+    "21": {"khatoura": "3alya", "nasiha": "FTP bla tachfir. Sta3mel SFTP wla FTPS."},
+    "445": {"khatoura": "3alya", "nasiha": "SMB maftouh: hadaf machhour dyal ransomware. Seddo 3la internet."},
+    "3389": {"khatoura": "3alya", "nasiha": "RDP maftouh 3la internet khatir. Sta3mel VPN w kalimat sirr qwiya + 2FA."},
+    "5900": {"khatoura": "3alya", "nasiha": "VNC ghaliban da3if l-himaya. Ma tkhallihch maftouh 3la internet."},
+    "6379": {"khatoura": "harja", "nasiha": "Redis bla kalimat sirr = dokhol kamel. Dir auth w seddo 3la barra."},
+    "27017": {"khatoura": "harja", "nasiha": "MongoDB maftouh: ay wahed yqder yqra data. Dir auth w firewall."},
+    "3306": {"khatoura": "motawassita", "nasiha": "MySQL maftouh 3la barra. Khallih ghir localhost wla VPN."},
+    "5432": {"khatoura": "motawassita", "nasiha": "PostgreSQL maftouh 3la barra. Khallih ghir localhost wla VPN."},
+    "135": {"khatoura": "motawassita", "nasiha": "RPC/NetBIOS ma khasshomch ykono maftouhin 3la internet."},
+    "139": {"khatoura": "motawassita", "nasiha": "NetBIOS ma khassoch ykon maftouh 3la internet."},
+    "25": {"khatoura": "qalila", "nasiha": "SMTP maftouh: ta2akked machi open relay."},
+    "110": {"khatoura": "motawassita", "nasiha": "POP3 bla tachfir. Sta3mel POP3S (995)."},
+    "143": {"khatoura": "motawassita", "nasiha": "IMAP bla tachfir. Sta3mel IMAPS (993)."},
+    "80": {"khatoura": "qalila", "nasiha": "HTTP bla tachfir. Hawwel l HTTPS."},
+    "8080": {"khatoura": "qalila", "nasiha": "HTTP-Alt bla tachfir. Hawwel l HTTPS wla seddo ila ghir l-test."},
+    "22": {"khatoura": "qalila", "nasiha": "SSH maftouh: sta3mel mfatih (keys) machi kalimat sirr, w beddel port ila bghiti."}
+}
+
+dalla noqat_khatoura(khatoura):
+    ila khatoura == "harja":
+        rja3 25
+    awla khatoura == "3alya":
+        rja3 15
+    awla khatoura == "motawassita":
+        rja3 8
+    rja3 3
+
+# Helll natijat msah: rja3 {noqta (0-100, 100 = amin), mola7adat: [...]}
+dalla halil_msah(natija):
+    noqta = 100
+    mola7adat = []
+    kol r fi natija:
+        ila r["maftouh"] w kayn(khatar_manafid, nas(r["port"])):
+            info = khatar_manafid[nas(r["port"])]
+            noqta = noqta - noqat_khatoura(info["khatoura"])
+            zid(mola7adat, {"port": r["port"], "khidma": r["khidma"],
+                            "khatoura": info["khatoura"], "nasiha": info["nasiha"]})
+    ila noqta < 0:
+        noqta = 0
+    rja3 {"noqta": noqta, "mola7adat": mola7adat}
+
+dalla taqrir_toghrat(natija):
+    tahlil = halil_msah(natija)
+    tba3("=== Taqrir toghrat ===")
+    ila tol(tahlil["mola7adat"]) == 0:
+        tba3("Ma kayn hata manfad khatir maftouh. Mzyan!")
+    kol m fi tahlil["mola7adat"]:
+        tba3("  [" + m["khatoura"] + "] port " + nas(m["port"]) + " (" + m["khidma"] + "): " + m["nasiha"])
+    tba3("Noqtat l-aman: " + nas(tahlil["noqta"]) + "/100")
+    rja3 tahlil
+
+# --- Fhs HTTP security headers dyal mawqi3k (http://) ---
+headers_aman = ["strict-transport-security", "content-security-policy",
+                "x-frame-options", "x-content-type-options", "referrer-policy"]
+
+dalla fahs_headers(url):
+    # Qsem url: http://host:port/path
+    ajza2 = qsam(url, "://")
+    ila tol(ajza2) < 2:
+        rja3 {"url": url, "khata": "URL machi sahih", "naqsin": headers_aman, "noqta": 0}
+    scheme = ajza2[0]
+    baqi = ajza2[1]
+    ajza2_path = qsam(baqi, "/")
+    host_port = ajza2_path[0]
+    path = ""
+    kol i fi hata(tol(ajza2_path)):
+        ila i > 0:
+            path = path + "/" + ajza2_path[i]
+    ila path == "":
+        path = "/"
+    host = host_port
+    port = 80
+    ila kayn(host_port, ":"):
+        hp = qsam(host_port, ":")
+        host = hp[0]
+        port = raqm(hp[1])
+    ila scheme == "https":
+        # http_get kayta2akked mn chahada, walakin headers ma kaybanouch
+        jawb = fahs_https(url)
+        rja3 {"url": url, "status": jawb["status"], "tls_ok": jawb["ok"],
+              "naqsin": [], "noqta": 100,
+              "mola7ada": "TLS khdam. Fhs headers b adawat khassa (headers ma kaybanouch mn http_get)."}
+    jareb:
+        s = tcp_connect(host, port, 3000)
+        tcp_send(s, "HEAD " + path + " HTTP/1.0\r\nHost: " + host + "\r\n\r\n")
+        jawb = tcp_recv(s, 8192, 3000)
+        tcp_close(s)
+    khata e:
+        rja3 {"url": url, "khata": "ma ymknch ittisal", "naqsin": headers_aman, "noqta": 0}
+    jawb_sghir = sghir_harf(jawb)
+    naqsin = []
+    kol h fi headers_aman:
+        ila machi kayn(jawb_sghir, h + ":"):
+            zid(naqsin, h)
+    noqta = 100 - tol(naqsin) * 20
+    status = 0
+    satr_awal = qsam(jawb, "\n")[0]
+    ajza2_status = qsam(satr_awal, " ")
+    ila tol(ajza2_status) > 1:
+        status = raqm(ajza2_status[1])
+    rja3 {"url": url, "status": status, "naqsin": naqsin, "noqta": noqta}
+
+dalla taqrir_headers(url):
+    natija = fahs_headers(url)
+    tba3("=== Headers dyal " + url + " ===")
+    ila kayn(natija, "khata"):
+        tba3("Khata: " + natija["khata"])
+        rja3 natija
+    ila kayn(natija, "mola7ada"):
+        tba3(natija["mola7ada"])
+    kol h fi natija["naqsin"]:
+        tba3("  [naqes] " + h)
+    ila tol(natija["naqsin"]) == 0 w machi kayn(natija, "mola7ada"):
+        tba3("  Headers kamlin kaynin. Mzyan!")
+    tba3("Noqtat headers: " + nas(natija["noqta"]) + "/100")
+    rja3 natija
+
+# --- Quwwat kalimat sirr ---
+kalimat_da3ifa = ["123456", "password", "12345678", "qwerty", "12345",
+                  "123456789", "admin", "letmein", "football", "iloveyou",
+                  "123123", "abc123", "lailang", "maroc", "morocco"]
+
+dalla quwwat_kalimat_sirr(pw):
+    machakil = []
+    noqta = 0
+    ila tol(pw) >= 8:
+        noqta = noqta + 25
+    wla:
+        zid(machakil, "qsira: khasha 8 horouf 3la l-aqal")
+    ila tol(pw) >= 12:
+        noqta = noqta + 15
+    ila tol(regex_find("[a-z]", pw)) > 0:
+        noqta = noqta + 15
+    wla:
+        zid(machakil, "ma fiha horouf sghar")
+    ila tol(regex_find("[A-Z]", pw)) > 0:
+        noqta = noqta + 15
+    wla:
+        zid(machakil, "ma fiha horouf kbar")
+    ila tol(regex_find("[0-9]", pw)) > 0:
+        noqta = noqta + 15
+    wla:
+        zid(machakil, "ma fiha arqam")
+    ila tol(regex_find("[^a-zA-Z0-9]", pw)) > 0:
+        noqta = noqta + 15
+    wla:
+        zid(machakil, "ma fiha romouz (!@#...)")
+    ila kayn(kalimat_da3ifa, sghir_harf(pw)):
+        noqta = 0
+        zid(machakil, "kalimat sirr machhoura w da3ifa bzaf!")
+    mostawa = "da3ifa"
+    ila noqta >= 80:
+        mostawa = "qwiya"
+    awla noqta >= 50:
+        mostawa = "motawassita"
+    rja3 {"noqta": noqta, "mostawa": mostawa, "machakil": machakil}
+
+# --- Fhs madkhalat machbouha (bach thmi tatbiq dyalk) ---
+anmat_hajm = ["' or ", "union select", "drop table", "insert into",
+              "delete from", "--", ";--", "<script", "onerror=",
+              "javascript:", "../", "..\\", "xp_cmdshell", "' or 1=1"]
+
+dalla fahs_madkhalat(nas_madkhal):
+    tahdirat = []
+    sghir = sghir_harf(nas_madkhal)
+    kol namat fi anmat_hajm:
+        ila kayn(sghir, namat):
+            zid(tahdirat, "namat machbouh: " + namat)
+    rja3 tahdirat
+
+dalla madkhal_amin(nas_madkhal):
+    rja3 tol(fahs_madkhalat(nas_madkhal)) == 0

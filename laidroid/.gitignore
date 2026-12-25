@@ -1,0 +1,4 @@
+build-manual/
+local.properties
+.gradle/
+app/build/

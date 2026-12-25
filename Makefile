@@ -1,16 +1,17 @@
 CXX = g++
 CXXFLAGS = -std=c++20 -O3 -march=native -Wall -Wextra -pedantic -pthread
 
-SRCS = src/lexer.cpp src/parser.cpp src/interpreter.cpp src/stdlib_web.cpp src/sqlaing.cpp src/stdlib_gfx_gpu.cpp src/stdlib_core_pro.cpp src/vm.cpp src/main.cpp
+SRCS = $(wildcard src/*.cpp) $(wildcard src/ai/*.cpp)
 TARGET = lailang
+LDLIBS = -ldl
 
 all: $(TARGET)
 
 $(TARGET): $(SRCS)
-	$(CXX) $(CXXFLAGS) $(SRCS) -o $(TARGET)
+	$(CXX) $(CXXFLAGS) $(SRCS) -o $(TARGET) $(LDLIBS)
 
 asan:
-	$(CXX) -std=c++20 -g -fsanitize=address,undefined -Wall -Wextra $(SRCS) -o $(TARGET)
+	$(CXX) -std=c++20 -g -fsanitize=address,undefined -Wall -Wextra $(SRCS) -o $(TARGET) $(LDLIBS)
 
 clean:
 	rm -f $(TARGET)

@@ -1,0 +1,16 @@
+# Servo + LCD b Lailang: hawwlo b LaidSketch wla:
+#   lailang arduino sketches/servo_lcd.lai -o servo_lcd.ino
+
+dalla ibda():
+    lcd_bda(0x27, 16, 2)
+    servo_rbet(servo1, 9)
+    serial_bda(9600)
+    lcd_kteb("Salam Lailang!")
+
+dalla dawr():
+    servo_zawiya(servo1, 0)
+    tsenna(1000)
+    servo_zawiya(servo1, 90)
+    tsenna(1000)
+    servo_zawiya(servo1, 180)
+    tsenna(1000)

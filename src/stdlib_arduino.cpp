@@ -49,6 +49,7 @@ std::string translate_expr(std::string s) {
     rep("\\bserial_bda\\s*\\(", "Serial.begin(");
     rep("\\bwaqt\\s*\\(\\s*\\)", "millis()");
     rep("\\bmasafa\\s*\\(", "_lai_masafa(");
+    rep("\\b(nas|str|texte)\\s*\\(", "String(");
     rep("\\bdht_harara\\s*\\(\\s*\\)", "_lai_dht.readTemperature()");
     rep("\\bdht_rotoba\\s*\\(\\s*\\)", "_lai_dht.readHumidity()");
     rep("\\blcd_msa7\\s*\\(\\s*\\)", "_lai_lcd.clear()");
@@ -185,6 +186,10 @@ std::string write_sketch(const std::string& lai_path) {
 }
 
 }  // namespace
+
+std::string arduino_transpile_source(const std::string& src) {
+    return transpile_arduino(src);
+}
 
 void register_arduino_stdlib(Environment& globals) {
     globals.set("arduino_hawwel", std::make_shared<NativeFunc>(NativeFunc{

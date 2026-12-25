@@ -1,0 +1,32 @@
+# ============================================================
+# 02 - Qa2imat Maham (To-Do) m3a qaeidat bayanat SQLAING
+# Kifach tcheghlo:  lailang examples/02_todo_sqlaing.lai
+# ============================================================
+
+# نفتح قاعدة بيانات محفوظة في ملف (مسح الملف باش تبدا من جديد)
+db = sqlaing_ftah("/tmp/lailang_todo.sqla")
+sqlaing_table(db, "maham")
+
+# نزيد مهام
+sqlaing_zid(db, "maham", {"smiya": "Nkammel projet Lailang", "sala": ghalat})
+sqlaing_zid(db, "maham", {"smiya": "Nsawb video jdid", "sala": ghalat})
+sqlaing_zid(db, "maham", {"smiya": "Nchri qahwa", "sala": sah})
+
+dalla wri_maham(onwan):
+    tba3("")
+    tba3("--- " + onwan + " ---")
+    kolchi = sqlaing_jib(db, "maham", {})
+    kol mohima f kolchi:
+        ila mohima["sala"]:
+            tba3("[x] " + mohima["smiya"])
+        wla:
+            tba3("[ ] " + mohima["smiya"])
+
+wri_maham("Maham dyal l-youm")
+
+# نكمل المهمة الأولى ونمسح الثالثة (كناخدو id من القاعدة نفسها)
+rows = sqlaing_jib(db, "maham", {})
+sqlaing_baddel(db, "maham", rows[tol(rows) - 3]["id"], {"sala": sah})
+sqlaing_msah(db, "maham", rows[tol(rows) - 1]["id"])
+
+wri_maham("Men ba3d t-tahdith")

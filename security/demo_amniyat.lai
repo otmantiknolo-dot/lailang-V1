@@ -1,0 +1,117 @@
+# ============================================================
+# Demo hizma aman Lailang: chabaka + toghrat + antivirus
+#                       + himaya + ittisal_amin + fakkh
+# Kifach tcheghlo (mn jadr l-machrou3):
+#   ./lailang security/demo_amniyat.lai
+# Kolchi kaykhdem 3la localhost w /tmp ghir l-test.
+# ============================================================
+
+jib chabaka
+jib toghrat
+jib antivirus
+jib himaya
+jib ittisal_amin
+jib fakkh
+
+tba3("############################################")
+tba3("#  HIZMAT AMAN LAILANG - DEMO              #")
+tba3("############################################")
+
+# --- Server web mahalli sghir l-test (bla headers aman, 3amdan) ---
+# Kayjawb 3la 3 talab (banner + headers) w kaysala, bach demo ykammel.
+dalla bda_server_demo():
+    srv = tcp_listen(18080)
+    kol i fi hata(3):
+        c = tcp_accept(srv, 15000)
+        ila c == "":
+            hbas
+        talab = tcp_recv(c, 4096, 2000)
+        tcp_send(c, "HTTP/1.0 200 OK\r\nContent-Type: text/html\r\n\r\n<h1>Salam</h1>")
+        tcp_close(c)
+    tcp_close(srv)
+    rja3 "sala"
+
+task_server = tawazi(bda_server_demo)
+n3as(0.5)
+
+# --- 1. Chabaka: msah manafid localhost ---
+tba3("")
+tba3("--- 1. CHABAKA: msah manafid 127.0.0.1 ---")
+natija = msah_manafid("127.0.0.1", [22, 23, 80, 443, 3389, 8080, 18080], 400)
+tba3_natijat_msah(natija)
+
+# --- 2. Toghrat: tahlil + headers + kalimat sirr + madkhalat ---
+tba3("")
+tba3("--- 2. TOGHRAT ---")
+taqrir_toghrat(natija)
+taqrir_headers("http://127.0.0.1:18080/")
+tba3("Kalimat sirr '123456': " + nas(quwwat_kalimat_sirr("123456")))
+tba3("Kalimat sirr qwiya: " + nas(quwwat_kalimat_sirr("Salam#2026Maghrib!")))
+tba3("Madkhal machbouh: " + nas(fahs_madkhalat("admin' OR 1=1 --")))
+tba3("Madkhal nqi amin? " + nas(madkhal_amin("Youssef mn Marrakech")))
+
+# --- 3. Antivirus: dossier fih milaf nqi + EICAR + script machbouh ---
+tba3("")
+tba3("--- 3. ANTIVIRUS ---")
+dossier_test = "/tmp/lailang_security_demo/files"
+khlaq_dossier(dossier_test)
+ktb_milaf(dossier_test + "/nqi.txt", "Salam, had milaf nqi.\n")
+ktb_milaf(dossier_test + "/eicar.txt", "X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*")
+ktb_milaf(dossier_test + "/machbouh.txt", "powershell -enc aGVsbG8= w downloadstring mn serveur gharib\n")
+natijat_av = fahs_dossier_av(dossier_test)
+taqrir_antivirus(natijat_av)
+kol r fi natijat_av:
+    ila r["halat"] == "khatir":
+        wijha = hajr_milaf(r["path"], "/tmp/lailang_security_demo/hajr")
+        tba3("Thajr: " + r["path"] + " -> " + wijha)
+
+# --- 4. Himaya: siyasa, token, salamat milafat, rate limit, TOTP ---
+tba3("")
+tba3("--- 4. HIMAYA ---")
+tba3("Siyasat 'da3ifa': " + nas(siyasat_kalimat_sirr("da3ifa")))
+pw_jadida = sawb_kalimat_sirr(16)
+tba3("Kalimat sirr jdida msawba: " + pw_jadida + " | siyasa: " + nas(siyasat_kalimat_sirr(pw_jadida)["sahih"]))
+tba3("Token amin: " + token_amin(16))
+milafat_mohima = [dossier_test + "/nqi.txt", dossier_test + "/machbouh.txt"]
+hfed_baseline(milafat_mohima, "/tmp/lailang_security_demo/baseline.json")
+tba3("Baseline tsajjel. Tbaddlo daba: " + nas(tol(tahqqaq_baseline("/tmp/lailang_security_demo/baseline.json"))))
+ktb_milaf(dossier_test + "/nqi.txt", "Tbaddel l-mohtawa!\n")
+tbaddlo = tahqqaq_baseline("/tmp/lailang_security_demo/baseline.json")
+tba3("B3d tbaddil milaf, tbaddlo: " + nas(tol(tbaddlo)))
+kol m fi tbaddlo:
+    tba3("  [tbaddel] " + m["path"])
+kol i fi hata(6):
+    halat = sajjel_mohawala("youssef", ghalat)
+    tba3("Mohawala ghalta #" + nas(i + 1) + ": msmooh=" + nas(halat["msmooh"]) + " baqi=" + nas(halat["baqi"]))
+code_totp = totp_daba("sirr-macharek-demo")
+tba3("Code TOTP daba: " + code_totp + " | sahih? " + nas(tahqqaq_totp("sirr-macharek-demo", code_totp)))
+
+# --- 5. Ittisal amin: khadim + wakil b token w tachfir ---
+tba3("")
+tba3("--- 5. ITTISAL AMIN (wakil b idn, token + tachfir) ---")
+task_khadim = tawazi(khadim_ittisal, [19999, "token-demo-sirri", "status", 10000])
+n3as(0.3)
+natijat_wakil = wakil_ittisal("127.0.0.1", 19999, "token-demo-sirri", "pc-demo")
+tba3("Wakil: " + nas(natijat_wakil))
+tba3("Khadim: " + nas(intidar(task_khadim)))
+task_khadim2 = tawazi(khadim_ittisal, [19999, "token-demo-sirri", "ping", 10000])
+n3as(0.3)
+natijat_ghalat = wakil_ittisal("127.0.0.1", 19999, "token-ghalat", "ghrib")
+tba3("Wakil b token ghalat: " + nas(natijat_ghalat))
+tba3("Khadim: " + nas(intidar(task_khadim2)))
+
+# --- 6. Fakkh (honeypot) ---
+tba3("")
+tba3("--- 6. FAKKH (honeypot) ---")
+task_fakkh = tawazi(fakkh_bda, [12323, 1, 8000, "/tmp/lailang_security_demo/fakkh.log"])
+n3as(0.3)
+s = tcp_connect("127.0.0.1", 12323, 1000)
+tba3("Banner l-fakkh: " + tcp_recv(s, 64, 1000))
+tcp_send(s, "admin\n")
+tcp_close(s)
+tba3("Mohawalat msajjala: " + nas(intidar(task_fakkh)))
+
+tba3("")
+tba3("############################################")
+tba3("#  SALA DEMO - HIZMAT AMAN KHDAMA          #")
+tba3("############################################")

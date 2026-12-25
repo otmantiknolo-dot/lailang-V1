@@ -47,6 +47,7 @@ lailang --version
 | `lailang build app.lai -o my_app` | بناء ملف تنفيذي مستقل |
 | `lailang pack lib.lai -o lib.laic` | تشفير وحدة إلى صيغة `.laic` بدون الكود المصدري |
 | `lailang test tests.lai` | تشغيل الاختبارات (`test_*` و `ta2akkod()`) |
+| `lailang arduino sketch.lai -o sketch.ino --board uno` | تحويل سكيتش Lailang مباشرة إلى Arduino C/C++ |
 | `lailang --version` | عرض نسخة Lailang |
 
 ---
@@ -114,6 +115,36 @@ tba3("SHA-256:", sig)
 ```
 
 ---
+
+## أمثلة مشاريع (`examples/`)
+
+ستة مشاريع نقية وجاهزة للتشغيل:
+
+| الملف | المشروع |
+|---|---|
+| `01_ala_hisab.lai` | آلة حاسبة + جدول الضرب |
+| `02_todo_sqlaing.lai` | قائمة مهام بقاعدة بيانات SQLAING |
+| `03_server_web.lai` | سيرفر ويب + API (http://localhost:8080) |
+| `04_risala_sirriya.lai` | تشفير رسالة سرية ChaCha20-Poly1305 |
+| `05_daka_istina3i_xor.lai` | شبكة عصبية كتتعلم XOR |
+| `06_arduino_blink.lai` | سكيتش أردوينو مكتوب بـ Lailang |
+
+## LaidSketch — تطبيق سطح مكتب للأردوينو
+
+مجلد `laidsketch/` فيه IDE بحال Arduino IDE: كتكتب بـ Lailang
+(`dalla ibda` / `dalla dawr`) والباكند كيحوّل مباشرة لـ Arduino C.
+التشغيل: `python3 laidsketch/laidsketch.py` (التفاصيل في `laidsketch/README.md`).
+
+## حزمة الأمن السيبراني (`libs/` + `security/`)
+
+مكتبات دفاعية مكتوبة بـ Lailang: `chabaka` (مسح منافذ وشبكات)،
+`toghrat` (تقييم ثغرات وترويسات أمان وقوة كلمات السر)،
+`antivirus` (فحص ملفات بالبصمات والأنماط + حجر)،
+`himaya` (سياسات كلمات السر، سلامة الملفات، حد محاولات الدخول، TOTP)،
+`ittisal_amin` (وكيل مصادق ومشفر لإدارة أجهزتك)،
+و `fakkh` (مصيدة هجمات). الديمو الكامل:
+`./lailang security/demo_amniyat.lai` — التفاصيل في `security/README.md`.
+الاستعمال المصرح به فقط: افحص أنظمتك ولا اللي عندك إذن رسمي لفحصهم.
 
 ## إضافة VS Code
 

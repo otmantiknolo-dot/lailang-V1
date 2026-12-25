@@ -656,7 +656,24 @@ void Interpreter::exec_stmt(const Stmt* stmt) {
             if (fs::exists(c)) { found_path = fs::canonical(c); break; }
         }
         if (found_path.empty()) {
-            throw RuntimeError("Ma lqinach l-maktaba '" + rel + "' (qalabna f ., ./libs, ~/.lailang/libs)", s->line);
+            std::vector<std::string> known_modules;
+            std::vector<fs::path> search_dirs = {
+                fs::path(current_dir_), fs::path(current_dir_) / "libs", fs::path("libs")};
+            if (!extra_libs_dir_.empty()) search_dirs.push_back(extra_libs_dir_);
+            if (const char* home = std::getenv("HOME"))
+                search_dirs.push_back(fs::path(home) / ".lailang" / "libs");
+            for (const auto& dir : search_dirs) {
+                std::error_code ec;
+                for (const auto& entry : fs::directory_iterator(dir, ec)) {
+                    std::string ext = entry.path().extension().string();
+                    if (ext == ".lai" || ext == ".laic")
+                        known_modules.push_back(entry.path().stem().string());
+                }
+            }
+            throw RuntimeError("Ma lqinach l-maktaba '" + rel + "'" +
+                                   suggest_suffix(s->module_name, known_modules) +
+                                   " (qalabna f ., ./libs, ~/.lailang/libs)",
+                               s->line);
         }
 
         std::string cache_key = found_path.string();
@@ -700,7 +717,12 @@ void Interpreter::exec_stmt(const Stmt* stmt) {
             for (const auto& item : s->items) {
                 auto it = mod_inst->fields.find(item);
                 if (it == mod_inst->fields.end()) {
-                    throw RuntimeError("L-3onsor '" + item + "' ma kaynch f maktabat '" + s->module_name + "'", s->line);
+                    std::vector<std::string> known_items;
+                    for (const auto& kv : mod_inst->fields) known_items.push_back(kv.first);
+                    throw RuntimeError("L-3onsor '" + item + "' ma kaynch f maktabat '" +
+                                           s->module_name + "'" +
+                                           suggest_suffix(item, known_items),
+                                       s->line);
                 }
                 env_->set(item, it->second);
             }
@@ -791,7 +813,13 @@ Value Interpreter::eval_expr(const Expr* expr) {
                 return Value(bound);
             }
         }
-        throw RuntimeError("Khasia '" + e->name + "' ma kaynach f '" + inst->klass->name + "'", e->line);
+        std::vector<std::string> known_attrs;
+        for (const auto& kv : inst->fields) known_attrs.push_back(kv.first);
+        for (auto cur = inst->klass; cur != nullptr; cur = cur->superclass)
+            for (const auto& kv : cur->methods) known_attrs.push_back(kv.first);
+        throw RuntimeError("Khasia '" + e->name + "' ma kaynach f '" + inst->klass->name + "'" +
+                               suggest_suffix(e->name, known_attrs),
+                           e->line);
     }
     if (auto* e = dynamic_cast<const UnaryExpr*>(expr)) {
         Value right = eval_expr(e->right.get());

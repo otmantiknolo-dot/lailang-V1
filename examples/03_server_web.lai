@@ -1,0 +1,20 @@
+# ============================================================
+# 03 - Server Web sghir b Lailang (API + safha)
+# Kifach tcheghlo:  lailang examples/03_server_web.lai
+# Men ba3d ftah:    http://localhost:8080
+# ============================================================
+
+dalla handler(req):
+    path = req["path"]
+    tba3("Talab: " + req["method"] + " " + path)
+
+    ila path == "/":
+        rja3 {"status": 200, "type": "text/html; charset=utf-8", "body": "<h1>Salam men Lailang!</h1><p>Jareb <a href='/api/maham'>/api/maham</a></p>"}
+    awla path == "/api/maham":
+        maham = [{"id": 1, "smiya": "Nkammel projet"}, {"id": 2, "smiya": "Nsawb video"}]
+        rja3 {"status": 200, "type": "application/json", "body": json_l_nas(maham)}
+    wla:
+        rja3 {"status": 404, "type": "text/plain; charset=utf-8", "body": "404 - Ma lqinach had safha"}
+
+tba3("Server khdam 3la http://localhost:8080  (Ctrl+C bach thabso)")
+http_server(8080, handler)
