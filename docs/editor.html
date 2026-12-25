@@ -342,13 +342,18 @@ function render(){
 }
 
 /* ---- editor ---- */
+const KW=new Set('ila awla wla_ila wla madam kol f dalla rja3 klas sah ghalat walo w aw machi jib hbas kml jareb khata doz armi init self if else while for def return class true false none si sinon tantque pour fonction retour vrai faux'.split(' '));
+const BI=new Set('tba3 print ecrire ktb nas str texte raqm tol zid hata sha256 chaffer fekk_chifra b64_encode b64_decode json_l_nas nas_l_json regex_find regex_match regex_replace tarikh waqt achwa2i achwa2i_amin ai_namodaj ai_darreb ai_tawaqqa3 ai_hfed ai_jib ai_diqqa sqlaing_ftah sqlaing_table sqlaing_zid sqlaing_jib sqlaing_baddel sqlaing_msah sqlaing_sql http_server http_get arduino_ino'.split(' '));
 const hi=src=>{
-  let h=esc(src);
-  h=h.replace(/(#[^\n]*)/g,'<span class="tk-c">$1</span>');
-  h=h.replace(/("[^"\n]*")/g,'<span class="tk-s">$1</span>');
-  h=h.replace(/\b(ila|awla|wla_ila|wla|madam|kol|f|dalla|rja3|klas|sah|ghalat|walo|w|aw|machi|jib|hbas|kml|jareb|khata|doz|armi|init|self|if|else|while|for|def|return|class|true|false|none|si|sinon|tantque|pour|fonction|retour|vrai|faux)\b/g,'<span class="tk-k">$1</span>');
-  h=h.replace(/\b(tba3|print|ecrire|ktb|nas|str|texte|raqm|tol|zid|hata|sha256|chaffer|fekk_chifra|b64_encode|b64_decode|json_l_nas|nas_l_json|regex_find|regex_match|regex_replace|tarikh|waqt|achwa2i|achwa2i_amin|ai_namodaj|ai_darreb|ai_tawaqqa3|ai_hfed|ai_jib|ai_diqqa|sqlaing_ftah|sqlaing_table|sqlaing_zid|sqlaing_jib|sqlaing_baddel|sqlaing_msah|sqlaing_sql|http_server|http_get|arduino_ino)\b/g,'<span class="tk-b">$1</span>');
-  h=h.replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="tk-n">$1</span>');
+  const re=/(#[^\n]*)|("[^"\n]*"|'[^'\n]*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)|([\s\S])/g;
+  let h='',m;
+  while((m=re.exec(src))){
+    if(m[1])h+='<span class="tk-c">'+esc(m[1])+'</span>';
+    else if(m[2])h+='<span class="tk-s">'+esc(m[2])+'</span>';
+    else if(m[3])h+='<span class="tk-n">'+esc(m[3])+'</span>';
+    else if(m[4])h+=KW.has(m[4])?'<span class="tk-k">'+m[4]+'</span>':BI.has(m[4])?'<span class="tk-b">'+m[4]+'</span>':esc(m[4]);
+    else h+=esc(m[5]);
+  }
   return h+'\n';
 };
 function applyFont(){document.querySelectorAll('.hl,.inp,.gutter').forEach(e=>e.style.fontSize=fontSize+'px');}
